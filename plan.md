@@ -110,7 +110,7 @@ Every card has the same parts. **Read** names the spec sections to open. **Not i
 
 - **Goal:** find setup problems before any Copilot session.
 - **Do:** Jose runs `scripts/check-setup.ps1` in PowerShell and pastes the output into Claude.
-- **Done when:** every tool is present, the terminal is signed in to the tenant and subscription named in `azure.local.md`, and the policies and model quota have been read.
+- **Done when:** every tool is present, the terminal is signed in to the tenant and subscription named in `~/.copilot/claimsurge-azure.local.md`, and the policies and model quota have been read.
 
 ### Task 1: Confirm the setup inside Copilot
 

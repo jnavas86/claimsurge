@@ -75,9 +75,9 @@ The insurer’s claims system is a stand-in: a small separate system in the demo
 
 **Where it runs in Azure**
 
-- The tenant and the subscription are named in `azure.local.md`, a file kept on Jose’s machine and never sent to GitHub. Every command names both, so nothing lands in another tenant by accident.
+- The tenant and the subscription are named in `~/.copilot/claimsurge-azure.local.md`, a file kept on Jose’s machine and never sent to GitHub. Every command names both, so nothing lands in another tenant by accident.
 - Everything for this project lives in one new resource group, rg-claimsurge, in East US 2 unless a needed model isn’t offered there.
-- The existing resource groups are never changed or reused, including those of the earlier submission, which `azure.local.md` lists. No code is taken from the earlier submission.
+- The existing resource groups are never changed or reused, including those of the earlier submission, which `~/.copilot/claimsurge-azure.local.md` lists. No code is taken from the earlier submission.
 - All infrastructure is created by a script in the repository, never by hand in the portal. The same script is what the README uses, and deleting rg-claimsurge removes everything.
 - The script creates the Foundry project and its models, the hosting for the web app, sign-in for invited judges, storage for the stand-in data, logging, and a budget with an alert on the resource group. The plan chooses the exact services after checking Microsoft’s current documentation.
 - Secrets are kept in Azure, never in code or in the repository.

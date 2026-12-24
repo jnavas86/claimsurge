@@ -68,12 +68,13 @@ if (-not (Get-Command az -ErrorAction SilentlyContinue)) {
 }
 
 Section '4. Azure sign-in'
-Write-Output 'Compare what follows with the tenant and subscription in azure.local.md.'
-if (Test-Path 'azure.local.md') { Write-Output 'azure.local.md: found' } else { Write-Output 'azure.local.md: NOT FOUND' }
+$azureFile = Join-Path $HOME '.copilot\claimsurge-azure.local.md'
+Write-Output "Compare what follows with the tenant and subscription in $azureFile"
+if (Test-Path $azureFile) { Write-Output 'Azure details file: found' } else { Write-Output 'Azure details file: NOT FOUND' }
 $account = $null
 try { $account = az account show 2>$null | ConvertFrom-Json } catch { }
 if (-not $account) {
-    Write-Output 'Not signed in. Run:  az login --tenant <the tenant in azure.local.md>'
+    Write-Output 'Not signed in. Run:  az login --tenant <the tenant in your Azure details file>'
     Write-Output 'Then run this script again.'
     exit
 }

@@ -22,10 +22,10 @@ The spec and the plan are approved. Do not redo them. Build one task per session
 
 ## Azure
 
-- The tenant and the subscription are in `azure.local.md`, a file on Jose's machine that is never committed. Read it before any Azure command, and name both in every command. If the file is missing, stop and ask Jose.
+- The tenant and the subscription are in `~/.copilot/claimsurge-azure.local.md`, a file in Jose's user folder, outside this repository, so every session and worktree can read it and it can never be committed. Read it before any Azure command, and name both in every command. If the file is missing, stop and ask Jose.
 - Never write the tenant, the subscription or any ID from that file into a committed file, a commit message or a pull request.
 - Everything lives in the resource group `rg-claimsurge`, region East US 2.
-- Never change or reuse any other resource group. `azure.local.md` lists the ones that already exist.
+- Never change or reuse any other resource group. `~/.copilot/claimsurge-azure.local.md` lists the ones that already exist.
 - Azure parts are created only by the setup script in `infra/`, never by hand in the portal.
 - Before any step that creates Azure resources, costs money or deletes something: say what you will do, and wait.
 

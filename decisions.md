@@ -25,7 +25,7 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-23 | Design: one web app on Azure App Service (Python and React), Microsoft Agent Framework with models in a Foundry project, Azure Cosmos DB, Blob Storage, Application Insights, and the Azure Developer CLI with Bicep | Fewest moving parts. Each choice is tied to a Microsoft Learn page in plan.md |
 | 2026-12-23 | No keys anywhere. The app and Jose's account use their Azure identities | Nothing secret can reach a public repository |
 | 2026-12-23 | Second tier holds: policyholder open questions, batch approval, fraud flag, tour, hidden-instruction test, surge replay, clock, supervisor screen, separate copy per viewer, deploy from README | None is on the path a judge follows |
-| 2026-12-23 | The tenant, subscription and existing resource group names live in `azure.local.md`, which is never committed | The repository is public |
+| 2026-12-23 | The tenant, subscription and existing resource group names live in `~/.copilot/claimsurge-azure.local.md`, a file in Jose's user folder, outside the repository | The repository is public, and each Copilot session works in its own copy of the repository, which would not contain an ignored file |
 | 2026-12-23 | The repository's `spec.md` and `plan.md` are the master copies from now on | One place to change, so sessions never read a stale copy |
 | 2026-12-23 | Jose builds in the GitHub Copilot app, not VS Code | His preference |
 | 2026-12-23 | The app has its own distinct visual identity, not a Microsoft look | Jose's choice |
