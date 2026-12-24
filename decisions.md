@@ -39,6 +39,11 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-24 | `azure.yaml` sits at the repository root, not in `infra/` | It is where the Azure Developer CLI expects it |
 | 2026-12-24 | The model call from inside the web app is tested with `az webapp exec`, a preview command | It proves the web app's identity works without adding any app code |
 | 2026-12-24 | In a new session, restore the `azd` settings before `azd up`: `azd env new claimsurge` (subscription from the local Azure file, location `westus3`), `azd env config set infra.parameters.budgetAlertEmail` with the address already on the budget, then `azd env refresh` | The settings live in `.azure/`, which each session's folder starts without. Tested from a clean copy: everything came back and `azd up` changed nothing |
+| 2026-12-24 | `gpt-6-luna` at medium reasoning effort reads the pictures | 79 of 80 right on made-up before-and-after pairs, median 2.3 seconds, about $0.0003 a pair. `gpt-6.1-terra` got 24 of 24 at low effort but costs about 10 times as much. Details in `docs/evaluation/model-choice.md` |
+| 2026-12-24 | `gpt-6.1-terra` is the fallback if `gpt-6-luna` misses the pass mark on the 20-claim benchmark: fewer than 18 of the 20 claims with the right labels | To re-add it: put `{ name: 'gpt-6.1-terra', version: '2026-10-26', capacity: 50 }` in `extraModels` in `infra/main.bicep`, run `azd up`, and give the picture-reading agent that model name. Check first that the misses come from reading pictures |
+| 2026-12-24 | The picture test has narrow limits, so the 20-claim benchmark is the real check | Two made-up homes, one seen only from above and one only from the street. Clean pictures, with each "after" edited from its "before". None of the hard cases: wind or flood unclear, or an aerial view showing nothing while damage is reported |
+| 2026-12-24 | The `gpt-6.1-terra` deployment is deleted after the comparison | Jose's choice: one part fewer, and quick to add back |
+| 2026-12-24 | Made-up pictures are made with `gpt-image-2.5-sunburst` in the Foundry project, by editing the undamaged picture. It is in the setup script at 2 requests a minute | It is generally available, and editing kept each house the same. 10 pictures cost $0.20. Tasks 4b and 6 need it |
 
 ## Still open
 
@@ -46,4 +51,3 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 - The judges' email addresses for the hosted copy
 - Whether publishing the repository publicly needs approval at Microsoft, and which license it carries
 - Whether agents are defined in Foundry or in the app (task 3b decides)
-- Which model reads the images (task 3a decides)

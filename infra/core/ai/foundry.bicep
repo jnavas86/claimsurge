@@ -1,4 +1,4 @@
-metadata description = 'Creates a Microsoft Foundry resource, one project and one model deployment.'
+metadata description = 'Creates a Microsoft Foundry resource, one project, the main model deployment and any extra ones.'
 param name string
 param projectName string
 param location string = resourceGroup().location
@@ -6,6 +6,7 @@ param tags object = {}
 param modelName string
 param modelVersion string
 param modelCapacity int
+param extraModels array = []
 
 resource foundry 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
   name: name
@@ -56,6 +57,25 @@ resource model 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = {
   // Azure accepts one change to a Foundry resource at a time.
   dependsOn: [project]
 }
+
+@batchSize(1)
+resource extra 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = [for item in extraModels: {
+  parent: foundry
+  name: item.name
+  sku: {
+    name: 'GlobalStandard'
+    capacity: item.capacity
+  }
+  properties: {
+    model: {
+      format: 'OpenAI'
+      name: item.name
+      version: item.version
+    }
+    versionUpgradeOption: 'OnceCurrentVersionExpired'
+  }
+  dependsOn: [model]
+}]
 
 output name string = foundry.name
 output projectEndpoint string = 'https://${foundry.name}.services.ai.azure.com/api/projects/${project.name}'

@@ -1,0 +1,6 @@
+agent-framework-core==1.29.0
+agent-framework-foundry==2.1.0
+agent-framework-openai==1.19.1
+azure-identity==1.27.1
+openai==3.72.0
+pydantic==2.14.4

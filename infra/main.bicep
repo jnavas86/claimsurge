@@ -30,12 +30,18 @@ param principalId string
 @description('User when a person runs azd, ServicePrincipal in a pipeline. azd fills this in.')
 param principalType string = 'User'
 
-@description('Model deployed in the Foundry project. Task 3a decides which model reads images.')
+@description('Model deployed in the Foundry project. It also reads the pictures (chosen in task 3a).')
 param modelName string = 'gpt-6-luna'
 param modelVersion string = '2026-09-22'
 
 @description('Model rate limit, in thousands of tokens per minute.')
 param modelCapacity int = 50
+
+@description('Other model deployments. For the image model, capacity is requests a minute.')
+param extraModels array = [
+  // Makes the made-up pictures (tasks 3a, 4b and 6).
+  { name: 'gpt-image-2.5-sunburst', version: '2026-09-08', capacity: 2 }
+]
 
 var tags = {
   'azd-env-name': environmentName
@@ -59,6 +65,7 @@ module foundry './core/ai/foundry.bicep' = {
     modelName: modelName
     modelVersion: modelVersion
     modelCapacity: modelCapacity
+    extraModels: extraModels
   }
 }
 
