@@ -3,6 +3,8 @@
 **A hurricane brings an insurer 180,000 claims in a week. ClaimSurge has agents gather the evidence and move each claim forward, so an adjuster only decides.**
 
 > Status: in build. This is a demo on made-up data, not a production system. Nothing below marked "to come" exists yet.
+>
+> Build progress: the Copilot setup is confirmed (skills, Microsoft Learn, project files). No app code yet.
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
 
