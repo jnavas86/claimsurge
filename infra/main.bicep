@@ -21,6 +21,7 @@ param budgetAlertEmail string
 param budgetAmount int = 50
 
 @description('First day of a month, as yyyy-MM-01. Set once by the hook in azure.yaml.')
+// The empty default matters: without it azd asks for the value before the hook has run.
 param budgetStartDate string = ''
 
 @description('Your own account, which gets access to call the model. azd fills this in.')
