@@ -63,8 +63,8 @@ Update this table at the end of every session. Status is one of: not started, in
 
 | # | Task | Tier | By | Status |
 | --- | --- | --- | --- | --- |
-| 0 | Check script reviewed in Claude | Setup | Dec 24 | not started |
-| 1 | Confirm the setup inside Copilot | Setup | Dec 26 | waiting for approval |
+| 0 | Check script reviewed in Claude | Setup | Dec 24 | done |
+| 1 | Confirm the setup inside Copilot | Setup | Dec 26 | done |
 | 2 | Resource group, Foundry project, empty web app | Setup | Dec 26 | not started |
 | 3a | Prove one agent on images | Setup | Dec 26 | not started |
 | 3b | Prove the team of agents | Setup | Dec 26 | not started |

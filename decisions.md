@@ -29,6 +29,7 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-23 | The repository's `spec.md` and `plan.md` are the master copies from now on | One place to change, so sessions never read a stale copy |
 | 2026-12-23 | Jose builds in the GitHub Copilot app, not VS Code | His preference |
 | 2026-12-23 | The app has its own distinct visual identity, not a Microsoft look | Jose's choice |
+| 2026-12-24 | Task branches are uploaded with the saved `jnavas86` Git sign-in. Jose opens and merges each pull request in the browser | The app's GitHub account cannot write to this repository |
 
 ## Still open
 

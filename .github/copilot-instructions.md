@@ -39,6 +39,27 @@ The spec and the plan are approved. Do not redo them. Build one task per session
 - **Scope changes:** if version one needs it, ask for approval, then update `spec.md`, `decisions.md` and `plan.md`, then build. Otherwise add it to later phases.
 - **End of session:** update the status table in `plan.md`, add any decision to `decisions.md`, add one line to the README, and stop for approval before merging.
 
+## Uploading a branch
+
+The app's GitHub account cannot write to this repository. A plain `git push` fails with error 403, and so does the app's pull request tool. Don't try either.
+
+Upload the task branch with the saved `jnavas86` Git sign-in on Jose's machine. Jose approved this. Run it in PowerShell from the repository folder:
+
+```powershell
+$branch = git branch --show-current
+git -c credential.https://github.com.helper= -c credential.https://github.com.helper=manager -c credential.interactive=auto push https://jnavas86@github.com/jnavas86/claimsurge.git "HEAD:refs/heads/$branch"
+git ls-remote origin "refs/heads/$branch"
+git rev-parse HEAD
+```
+
+- The first `-c` setting drops the app's sign-in helper, and the second uses Windows' Git Credential Manager. They apply to this one command and change no settings.
+- The upload worked if the last two commands show the same commit ID.
+- Use it only to upload a task branch. Never push to `main`, never force, and never use this sign-in for anything else.
+- If it fails, stop and tell Jose. Never read, print or copy the saved sign-in.
+
+**Jose opens and merges each pull request himself in the browser.** After uploading, give him this link with the branch name filled in, plus a title and a short description to paste:
+`https://github.com/jnavas86/claimsurge/compare/main...<branch>?quick_pull=1`
+
 ## Keeping context small
 
 - Read only what the task card names.
