@@ -1,8 +1,7 @@
 # Design
 
-This folder holds the approved look. It is filled by task 5, before any screen is built.
+The approved look. Read `design.md` before building any screen.
 
-- `design.md`: colors, type, spacing and the parts every screen reuses. To come.
-- Reference screenshots of the adjuster's decision view. To come.
-
-Until `design.md` exists, do not build screens.
+- `design.md`: the rules
+- `decision-view.png` and `design-tokens.png`: reference screenshots
+- `decision-view.reference.html`: the approved design's markup, for exact values. Not app code

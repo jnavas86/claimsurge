@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decision view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+body{margin:0;background:#FFFFFF;font-family:'DM Sans',system-ui,sans-serif;color:#111114;font-variant-numeric:tabular-nums}
+a{color:#3B5BFD}a:hover{color:#2A45D6}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF">
+<header style="padding: 20px 48px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; border-bottom: 1px solid #ECECEE">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="#111114"/><path d="M6 13c2.2-.6 3-4.5 5-4.5s2.8 3.9 5 4.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></svg>
+<span style="font-size: 17px; font-weight: 600; letter-spacing: -0.01em">ClaimSurge</span>
+<span style="font-size: 12px; color: #6B6F76; margin-left: 6px">Demo with made-up data</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px; font-size: 13px; color: #6B6F76">
+<span>Your access to this claim ends in <span style="color: #111114; font-weight: 500">2 days 4 hours</span></span>
+<button style="min-height: 44px; display: flex; align-items: center; gap: 10px; background: #F6F6F7; color: #111114; border: none; border-radius: 999px; padding: 0 16px 0 6px; font-size: 13px; font-weight: 500"><span style="width: 32px; height: 32px; border-radius: 999px; background: #111114; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px">DW</span>Dana Whitfield, desk adjuster</button>
+</div>
+</header>
+<main style="max-width: 1280px; margin: 0 auto; padding: 48px 48px 72px; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start">
+<div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 56px">
+<section style="display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<span style="font-size: 12px; font-weight: 500; color: #92400E; background: #FEF3C7; border-radius: 999px; padding: 4px 10px">Unlivable</span>
+<span style="font-size: 13px; color: #6B6F76">Claim CS-2026-00417 · Policy HO-3 884120</span>
+</div>
+<h1 style="margin: 0; font-size: 40px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.1">Marisol Vega</h1>
+<span style="font-size: 15px; color: #6B6F76">1184 Heron Bay Drive, Port Calder, Florida</span>
+</div>
+<div style="background: #F6F6F7; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 300px">
+<span style="font-size: 13px; color: #6B6F76">Ready for your decision</span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.01em">Living-expense advance</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6F76">The home can’t be lived in. The repair claim continues separately while the roof estimate is checked.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end">
+<span style="font-size: 56px; font-weight: 300; letter-spacing: -0.04em; line-height: 1">$2,400</span>
+<span style="font-size: 13px; color: #6B6F76">Standard schedule, tier B, 14 days</span>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button style="min-height: 48px; background: #111114; color: #FFFFFF; border: none; border-radius: 999px; padding: 0 28px; font-size: 15px; font-weight: 500">Approve $2,400</button>
+<button style="min-height: 48px; background: #FFFFFF; color: #111114; border: none; border-radius: 999px; padding: 0 22px; font-size: 15px; font-weight: 500">Change amount</button>
+<button style="min-height: 48px; background: #FFFFFF; color: #111114; border: none; border-radius: 999px; padding: 0 22px; font-size: 15px; font-weight: 500">Send back</button>
+</div>
+<span style="font-size: 13px; color: #6B6F76">Only you can decide. The agents prepared this and can’t approve, deny or pay.</span>
+</div>
+</section>
+<section style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 8px; font-size: 20px; font-weight: 500; letter-spacing: -0.01em">What must be true</h2>
+<sc-for list="{{ checks }}" as="c" hint-placeholder-count="5">
+<div style="display: flex; gap: 16px; padding: 20px 0; border-bottom: 1px solid #ECECEE; align-items: flex-start">
+<span aria-hidden="true" style="flex: 0 0 10px; height: 10px; border-radius: 999px; margin-top: 7px; background: {{ c.dot }}"></span>
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 500">{{ c.title }}</span>
+<span style="font-size: 14px; line-height: 1.55; color: #6B6F76">{{ c.detail }}</span>
+<span style="font-size: 13px; color: #3B5BFD; margin-top: 4px">{{ c.source }} →</span>
+</div>
+<span style="flex: 0 0 auto; font-size: 13px; color: #6B6F76">{{ c.status }}</span>
+</div>
+</sc-for>
+</section>
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em">Evidence</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ evidence }}" as="e" hint-placeholder-count="4">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="aspect-ratio: 1 / 1; border-radius: 16px; background: {{ e.tint }}"></div>
+<figcaption style="font-size: 13px; line-height: 1.45; color: #6B6F76"><span style="display: block; font-weight: 500; color: #111114">{{ e.name }}</span>{{ e.from }}</figcaption>
+</figure>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #6B6F76">All images in this demo are AI-generated.</span>
+</section>
+</div>
+<aside style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 56px">
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em">Ask about this claim</h2>
+<p style="margin: 0; align-self: flex-end; max-width: 85%; background: #111114; color: #FFFFFF; border-radius: 20px 20px 4px 20px; padding: 12px 16px; font-size: 14px; line-height: 1.5">Does her policy cover living expenses?</p>
+<div style="display: flex; flex-direction: column; gap: 6px; max-width: 92%">
+<p style="margin: 0; background: #F6F6F7; border-radius: 20px 20px 20px 4px; padding: 12px 16px; font-size: 14px; line-height: 1.55">Yes. Coverage D pays additional living expense up to $48,000 while the home can’t be lived in.</p>
+<span style="font-size: 12px; color: #3B5BFD; padding-left: 16px">Policy HO-3 884120, Coverage D →</span>
+</div>
+<p style="margin: 0; align-self: flex-end; max-width: 85%; background: #111114; color: #FFFFFF; border-radius: 20px 20px 4px 20px; padding: 12px 16px; font-size: 14px; line-height: 1.5">Has she had a prior roof claim?</p>
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 92%; align-items: flex-start">
+<p style="margin: 0; background: #F6F6F7; border-radius: 20px 20px 20px 4px; padding: 12px 16px; font-size: 14px; line-height: 1.55">I don’t have that. This claim’s records hold no loss history. I can request it from the claims system.</p>
+<button style="min-height: 44px; background: #FFFFFF; color: #111114; border: 1px solid #D4D4D8; border-radius: 999px; padding: 0 18px; font-size: 14px; font-weight: 500">Request loss history</button>
+</div>
+<div style="display: flex; gap: 8px; align-items: center; background: #F6F6F7; border-radius: 999px; padding: 6px 6px 6px 20px; margin-top: 8px">
+<label for="ask" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Ask a question or give an instruction</label>
+<input id="ask" type="text" placeholder="Ask, or tell the agents what to get" style="flex: 1; min-width: 0; min-height: 44px; border: none; background: transparent; font: inherit; font-size: 14px; outline: none">
+<button aria-label="Send" style="width: 44px; height: 44px; background: #111114; border: none; border-radius: 999px; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+</section>
+<section style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em">What the agents did</h2>
+<span style="font-size: 13px; color: #6B6F76">41 seconds · $0.07</span>
+</div>
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+<div style="display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid #ECECEE">
+<span style="flex: 0 0 36px; font-size: 13px; color: #6B6F76">{{ s.at }}</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 14px; font-weight: 500">{{ s.who }}</span>
+<span style="font-size: 14px; line-height: 1.55; color: #6B6F76">{{ s.what }}</span>
+</div>
+</div>
+</sc-for>
+</section>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+renderVals() {
+const ok = { status: 'Established', dot: '#12A150' };
+const unsure = { status: 'Unsure', dot: '#F5A524' };
+return {
+checks: [
+{ ...ok, title: 'The policy covers it', detail: 'Active HO-3 policy with Coverage D, additional living expense.', source: 'Claims system, policy record' },
+{ ...ok, title: 'The storm caused it', detail: 'Home is inside the wind path. Roof loss appears only in the image taken after landfall.', source: 'Aerial pair, 92% confidence' },
+{ ...ok, title: 'The amount is right', detail: 'Tier B advance for a household of three, 14 days.', source: 'Standard advance schedule' },
+{ ...ok, title: 'The policyholder confirmed', detail: 'Confirmed damage and said the home can’t be lived in, 3 hours after first contact.', source: 'Message thread, Oct 9, 2:14 pm' },
+{ ...unsure, title: 'Nothing looks wrong', detail: 'No flag on this claim. The roof estimate has two lines well above the price list, held for the repair claim.', source: 'Estimate check, 2 of 14 lines' }
+],
+evidence: [
+{ name: 'Aerial, before', from: 'Imagery source, Sept 2', tint: '#EAF0F4' },
+{ name: 'Aerial, after', from: 'Imagery source, Oct 9', tint: '#F3EEE6' },
+{ name: 'Roof from the street', from: 'Policyholder photo', tint: '#ECEDF3' },
+{ name: 'Living room ceiling', from: 'Policyholder photo', tint: '#F4ECEA' }
+],
+steps: [
+{ at: '0:00', who: 'Coordinator', what: 'Claim filed. Storm cause and coverage are missing, so it called the evidence agent.' },
+{ at: '0:09', who: 'Evidence agent', what: 'Compared the aerial pair. Roof loss is severe, confidence 92%.' },
+{ at: '0:17', who: 'Policyholder assistant', what: 'Asked for a ceiling photo to confirm the home can’t be lived in.' },
+{ at: '0:33', who: 'Evidence agent', what: 'Read the new photo and checked the estimate against the price list.' },
+{ at: '0:41', who: 'Coordinator', what: 'Labeled the claim Unlivable and prepared the advance for an adjuster.' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
