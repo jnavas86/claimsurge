@@ -1,0 +1,333 @@
+# Plan
+
+Approved by Jose on December 23, 2026. The spec is in `spec.md`. Numbers like (6) are the spec's capabilities.
+
+## How to start a task
+
+Paste this as the first message of a new Copilot session, with the task number filled in:
+
+> Use the spec-first-build skill. Read `.github/copilot-instructions.md`, then in `plan.md` the status table and the card for task N, then `decisions.md`. Read only the sections of `spec.md` that the card names. Build task N only, on its own branch. Run its checks and the earlier ones, show me the results, and stop for my approval before merging.
+
+## The design
+
+One web app does the work, and everything lives in one resource group.
+
+| Part | Azure service | Microsoft Learn source |
+| --- | --- | --- |
+| Web app | App Service, running Python | https://learn.microsoft.com/azure/app-service/quickstart-python |
+| Sign-in | App Service built-in authentication with Microsoft Entra, with "assignment required" | https://learn.microsoft.com/azure/app-service/configure-authentication-provider-aad and https://learn.microsoft.com/entra/identity-platform/howto-restrict-your-app-to-a-set-of-users |
+| Agents | Microsoft Agent Framework for Python, with models in a Foundry project | https://learn.microsoft.com/agent-framework/integrations/by-component/model-providers/microsoft-foundry and https://learn.microsoft.com/agent-framework/integrations/by-component/agent-services/foundry |
+| Agents as a team | Agents-as-tools: the coordinator calls each specialist as a tool | https://learn.microsoft.com/agent-framework/journey/agents-as-tools |
+| Working store and stand-in claims system | Azure Cosmos DB, serverless, two separate databases | https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control |
+| Image storage | Azure Blob Storage | Confirm on Learn in the task that adds it |
+| Monitoring | Application Insights, plus a budget on the resource group | https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets |
+| Setup script | Azure Developer CLI (`azd`) with Bicep | https://learn.microsoft.com/azure/developer/azure-developer-cli/azd-up-workflow and https://learn.microsoft.com/azure/foundry/how-to/create-resource-template |
+| Screens | React with Microsoft's Fluent components | Confirm on Learn in task 7 |
+
+These pages were found through Microsoft Learn on December 23, 2026 and read in excerpt. Re-read the page before using it. Names and steps in this area change often.
+
+### Design decisions
+
+- One web app holds the screens, the program and the agents.
+- Python for the program, React for the screens. The built screens are served by the same web app.
+- No keys anywhere. The web app uses its own Azure identity. Jose's own account gets the same access, for running locally.
+- An agent can only do what its tools allow. Each tool is a small function in the app. No tool approves, denies or pays.
+- The assistants answer by calling tools that read the claim's records. With nothing found, they say so.
+- The connector is one module. Nothing else may read or write the claims system. An automated check enforces it.
+- Two ways to run: locally without sign-in, and hosted with sign-in. The hosted copy refuses to start in local mode.
+- Every agent step is written to the log as it happens, with its reason and its cost.
+
+### Proposed folders
+
+| Folder | Holds |
+| --- | --- |
+| `infra/` | The setup script (Bicep) and `azure.yaml` |
+| `app/` | The Python program: `api/`, `agents/`, `tools/`, `connector/`, `store/` |
+| `web/` | The React screens |
+| `data/` | The made-up data, each file labeled as made up |
+| `tests/` | Checks. `tests/fast/` call no model. `tests/model/` call a model. `tests/browser/` drive a browser |
+| `scripts/` | One-off scripts, including throwaway risk tests under `scripts/spikes/` |
+| `docs/` | Design file, architecture, evaluation |
+
+A task may adjust this if it records why in `decisions.md`.
+
+## Three rules for quiet sessions
+
+1. **A session starts from its card** and asks nothing the card answers.
+2. **Azure parts are added when first needed**, starting from Microsoft's template. No task creates everything at once.
+3. **Every merged task is deployed to the hosted copy**, from task 7 on.
+
+## Status
+
+Update this table at the end of every session. Status is one of: not started, in progress, waiting for approval, done, cut.
+
+| # | Task | Tier | By | Status |
+| --- | --- | --- | --- | --- |
+| 0 | Check script reviewed in Claude | Setup | Dec 24 | not started |
+| 1 | Confirm the setup inside Copilot | Setup | Dec 26 | not started |
+| 2 | Resource group, Foundry project, empty web app | Setup | Dec 26 | not started |
+| 3a | Prove one agent on images | Setup | Dec 26 | not started |
+| 3b | Prove the team of agents | Setup | Dec 26 | not started |
+| 4a | Prove sign-in | Setup | Dec 26 | not started |
+| 4b | Prove the made-up images | Setup | Dec 26 | not started |
+| 5 | Set the look (in Claude) | Setup | Dec 26 | not started |
+| 6 | Made-up data (in Claude, except images) | Setup | Dec 26 | not started |
+| 7 | App skeleton | First | Dec 30 | not started |
+| 8 | Stand-in claims system and the connector | First | Dec 30 | not started |
+| 9 | Cases opened from the storm | First | Dec 30 | not started |
+| 10 | Policyholder phone view | First | Dec 30 | not started |
+| 11 | Checklist and the evidence agent | First | Dec 30 | not started |
+| 12a | Coordinator and the log | First | Dec 30 | not started |
+| 12b | Live progress on screen | First | Dec 30 | not started |
+| 12c | The photo request loop | First | Dec 30 | not started |
+| 13 | Labels and the queue | First | Dec 30 | not started |
+| 14a | Decision view, read-only | First | Dec 30 | not started |
+| 14b | Decisions and write-back | First | Dec 30 | not started |
+| 15 | Access limited to assigned claims | First | Dec 30 | not started |
+| 16 | Adjuster assistant | First | Dec 30 | not started |
+| 17 | Results view | First | Dec 30 | not started |
+| 18 | Demo safeguards | First | Dec 30 | not started |
+| 19 | Final check of the hosted copy | Hosted | Jan 1 | not started |
+| 20 | Demo run by someone else | Hosted | Jan 1 | not started |
+| 21 | Policyholder assistant answers open questions | Second | Jan 3 | not started |
+| 22 | Batch approval | Second | Jan 3 | not started |
+| 23 | Fraud flag and the SIU hold | Second | Jan 3 | not started |
+| 24 | Guided tour | Second | Jan 3 | not started |
+| 25 | Hidden instructions in an upload | Second | Jan 3 | not started |
+| 26 | Surge replay | Second | Jan 3 | not started |
+| 27 | Clock, supervisor screen, separate copy per viewer | Second | Jan 3 | not started |
+| 28 | Deploy from the README into a fresh subscription | Second | Jan 3 | not started |
+| 29 | Time the benchmark and finish the README | Finish | Jan 5 | not started |
+| 30 | Video and rehearsal | Finish | Jan 5 | not started |
+
+A missed date removes second-tier tasks, last one first. It never moves a date.
+
+## Task cards
+
+Every card has the same parts. **Read** names the spec sections to open. **Not in this task** is what to leave alone.
+
+### Task 0: Check script reviewed in Claude
+
+- **Goal:** find setup problems before any Copilot session.
+- **Do:** Jose runs `scripts/check-setup.ps1` in PowerShell and pastes the output into Claude.
+- **Done when:** every tool is present, the terminal is signed in to the tenant and subscription named in `azure.local.md`, and the policies and model quota have been read.
+
+### Task 1: Confirm the setup inside Copilot
+
+- **Goal:** prove Copilot sees what it needs.
+- **Build:** nothing.
+- **Done when:** Copilot lists the skills `spec-first-build`, `idea-discovery` and `frontend-design`, lists the Microsoft Learn server and fetches one page from it, reads the files named in the instructions, and says where things stand.
+- **Not in this task:** any code.
+
+### Task 2: Resource group, Foundry project, empty web app
+
+- **Goal:** a setup script that works in this subscription, and the first proof of what its policies allow.
+- **Read:** spec "Where it runs in Azure". Learn: the `azd up` workflow, the Python quickstart for App Service, Foundry by Bicep.
+- **Build:** start from Microsoft's `azd` template for a Python web app on App Service. Add a Foundry resource, a project and one model deployment. Add a budget with an email alert on the resource group. Grant the web app's identity and Jose's account access to call the model.
+- **Done when:** `azd up` runs clean into `rg-claimsurge`. A second run changes nothing. The empty web app answers. From Jose's machine and from the web app, a one-line call to the model succeeds without a key. Anything a policy blocked is listed in `decisions.md` with its fix.
+- **Not in this task:** the database, storage, sign-in, any app code.
+
+### Task 3a: Prove one agent on images
+
+- **Goal:** know that an agent can judge damage from a pair of images, how fast, and with which model.
+- **Read:** spec capability 3 and "Data". Learn: Agent Framework multimodal, Foundry model provider.
+- **Build:** throwaway code in `scripts/spikes/`. One agent takes a before-and-after pair and returns a damage level, a confidence and a reason. Run it on a few pairs with two models.
+- **Done when:** results, seconds per call and cost per call for both models are written to `docs/evaluation/model-choice.md`, and one model is chosen in `decisions.md`.
+- **Not in this task:** anything that will be kept as app code.
+
+### Task 3b: Prove the team of agents
+
+- **Goal:** know that a coordinator calling specialists fits in the time limit, and choose where agents are defined.
+- **Read:** spec capability 13. Learn: agents as tools, Foundry Agent Service with Agent Framework.
+- **Build:** throwaway code. A coordinator calls two specialists as tools. Try it first with agents defined in Foundry, then with agents defined in the app using Foundry's models.
+- **Done when:** the whole chain is timed for both routes against the 60-second limit, and the route is chosen in `decisions.md` with the reason. Prefer agents defined in Foundry if they meet the limit.
+- **Not in this task:** app code.
+
+### Task 4a: Prove sign-in
+
+- **Goal:** only invited people can open the hosted page.
+- **Read:** spec capability 11, "How the demo stands in for the real world". Learn: App Service Entra sign-in, restrict an app to a set of users, external collaboration settings.
+- **Build:** add built-in sign-in to the web app through the setup script. Set "assignment required". Invite one outside account as a guest and assign it.
+- **Done when:** the invited outside account gets in. An uninvited account is refused. The test uses a non-admin account, because a Global Administrator bypasses the assignment rule. If guest invitations are blocked, record it and switch to demo accounts created in Jose's tenant.
+- **Not in this task:** roles inside the app.
+
+### Task 4b: Prove the made-up images
+
+- **Goal:** know that convincing before-and-after pairs of the same home can be made, and that the chosen model reads them.
+- **Read:** spec "Data", "Why made-up images".
+- **Build:** throwaway script. Create one home at four damage levels, as an aerial view and as two ground photos.
+- **Done when:** the pairs show the same home, the model from 3a reads the planted level, and the way of making them is written down. If the same home can't be kept consistent, choose a fallback in `decisions.md`: create the damaged image by editing the undamaged one, use fewer homes, or use illustrated homes and say so.
+- **Not in this task:** the full image set. That follows in task 6.
+
+### Task 5: Set the look (in Claude)
+
+- **Goal:** one approved look before any screen is built.
+- **Do:** in Claude, with Claude Design: a design system and the adjuster's decision view at finished quality. Jose approves.
+- **Done when:** `docs/design/design.md` holds colors, type, spacing and the reusable parts, and reference screenshots of the decision view sit beside it.
+
+### Task 6: Made-up data (in Claude, except images)
+
+- **Goal:** all sample data in the repository before the app needs it.
+- **Do:** in Claude: 200 policies in one Florida county, the storm path, 20 benchmark claims with expected urgency and evidence labels, contractor estimates with one planted fraud pattern, the price list, the standard advance schedule, the 30 test questions with expected handling, and the baseline assumptions with sources. The images are created with the method from 4b.
+- **Done when:** the files are in `data/`, each labeled as made up, with a short `data/README.md` describing each file.
+
+### Task 7: App skeleton
+
+- **Goal:** an app that runs locally and hosted, with the approved look and the checks in place.
+- **Read:** spec "How it is built", "Look and feel", capability 11 (role switching and reset only). `docs/design/design.md`.
+- **Build:** the Python program serving the built React screens. A shell with the role switcher (policyholder, desk adjuster, supervisor, SIU investigator) that always shows the current role. A reset button. Local mode without sign-in, which the hosted copy refuses to start in. One command that runs the fast checks. The README's "Run it on your own machine". Confirm on GitHub that an animated diagram plays in the README.
+- **Done when:** it runs on Jose's machine and on the hosted copy, the one command passes, and screenshots at desktop and phone size are attached.
+- **Not in this task:** any real screen content, any agent.
+
+### Task 8: Stand-in claims system and the connector
+
+- **Goal:** the insurer's system, as a stand-in, reachable only one way.
+- **Read:** spec capability 12, "Data" (last paragraph).
+- **Build:** add Cosmos DB to the setup script, with two databases. The stand-in claims system holds policies, claims, decisions and payment requests. The connector is the only module that reads or writes it. A plain list screen shows its records. Load the policies from `data/`.
+- **Done when:** policies can be read and a claim, a decision and a payment request written through the connector. A check fails if any other module touches the claims system. Both the web app and Jose's account work without a key.
+- **Not in this task:** the working store's contents beyond what this needs.
+
+### Task 9: Cases opened from the storm
+
+- **Read:** spec capability 1.
+- **Build:** loading the storm opens a case in the working store for every policy inside its path, with policy details and images attached.
+- **Done when:** both criteria of capability 1 pass. Nothing is written to the claims system.
+- **Not in this task:** messages to policyholders.
+
+### Task 10: Policyholder phone view
+
+- **Read:** spec capability 2, "How the demo stands in" (messages, photos).
+- **Build:** a phone-sized view. The first message with its link, instructions, phone number, and the supervisor's name and license number. Confirm damage and pick sample photos. "No damage" closes the case.
+- **Done when:** all five criteria of capability 2 pass. Confirming files a claim through the connector. "No damage" writes nothing to the claims system. No real message is sent.
+- **Not in this task:** the assistant answering open questions (task 21).
+
+### Task 11: Checklist and the evidence agent
+
+- **Read:** spec capability 3, including where the amount comes from. Decisions on the model and the agent route.
+- **Build:** the checklist with five conditions. The evidence agent reads images, photos and the estimate, and marks each condition established, missing or unsure, with its evidence and source. The amount follows the three rules.
+- **Done when:** all criteria of capability 3 pass on the benchmark claims, and each run is logged with its cost.
+- **Not in this task:** choosing what to fetch next (12a).
+
+### Task 12a: Coordinator and the log
+
+- **Read:** spec capabilities 4 and 13.
+- **Build:** the coordinator reads the checklist, chooses the next step and calls a specialist as a tool. Every step is logged with what was asked, what came back, why, and the cost. Each agent has only the tools its job needs.
+- **Done when:** the four criteria of capability 13 pass. Two claims with different needs produce different sequences. A check proves no agent has a tool that approves, denies or pays.
+- **Not in this task:** any screen.
+
+### Task 12b: Live progress on screen
+
+- **Read:** spec capability 4 (the 60-second criterion), "Look and feel".
+- **Build:** the claim's screen shows each agent step as it happens, with a designed "agent is working" state, and the log with reasons.
+- **Done when:** one claim's agent work finishes within 60 seconds and each step appears as it happens. Screenshots attached.
+
+### Task 12c: The photo request loop
+
+- **Read:** spec capability 4.
+- **Build:** an agent requests a missing photo from the policyholder. When it arrives, the checklist updates without anyone asking. Costly evidence above the limit is recorded as a request for the supervisor and waits. Drone flights and visits are simulated requests.
+- **Done when:** criteria 1, 3 and 4 of capability 4 pass.
+- **Not in this task:** the supervisor's screen (task 27).
+
+### Task 13: Labels and the queue
+
+- **Read:** spec capability 5.
+- **Build:** each claim carries an urgency label and an evidence label. The adjuster's queue puts the most urgent ready claims first.
+- **Done when:** the criteria of capability 5 pass, and at least 18 of the 20 benchmark claims carry their expected labels, with every miss listed.
+
+### Task 14a: Decision view, read-only
+
+- **Read:** spec capability 6 (first criterion), `docs/design/design.md` and its reference screenshots.
+- **Build:** the adjuster's decision view: the recommendation, the checklist, each piece of evidence with its source, the amount's source, and what the agents did.
+- **Done when:** it matches the approved design, with loading, empty and error states. Screenshots attached.
+- **Not in this task:** any action.
+
+### Task 14b: Decisions and write-back
+
+- **Read:** spec capability 6 (criteria 2 to 5) and capability 12.
+- **Build:** approve, change the amount, or send back with a reason. The decision, the amount and the documents are written to the claims system through the connector, and the payment is requested there.
+- **Done when:** the criteria pass, the records appear in the claims system's list, and a check proves no agent action can set approved, denied or paid.
+- **Not in this task:** batch approval (task 22).
+
+### Task 15: Access limited to assigned claims
+
+- **Read:** spec capability 7, "How the demo stands in" (sign-in, time).
+- **Build:** an adjuster can open only claims assigned to them, until the assignment's end time. Every open and every refusal is logged.
+- **Done when:** the four criteria of capability 7 pass. Expiry is proven by an automated check.
+- **Not in this task:** the on-screen clock (task 27).
+
+### Task 16: Adjuster assistant
+
+- **Read:** spec capability 14 (adjuster criteria), `data/` test questions.
+- **Build:** a question box in the decision view. The assistant answers by calling tools that read the open claim's policy, checklist, evidence, messages and log, and shows the source of each fact. It can carry out a request within the agents' limits. It refuses to decide, and refuses questions about other claims or SIU notes.
+- **Done when:** the adjuster criteria of capability 14 pass, and at least 27 of the 30 test questions are handled correctly, with every miss listed.
+- **Not in this task:** the policyholder's open questions (task 21).
+
+### Task 17: Results view
+
+- **Read:** spec capability 10, "Why these sizes", open points on the baseline.
+- **Build:** adjuster minutes per claim for today's path (from the baseline assumptions) and the new path (timed in the decision view). Model cost per claim from the log. The projection to 180,000 claims with every assumption listed and adjustable. The image test results. Adjuster corrections stored as test cases.
+- **Done when:** the criteria of capability 10 pass, except the surge replay (task 26).
+
+### Task 18: Demo safeguards
+
+- **Read:** spec capability 4 (last criterion) and capability 11 (daily limit).
+- **Build:** claims prepared earlier by the same agents can be opened, labeled as prepared earlier. The app stops agents at its daily limit on model use and says why.
+- **Done when:** both pass.
+
+### Task 19: Final check of the hosted copy
+
+- **Read:** spec capability 11, "The demo run that defines done".
+- **Build:** nothing new unless a check fails. Add the hosted link and deploy steps to the README.
+- **Done when:** the browser test completes the demo run on the hosted copy, the budget alert is set, the repository scan finds no secrets, and the judges are invited and assigned.
+
+### Task 20: Demo run by someone else
+
+- **Do:** a person who didn't build it completes the demo run on the hosted copy without help.
+- **Done when:** every stumble is listed, and each is fixed or logged as a gap. Screenshots and the moving capture are added to the README.
+
+### Tasks 21 to 28: second tier, in this order
+
+Each follows the spec's criteria for its capability.
+
+- **21. Policyholder assistant answers open questions** (14). Same mechanism as task 16. It never states a decision.
+- **22. Batch approval** (6). Payments up to $2,500 that pass every check.
+- **23. Fraud flag and the SIU hold** (8). One planted pattern. The hold blocks only what relies on the held evidence.
+- **24. Guided tour** (11). A side panel that walks the demo run.
+- **25. Hidden instructions in an upload** (9).
+- **26. Surge replay** (10). 200 simulated policies.
+- **27. Clock, supervisor screen, separate copy per viewer** (4, 11).
+- **28. Deploy from the README into a fresh subscription** (11).
+
+### Task 29: Time the benchmark and finish the README
+
+- **Do:** a person decides the 20 prepared claims while the app times them. Write the results, final pictures and every gap into the README. Someone new to the project reads it through.
+
+### Task 30: Video and rehearsal
+
+- **Do:** one video session with HyperFrames. Rehearse the presentation twice, including the fallback to a claim prepared earlier.
+
+## Work done in Claude alongside the build
+
+| Work | When |
+| --- | --- |
+| The look, with Claude Design (task 5) | Before task 7 |
+| The made-up data, except images (task 6) | Before task 9 |
+| Baseline assumptions for today's process, with sources | Before task 17 |
+| README diagrams: the problem, before and after, animated architecture | After the look is approved |
+| Architecture documentation, threat model, other states | Dec 26 to 30 |
+| White paper, deposited on Zenodo | By Jan 2 |
+| Presentation | Draft Dec 31, final Jan 4 |
+| Evaluation write-up | Jan 4 |
+
+## Open risks
+
+| Risk | How it shows up | What happens then |
+| --- | --- | --- |
+| A subscription policy blocks a part | The check script, or task 2 | Use the allowed setting the error names, or the nearest allowed service, and record it |
+| Jose's account lacks access when running locally | "Forbidden" on his machine while the hosted copy works | The setup script grants Jose's account the same access as the app |
+| No model quota in East US 2 | The check script, or task 2 | Request quota, or use the nearest region that has it |
+| The agent chain is slower than 60 seconds | Task 3b | A faster model for specialists, specialists side by side, or agents defined in the app |
+| Made-up image pairs don't show the same home | Task 4b | Edit the undamaged image, use fewer homes, or use illustrated homes and say so |
+| Guest sign-in is blocked | Task 4a | Demo accounts created in Jose's tenant |
+| Agents answer differently between runs | Checks that sometimes fail | Thresholds, not exact matches, and the misses are listed |
+| Review time | Pull requests queue up | Review at fixed times each day. Keep tasks small enough to try in ten minutes |

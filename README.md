@@ -1,2 +1,61 @@
-# claimsurge
-To build a solution for catastrophy claim surge
+# ClaimSurge
+
+**A hurricane brings an insurer 180,000 claims in a week. ClaimSurge has agents gather the evidence and move each claim forward, so an adjuster only decides.**
+
+> Status: in build. This is a demo on made-up data, not a production system. Nothing below marked "to come" exists yet.
+
+<!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
+
+## The problem
+
+A major hurricane brings a US insurer 180,000 claims in a week, against a normal month of 20,000. Contact, evidence, access and fraud checks all wait for the same scarce person: the adjuster.
+
+<!-- Figure: the problem in numbers. To come. -->
+
+## The idea
+
+Agents run the process and adjusters own the decisions. A case is opened before the policyholder calls, agents collect the evidence, and an adjuster is brought in only when there is something to decide.
+
+<!-- Diagram: today's process beside the new one. To come. -->
+
+## What it does
+
+<!-- One line per capability, added as each task is merged, each with one screenshot. -->
+
+## How it works
+
+<!-- Animated architecture diagram: claims moving through the agents and the Azure parts. To come. -->
+
+The solution works on top of the insurer's existing claims system through one connector. It does not replace it.
+
+## Results
+
+<!-- Adjuster minutes, cost per claim, the projection to 180,000 claims, and the test scores. Added at task 29. -->
+
+## Try it
+
+<!-- The hosted link, then how to deploy your own. Added at task 19. -->
+
+### Run it on your own machine
+
+<!-- Added at task 7. -->
+
+## Known gaps
+
+This is a demo. These are simulated or left for later:
+
+- All data is made up, including the images, which are AI-generated. It does not prove accuracy on real storm damage.
+- The insurer's claims system, payments, the imagery source, drone flights and site visits are stand-ins.
+- Microsoft 365 controls (Entra access packages, Teams, DLP) are documented, not running.
+- Only Florida's rules are modeled.
+- No real text message or email is ever sent.
+
+<!-- Add each new gap here as it is found. -->
+
+## Further reading
+
+- [Spec](spec.md)
+- [Plan](plan.md)
+- [Decisions](decisions.md)
+
+<!-- Architecture, threat model, evaluation and white paper: to come. -->
