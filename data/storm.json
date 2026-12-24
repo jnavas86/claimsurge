@@ -1,0 +1,19 @@
+{
+ "note": "Made-up data for a demo. Not real people, policies, companies or events.",
+ "name": "Hurricane Calista",
+ "landfall": "2026-10-08T03:40:00-04:00",
+ "category_at_landfall": 4,
+ "center_line": [
+  {
+   "lat": 26.95,
+   "lon": -82.45
+  },
+  {
+   "lat": 27.35,
+   "lon": -81.95
+  }
+ ],
+ "damage_half_width_km": 9.0,
+ "core_half_width_km": 3.0,
+ "rule": "A policy is in the path when its home is within damage_half_width_km of the center line."
+}

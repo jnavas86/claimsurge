@@ -1,0 +1,146 @@
+{
+ "note": "Made-up data for a demo. Not real people, policies, companies or events.",
+ "over_price_rule": "A line is 'well above' when its unit price is more than 25% over the high.",
+ "items": [
+  {
+   "code": "RF-TEAR",
+   "description": "Remove damaged shingles",
+   "unit": "square",
+   "low": 55,
+   "high": 85
+  },
+  {
+   "code": "RF-SHNG",
+   "description": "Architectural shingles, installed",
+   "unit": "square",
+   "low": 310,
+   "high": 420
+  },
+  {
+   "code": "RF-UNDR",
+   "description": "Synthetic underlayment",
+   "unit": "square",
+   "low": 45,
+   "high": 70
+  },
+  {
+   "code": "RF-DECK",
+   "description": "Replace roof decking",
+   "unit": "sheet",
+   "low": 70,
+   "high": 105
+  },
+  {
+   "code": "RF-FLSH",
+   "description": "Flashing and drip edge",
+   "unit": "linear ft",
+   "low": 6,
+   "high": 11
+  },
+  {
+   "code": "RF-TARP",
+   "description": "Emergency tarp",
+   "unit": "each",
+   "low": 350,
+   "high": 650
+  },
+  {
+   "code": "RF-VENT",
+   "description": "Ridge vent",
+   "unit": "linear ft",
+   "low": 9,
+   "high": 15
+  },
+  {
+   "code": "GT-REPL",
+   "description": "Gutter replacement",
+   "unit": "linear ft",
+   "low": 9,
+   "high": 16
+  },
+  {
+   "code": "IN-DRYW",
+   "description": "Drywall, remove and replace",
+   "unit": "sq ft",
+   "low": 3,
+   "high": 5
+  },
+  {
+   "code": "IN-CEIL",
+   "description": "Ceiling repair and texture",
+   "unit": "sq ft",
+   "low": 4,
+   "high": 7
+  },
+  {
+   "code": "IN-PNT",
+   "description": "Interior paint",
+   "unit": "sq ft",
+   "low": 1,
+   "high": 3
+  },
+  {
+   "code": "IN-INSL",
+   "description": "Attic insulation",
+   "unit": "sq ft",
+   "low": 2,
+   "high": 4
+  },
+  {
+   "code": "IN-DRY",
+   "description": "Water extraction and drying",
+   "unit": "day",
+   "low": 280,
+   "high": 450
+  },
+  {
+   "code": "IN-FLR",
+   "description": "Flooring replacement",
+   "unit": "sq ft",
+   "low": 5,
+   "high": 11
+  },
+  {
+   "code": "EX-FENC",
+   "description": "Fence section replacement",
+   "unit": "linear ft",
+   "low": 28,
+   "high": 46
+  },
+  {
+   "code": "EX-SCRN",
+   "description": "Screen enclosure repair",
+   "unit": "panel",
+   "low": 110,
+   "high": 190
+  },
+  {
+   "code": "EX-WIND",
+   "description": "Window replacement, impact rated",
+   "unit": "each",
+   "low": 850,
+   "high": 1400
+  },
+  {
+   "code": "EX-SIDE",
+   "description": "Siding repair",
+   "unit": "sq ft",
+   "low": 6,
+   "high": 12
+  },
+  {
+   "code": "GN-DUMP",
+   "description": "Debris haul-off",
+   "unit": "load",
+   "low": 420,
+   "high": 680
+  },
+  {
+   "code": "GN-PERM",
+   "description": "Permit and inspection",
+   "unit": "each",
+   "low": 250,
+   "high": 480
+  }
+ ]
+}

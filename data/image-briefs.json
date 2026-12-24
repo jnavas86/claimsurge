@@ -1,0 +1,250 @@
+{
+ "note": "Made-up data for a demo. Not real people, policies, companies or events. What each made-up image must show, for creating the images in task 4b.",
+ "claims": [
+  {
+   "claim_id": "CS-2026-00417",
+   "home": "1184 Heron Bay Drive, Port Calder",
+   "aerial_damage_level": "major",
+   "aerial_brief": "Large sections of roof covering gone, decking exposed, debris around the home.",
+   "photos": [
+    {
+     "name": "Roof from the street",
+     "shows": "Back slope stripped to the decking"
+    },
+    {
+     "name": "Living room ceiling",
+     "shows": "Ceiling collapsed over a 6 by 8 ft area, insulation hanging"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00432",
+   "home": "1256 Saltgrass Avenue, North Calder",
+   "aerial_damage_level": "destroyed",
+   "aerial_brief": "Roof and at least one wall collapsed, structure open to the sky.",
+   "photos": [
+    {
+     "name": "Front of the home",
+     "shows": "Front wall collapsed outward, roof structure on the ground"
+    },
+    {
+     "name": "From the back yard",
+     "shows": "Open to the sky, no standing roof sections"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00433",
+   "home": "2713 Marlin Street, Tarpon Reach",
+   "aerial_damage_level": "destroyed",
+   "aerial_brief": "Roof and at least one wall collapsed, structure open to the sky.",
+   "photos": []
+  },
+  {
+   "claim_id": "CS-2026-00434",
+   "home": "2630 Mangrove Lane, Port Calder",
+   "aerial_damage_level": "destroyed",
+   "aerial_brief": "Roof and at least one wall collapsed, structure open to the sky.",
+   "photos": [
+    {
+     "name": "From the seawall",
+     "shows": "Lower walls washed out, debris line well inland"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00435",
+   "home": "492 Sawgrass Trail, Tarpon Reach",
+   "aerial_damage_level": "major",
+   "aerial_brief": "Large sections of roof covering gone, decking exposed, debris around the home.",
+   "photos": [
+    {
+     "name": "Roof from the driveway",
+     "shows": "Front slope bare decking, tarp partly attached"
+    },
+    {
+     "name": "Bedroom ceiling",
+     "shows": "Ceiling sagging and stained across the room"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00436",
+   "home": "1963 Egret Landing, Saltgrass Key",
+   "aerial_damage_level": "major",
+   "aerial_brief": "Large sections of roof covering gone, decking exposed, debris around the home.",
+   "photos": [
+    {
+     "name": "Kitchen ceiling",
+     "shows": "Daylight visible through the roof over the kitchen"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00437",
+   "home": "939 Mangrove Lane, North Calder",
+   "aerial_damage_level": "minor",
+   "aerial_brief": "A few missing shingles on one slope, small debris in the yard.",
+   "photos": []
+  },
+  {
+   "claim_id": "CS-2026-00438",
+   "home": "1060 Sawgrass Trail, Port Calder",
+   "aerial_damage_level": "minor",
+   "aerial_brief": "A few missing shingles on one slope, small debris in the yard.",
+   "photos": [
+    {
+     "name": "West slope",
+     "shows": "Scattered missing shingles, gutter hanging"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00439",
+   "home": "2334 Sawgrass Trail, Tarpon Reach",
+   "aerial_damage_level": "none",
+   "aerial_brief": "Roof intact, no debris.",
+   "photos": [
+    {
+     "name": "Back fence",
+     "shows": "Three fence sections flat on the ground"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00440",
+   "home": "1102 Lantana Circle, Calder Shores",
+   "aerial_damage_level": "minor",
+   "aerial_brief": "A few missing shingles on one slope, small debris in the yard.",
+   "photos": [
+    {
+     "name": "Roof",
+     "shows": "Small area of missing shingles"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00441",
+   "home": "1535 Anchor Row, Calder Shores",
+   "aerial_damage_level": "none",
+   "aerial_brief": "Roof intact, no debris.",
+   "photos": []
+  },
+  {
+   "claim_id": "CS-2026-00442",
+   "home": "1694 Saltgrass Avenue, North Calder",
+   "aerial_damage_level": "minor",
+   "aerial_brief": "A few missing shingles on one slope, small debris in the yard.",
+   "photos": [
+    {
+     "name": "South slope",
+     "shows": "Patch of missing shingles near the ridge"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00443",
+   "home": "1649 Marlin Street, Port Calder",
+   "aerial_damage_level": "minor",
+   "aerial_brief": "A few missing shingles on one slope, small debris in the yard.",
+   "photos": [
+    {
+     "name": "Garage roof",
+     "shows": "Shingles and underlayment gone over the garage"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00444",
+   "home": "2237 Seagrape Lane, Saltgrass Key",
+   "aerial_damage_level": "minor",
+   "aerial_brief": "A few missing shingles on one slope, small debris in the yard.",
+   "photos": [
+    {
+     "name": "Back slope",
+     "shows": "Missing shingles in two places"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00445",
+   "home": "2763 Tarpon Reach Road, Port Calder",
+   "aerial_damage_level": "minor",
+   "aerial_brief": "A few missing shingles on one slope, small debris in the yard.",
+   "photos": [
+    {
+     "name": "Roof",
+     "shows": "Damage to one slope only"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00446",
+   "home": "423 Kingfisher Court, Saltgrass Key",
+   "aerial_damage_level": "minor",
+   "aerial_brief": "A few missing shingles on one slope, small debris in the yard.",
+   "photos": [
+    {
+     "name": "Roof",
+     "shows": "Damage to one slope only"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00447",
+   "home": "2144 Bayberry Lane, North Calder",
+   "aerial_damage_level": "minor",
+   "aerial_brief": "A few missing shingles on one slope, small debris in the yard.",
+   "photos": [
+    {
+     "name": "Roof",
+     "shows": "Damage to one slope only"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00448",
+   "home": "1921 Tarpon Reach Road, Saltgrass Key",
+   "aerial_damage_level": "major",
+   "aerial_brief": "Large sections of roof covering gone, decking exposed, debris around the home.",
+   "photos": [
+    {
+     "name": "Roof",
+     "shows": "Damage to one slope only"
+    },
+    {
+     "name": "Dining room ceiling",
+     "shows": "Ceiling down over the table"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00449",
+   "home": "1047 Saltgrass Avenue, Port Calder",
+   "aerial_damage_level": "major",
+   "aerial_brief": "Large sections of roof covering gone, decking exposed, debris around the home.",
+   "photos": [
+    {
+     "name": "Roof with tarp",
+     "shows": "Tarp over most of the rear slope"
+    }
+   ]
+  },
+  {
+   "claim_id": "CS-2026-00450",
+   "home": "689 Palmetto Ridge, Calder Shores",
+   "aerial_damage_level": "major",
+   "aerial_brief": "Large sections of roof covering gone, decking exposed, debris around the home.",
+   "photos": [
+    {
+     "name": "Rear of the home",
+     "shows": "Rear roof structure exposed"
+    },
+    {
+     "name": "Hallway",
+     "shows": "Standing water and fallen ceiling"
+    }
+   ]
+  }
+ ]
+}

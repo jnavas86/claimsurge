@@ -1,0 +1,27 @@
+{
+ "note": "Made-up data for a demo. Not real people, policies, companies or events.",
+ "batch_approval_limit": 2500,
+ "tiers": [
+  {
+   "tier": "A",
+   "household_min": 1,
+   "household_max": 2,
+   "days": 14,
+   "amount": 1800
+  },
+  {
+   "tier": "B",
+   "household_min": 3,
+   "household_max": 4,
+   "days": 14,
+   "amount": 2400
+  },
+  {
+   "tier": "C",
+   "household_min": 5,
+   "household_max": 99,
+   "days": 14,
+   "amount": 3000
+  }
+ ]
+}

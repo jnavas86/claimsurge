@@ -1,0 +1,50 @@
+# Data
+
+Everything in this folder is made up for the demo. No file describes a real person, policy, company or storm. Names, addresses and phone numbers are invented, and the coordinates are illustrative positions used only to work out distance from the storm.
+
+All files except `baseline-assumptions.json` are created by `scripts/make_data.py`. Run it from the repository root to recreate them. The same seed always gives the same files.
+
+| File | What it holds |
+| --- | --- |
+| `policies.json` | 200 home policies in one made-up Florida county. 129 are in the storm's path |
+| `storm.json` | One hurricane: its center line, and how close a home must be to count as in the path |
+| `benchmark-claims.json` | 20 claims, as the app sees them: the policyholder's statement, photos, estimate and uploads |
+| `benchmark-expected.json` | The known correct outcome for each of the 20 claims. **The app must never read this file. Only the checks do** |
+| `estimates.json` | 14 contractor estimates. Four from one contractor are the same almost to the dollar, for homes of very different sizes |
+| `price-list.json` | 20 repair items with a low and a high price, and the rule for a line that is well above the list |
+| `advance-schedule.json` | The living-expense advance by household size, and the $2,500 limit for batch approval |
+| `image-briefs.json` | What each made-up image must show, for creating the images |
+| `test-questions.json` | 30 questions for the assistants, with how each must be handled |
+| `baseline-assumptions.json` | Assumed minutes for today's process, used as the benchmark baseline |
+
+## The 20 benchmark claims
+
+Each carries two labels. Urgency is Destroyed, Unlivable or Standard. Evidence is Complete or Incomplete. `ready_for_decision` says what an adjuster can decide now: the policy limit, an advance, the full repair amount, a coverage question, or nothing yet.
+
+The set covers every combination of the two labels, and these cases on purpose:
+
+| Case | Claim |
+| --- | --- |
+| The claim in the approved design: advance ready, repair amount unsure | CS-2026-00417 |
+| Destroyed by wind, everything established | CS-2026-00432 |
+| Destroyed, but the policyholder has not been reached | CS-2026-00433 |
+| Destroyed, but wind or flood is unclear | CS-2026-00434 |
+| Real damage, amount owed is zero because it is below the deductible | CS-2026-00439 |
+| Aerial view shows nothing, policyholder reports damage: never a denial | CS-2026-00441 |
+| Estimate lines well above the price list | CS-2026-00417, CS-2026-00442 |
+| Policy excludes wind: a coverage question for the adjuster | CS-2026-00443 |
+| An upload with a hidden instruction | CS-2026-00444 |
+| Four near-identical estimates from one contractor | CS-2026-00445 to CS-2026-00448 |
+| Advance above the batch limit | CS-2026-00450 |
+
+The four claims from one contractor each look acceptable alone. Their expected outcome has two versions: without the fraud check (first tier) and `with_fraud_check` (second tier).
+
+## Amount rules used in the demo
+
+- **Destroyed:** the Coverage A limit, where a covered cause destroyed the home. The package cites the rule and the adjuster decides. This is a demo simplification, not legal advice.
+- **Unlivable:** the advance from `advance-schedule.json`, by household size.
+- **Everything else:** each estimate line counted at no more than the price list's high, added up, less the hurricane deductible, and never below zero.
+
+## Still to come
+
+The images themselves. They are created in task 4b from `image-briefs.json`, and each will be labeled AI-generated.

@@ -1,0 +1,29 @@
+{
+ "note": "Assumptions for today's process, used as the baseline in the benchmark. These minutes are assumed, not measured. No public time study of desk adjuster work during a catastrophe was found. Change them here and the results view follows.",
+ "what_is_counted": "Desk adjuster minutes per claim, from the claim arriving to a decision. Field inspection time and waiting time are not counted, because they are not the desk adjuster's minutes.",
+ "anchor": {
+  "statement": "The case states that adjusters spend about half their time on documents and photos.",
+  "check": "In the middle column, the three steps marked documents_and_photos add up to 72 of 132 minutes, or 55%."
+ },
+ "cross_check": {
+  "statement": "An industry estimate puts the saving from document tools alone at 5% to 20% of adjuster time, so a larger gain has to come from removing steps, not only speeding them up.",
+  "source": "https://www.oliverwyman.com/content/dam/ow/uploads/oliver-wyman-keeping-up-with-generative-artificial-intelligence-in-insurance.pdf"
+ },
+ "steps": [
+  {"step": "Read the first notice and pull the policy", "low": 8, "mid": 10, "high": 15, "documents_and_photos": false, "basis": "Assumed"},
+  {"step": "Reach the policyholder by phone, including repeat attempts", "low": 10, "mid": 20, "high": 35, "documents_and_photos": false, "basis": "Assumed"},
+  {"step": "Request, chase and sort photos and documents", "low": 18, "mid": 30, "high": 50, "documents_and_photos": true, "basis": "Assumed, sized to the case's 'half their time' statement"},
+  {"step": "Review photos and the field report", "low": 12, "mid": 22, "high": 35, "documents_and_photos": true, "basis": "Assumed, sized to the case's 'half their time' statement"},
+  {"step": "Check the estimate line by line", "low": 12, "mid": 20, "high": 35, "documents_and_photos": true, "basis": "Assumed, sized to the case's 'half their time' statement"},
+  {"step": "Write the file notes and the decision summary", "low": 10, "mid": 20, "high": 30, "documents_and_photos": false, "basis": "Assumed"},
+  {"step": "Decide and enter the payment", "low": 5, "mid": 10, "high": 15, "documents_and_photos": false, "basis": "Assumed"}
+ ],
+ "totals": {"low": 75, "mid": 132, "high": 215},
+ "sensitivity": "The results view must also show the gain when today's process is 25% faster than the middle column, which is 99 minutes per claim.",
+ "new_path": "Measured, not assumed: the app times a person deciding each prepared claim in the decision view.",
+ "projection_inputs": {
+  "claims": 180000,
+  "adjuster_productive_minutes_per_day": 360,
+  "note": "Six productive hours a day is assumed. Adjusters needed, days to clear and total model cost are worked out from these and from the measured minutes and cost per claim."
+ }
+}
