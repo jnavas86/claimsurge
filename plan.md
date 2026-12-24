@@ -10,7 +10,7 @@ Paste this as the first message of a new Copilot session, with the task number f
 
 ## The design
 
-One web app does the work, and everything lives in one resource group.
+One web app does the work, and everything lives in one resource group, in West US 3.
 
 | Part | Azure service | Microsoft Learn source |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ These pages were found through Microsoft Learn on December 23, 2026 and read in 
 
 | Folder | Holds |
 | --- | --- |
-| `infra/` | The setup script (Bicep) and `azure.yaml` |
+| `infra/` | The setup script (Bicep). `azure.yaml` sits at the repository root, so `azd up` runs from there |
 | `app/` | The Python program: `api/`, `agents/`, `tools/`, `connector/`, `store/` |
 | `web/` | The React screens |
 | `data/` | The made-up data, each file labeled as made up |
@@ -65,7 +65,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | --- | --- | --- | --- | --- |
 | 0 | Check script reviewed in Claude | Setup | Dec 24 | done |
 | 1 | Confirm the setup inside Copilot | Setup | Dec 26 | done |
-| 2 | Resource group, Foundry project, empty web app | Setup | Dec 26 | not started |
+| 2 | Resource group, Foundry project, empty web app | Setup | Dec 26 | waiting for approval |
 | 3a | Prove one agent on images | Setup | Dec 26 | not started |
 | 3b | Prove the team of agents | Setup | Dec 26 | not started |
 | 4a | Prove sign-in | Setup | Dec 26 | not started |
@@ -325,7 +325,7 @@ Each follows the spec's criteria for its capability.
 | --- | --- | --- |
 | A subscription policy blocks a part | The check script, or task 2 | Use the allowed setting the error names, or the nearest allowed service, and record it |
 | Jose's account lacks access when running locally | "Forbidden" on his machine while the hosted copy works | The setup script grants Jose's account the same access as the app |
-| No model quota in East US 2 | The check script, or task 2 | Request quota, or use the nearest region that has it |
+| No model quota in West US 3 | The check script, or task 2 | Request quota, or use the nearest region that has it |
 | The agent chain is slower than 60 seconds | Task 3b | A faster model for specialists, specialists side by side, or agents defined in the app |
 | Made-up image pairs don't show the same home | Task 4b | Edit the undamaged image, use fewer homes, or use illustrated homes and say so |
 | Guest sign-in is blocked | Task 4a | Demo accounts created in Jose's tenant |
