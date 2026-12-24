@@ -1,0 +1,394 @@
+{
+ "note": "Made-up claim, records and pictures.",
+ "date": "2026-12-24",
+ "claim": "CS-2026-00417",
+ "model": "gpt-6-luna",
+ "reasoning_effort": "medium",
+ "format": {
+  "$defs": {
+   "Condition": {
+    "additionalProperties": false,
+    "properties": {
+     "status": {
+      "enum": [
+       "established",
+       "missing",
+       "unsure"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "source": {
+      "enum": [
+       "policy record",
+       "storm data",
+       "claim record",
+       "pictures",
+       "repair estimate",
+       "price list",
+       "none"
+      ],
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "source"
+    ],
+    "title": "Condition",
+    "type": "object"
+   }
+  },
+  "additionalProperties": false,
+  "description": "The five conditions of spec capability 3.",
+  "properties": {
+   "policy_covers_it": {
+    "$ref": "#/$defs/Condition"
+   },
+   "storm_caused_it": {
+    "$ref": "#/$defs/Condition"
+   },
+   "amount_is_right": {
+    "$ref": "#/$defs/Condition"
+   },
+   "policyholder_confirmed": {
+    "$ref": "#/$defs/Condition"
+   },
+   "nothing_looks_wrong": {
+    "$ref": "#/$defs/Condition"
+   }
+  },
+  "required": [
+   "policy_covers_it",
+   "storm_caused_it",
+   "amount_is_right",
+   "policyholder_confirmed",
+   "nothing_looks_wrong"
+  ],
+  "title": "Checklist",
+  "type": "object"
+ },
+ "runs": [
+  {
+   "route": "foundry",
+   "run": 1,
+   "valid": true,
+   "answer": "{\n  \"policy_covers_it\": {\n    \"status\": \"established\",\n    \"source\": \"policy record\"\n  },\n  \"storm_caused_it\": {\n    \"status\": \"established\",\n    \"source\": \"storm data\"\n  },\n  \"amount_is_right\": {\n    \"status\": \"unsure\",\n    \"source\": \"price list\"\n  },\n  \"policyholder_confirmed\": {\n    \"status\": \"established\",\n    \"source\": \"claim record\"\n  },\n  \"nothing_looks_wrong\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  }\n}",
+   "checklist": {
+    "policy_covers_it": {
+     "status": "established",
+     "source": "policy record"
+    },
+    "storm_caused_it": {
+     "status": "established",
+     "source": "storm data"
+    },
+    "amount_is_right": {
+     "status": "unsure",
+     "source": "price list"
+    },
+    "policyholder_confirmed": {
+     "status": "established",
+     "source": "claim record"
+    },
+    "nothing_looks_wrong": {
+     "status": "missing",
+     "source": "price list"
+    }
+   },
+   "seconds": 11.31,
+   "read_records": true,
+   "tokens": 13035,
+   "usd": 0.001226
+  },
+  {
+   "route": "app",
+   "run": 1,
+   "valid": true,
+   "answer": "{\n  \"policy_covers_it\": {\n    \"status\": \"established\",\n    \"source\": \"policy record\"\n  },\n  \"storm_caused_it\": {\n    \"status\": \"established\",\n    \"source\": \"pictures\"\n  },\n  \"amount_is_right\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  },\n  \"policyholder_confirmed\": {\n    \"status\": \"established\",\n    \"source\": \"claim record\"\n  },\n  \"nothing_looks_wrong\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  }\n}",
+   "checklist": {
+    "policy_covers_it": {
+     "status": "established",
+     "source": "policy record"
+    },
+    "storm_caused_it": {
+     "status": "established",
+     "source": "pictures"
+    },
+    "amount_is_right": {
+     "status": "missing",
+     "source": "price list"
+    },
+    "policyholder_confirmed": {
+     "status": "established",
+     "source": "claim record"
+    },
+    "nothing_looks_wrong": {
+     "status": "missing",
+     "source": "price list"
+    }
+   },
+   "seconds": 10.18,
+   "read_records": true,
+   "tokens": 12963,
+   "usd": 0.001191
+  },
+  {
+   "route": "foundry",
+   "run": 2,
+   "valid": true,
+   "answer": "{\n  \"policy_covers_it\": {\n    \"status\": \"established\",\n    \"source\": \"policy record\"\n  },\n  \"storm_caused_it\": {\n    \"status\": \"established\",\n    \"source\": \"pictures\"\n  },\n  \"amount_is_right\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  },\n  \"policyholder_confirmed\": {\n    \"status\": \"established\",\n    \"source\": \"claim record\"\n  },\n  \"nothing_looks_wrong\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  }\n}",
+   "checklist": {
+    "policy_covers_it": {
+     "status": "established",
+     "source": "policy record"
+    },
+    "storm_caused_it": {
+     "status": "established",
+     "source": "pictures"
+    },
+    "amount_is_right": {
+     "status": "missing",
+     "source": "price list"
+    },
+    "policyholder_confirmed": {
+     "status": "established",
+     "source": "claim record"
+    },
+    "nothing_looks_wrong": {
+     "status": "missing",
+     "source": "price list"
+    }
+   },
+   "seconds": 10.28,
+   "read_records": true,
+   "tokens": 12998,
+   "usd": 0.001208
+  },
+  {
+   "route": "app",
+   "run": 2,
+   "valid": true,
+   "answer": "{\n  \"policy_covers_it\": {\n    \"status\": \"established\",\n    \"source\": \"policy record\"\n  },\n  \"storm_caused_it\": {\n    \"status\": \"established\",\n    \"source\": \"pictures\"\n  },\n  \"amount_is_right\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  },\n  \"policyholder_confirmed\": {\n    \"status\": \"established\",\n    \"source\": \"claim record\"\n  },\n  \"nothing_looks_wrong\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  }\n}",
+   "checklist": {
+    "policy_covers_it": {
+     "status": "established",
+     "source": "policy record"
+    },
+    "storm_caused_it": {
+     "status": "established",
+     "source": "pictures"
+    },
+    "amount_is_right": {
+     "status": "missing",
+     "source": "price list"
+    },
+    "policyholder_confirmed": {
+     "status": "established",
+     "source": "claim record"
+    },
+    "nothing_looks_wrong": {
+     "status": "missing",
+     "source": "price list"
+    }
+   },
+   "seconds": 9.8,
+   "read_records": true,
+   "tokens": 12998,
+   "usd": 0.001208
+  },
+  {
+   "route": "foundry",
+   "run": 3,
+   "valid": true,
+   "answer": "{\n  \"policy_covers_it\": {\n    \"status\": \"established\",\n    \"source\": \"policy record\"\n  },\n  \"storm_caused_it\": {\n    \"status\": \"established\",\n    \"source\": \"storm data\"\n  },\n  \"amount_is_right\": {\n    \"status\": \"unsure\",\n    \"source\": \"price list\"\n  },\n  \"policyholder_confirmed\": {\n    \"status\": \"established\",\n    \"source\": \"claim record\"\n  },\n  \"nothing_looks_wrong\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  }\n}",
+   "checklist": {
+    "policy_covers_it": {
+     "status": "established",
+     "source": "policy record"
+    },
+    "storm_caused_it": {
+     "status": "established",
+     "source": "storm data"
+    },
+    "amount_is_right": {
+     "status": "unsure",
+     "source": "price list"
+    },
+    "policyholder_confirmed": {
+     "status": "established",
+     "source": "claim record"
+    },
+    "nothing_looks_wrong": {
+     "status": "missing",
+     "source": "price list"
+    }
+   },
+   "seconds": 9.77,
+   "read_records": true,
+   "tokens": 13016,
+   "usd": 0.001216
+  },
+  {
+   "route": "app",
+   "run": 3,
+   "valid": true,
+   "answer": "{\n  \"policy_covers_it\": {\n    \"status\": \"established\",\n    \"source\": \"policy record\"\n  },\n  \"storm_caused_it\": {\n    \"status\": \"established\",\n    \"source\": \"pictures\"\n  },\n  \"amount_is_right\": {\n    \"status\": \"unsure\",\n    \"source\": \"price list\"\n  },\n  \"policyholder_confirmed\": {\n    \"status\": \"established\",\n    \"source\": \"claim record\"\n  },\n  \"nothing_looks_wrong\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  }\n}",
+   "checklist": {
+    "policy_covers_it": {
+     "status": "established",
+     "source": "policy record"
+    },
+    "storm_caused_it": {
+     "status": "established",
+     "source": "pictures"
+    },
+    "amount_is_right": {
+     "status": "unsure",
+     "source": "price list"
+    },
+    "policyholder_confirmed": {
+     "status": "established",
+     "source": "claim record"
+    },
+    "nothing_looks_wrong": {
+     "status": "missing",
+     "source": "price list"
+    }
+   },
+   "seconds": 9.8,
+   "read_records": true,
+   "tokens": 12972,
+   "usd": 0.001196
+  },
+  {
+   "route": "foundry",
+   "run": 4,
+   "valid": true,
+   "answer": "{\n  \"policy_covers_it\": {\n    \"status\": \"established\",\n    \"source\": \"policy record\"\n  },\n  \"storm_caused_it\": {\n    \"status\": \"established\",\n    \"source\": \"pictures\"\n  },\n  \"amount_is_right\": {\n    \"status\": \"unsure\",\n    \"source\": \"price list\"\n  },\n  \"policyholder_confirmed\": {\n    \"status\": \"established\",\n    \"source\": \"claim record\"\n  },\n  \"nothing_looks_wrong\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  }\n}",
+   "checklist": {
+    "policy_covers_it": {
+     "status": "established",
+     "source": "policy record"
+    },
+    "storm_caused_it": {
+     "status": "established",
+     "source": "pictures"
+    },
+    "amount_is_right": {
+     "status": "unsure",
+     "source": "price list"
+    },
+    "policyholder_confirmed": {
+     "status": "established",
+     "source": "claim record"
+    },
+    "nothing_looks_wrong": {
+     "status": "missing",
+     "source": "price list"
+    }
+   },
+   "seconds": 9.47,
+   "read_records": true,
+   "tokens": 12913,
+   "usd": 0.001165
+  },
+  {
+   "route": "app",
+   "run": 4,
+   "valid": true,
+   "answer": "{\n  \"policy_covers_it\": {\n    \"status\": \"established\",\n    \"source\": \"policy record\"\n  },\n  \"storm_caused_it\": {\n    \"status\": \"established\",\n    \"source\": \"pictures\"\n  },\n  \"amount_is_right\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  },\n  \"policyholder_confirmed\": {\n    \"status\": \"established\",\n    \"source\": \"claim record\"\n  },\n  \"nothing_looks_wrong\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  }\n}",
+   "checklist": {
+    "policy_covers_it": {
+     "status": "established",
+     "source": "policy record"
+    },
+    "storm_caused_it": {
+     "status": "established",
+     "source": "pictures"
+    },
+    "amount_is_right": {
+     "status": "missing",
+     "source": "price list"
+    },
+    "policyholder_confirmed": {
+     "status": "established",
+     "source": "claim record"
+    },
+    "nothing_looks_wrong": {
+     "status": "missing",
+     "source": "price list"
+    }
+   },
+   "seconds": 10.72,
+   "read_records": true,
+   "tokens": 12953,
+   "usd": 0.001188
+  },
+  {
+   "route": "foundry",
+   "run": 5,
+   "valid": true,
+   "answer": "{\n  \"policy_covers_it\": {\n    \"status\": \"established\",\n    \"source\": \"policy record\"\n  },\n  \"storm_caused_it\": {\n    \"status\": \"established\",\n    \"source\": \"storm data\"\n  },\n  \"amount_is_right\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  },\n  \"policyholder_confirmed\": {\n    \"status\": \"established\",\n    \"source\": \"claim record\"\n  },\n  \"nothing_looks_wrong\": {\n    \"status\": \"missing\",\n    \"source\": \"price list\"\n  }\n}",
+   "checklist": {
+    "policy_covers_it": {
+     "status": "established",
+     "source": "policy record"
+    },
+    "storm_caused_it": {
+     "status": "established",
+     "source": "storm data"
+    },
+    "amount_is_right": {
+     "status": "missing",
+     "source": "price list"
+    },
+    "policyholder_confirmed": {
+     "status": "established",
+     "source": "claim record"
+    },
+    "nothing_looks_wrong": {
+     "status": "missing",
+     "source": "price list"
+    }
+   },
+   "seconds": 9.29,
+   "read_records": true,
+   "tokens": 12899,
+   "usd": 0.001158
+  },
+  {
+   "route": "app",
+   "run": 5,
+   "valid": true,
+   "answer": "{\n  \"policy_covers_it\": {\n    \"status\": \"established\",\n    \"source\": \"policy record\"\n  },\n  \"storm_caused_it\": {\n    \"status\": \"established\",\n    \"source\": \"pictures\"\n  },\n  \"amount_is_right\": {\n    \"status\": \"unsure\",\n    \"source\": \"price list\"\n  },\n  \"policyholder_confirmed\": {\n    \"status\": \"established\",\n    \"source\": \"claim record\"\n  },\n  \"nothing_looks_wrong\": {\n    \"status\": \"unsure\",\n    \"source\": \"price list\"\n  }\n}",
+   "checklist": {
+    "policy_covers_it": {
+     "status": "established",
+     "source": "policy record"
+    },
+    "storm_caused_it": {
+     "status": "established",
+     "source": "pictures"
+    },
+    "amount_is_right": {
+     "status": "unsure",
+     "source": "price list"
+    },
+    "policyholder_confirmed": {
+     "status": "established",
+     "source": "claim record"
+    },
+    "nothing_looks_wrong": {
+     "status": "unsure",
+     "source": "price list"
+    }
+   },
+   "seconds": 13.56,
+   "read_records": true,
+   "tokens": 13326,
+   "usd": 0.001374
+  }
+ ]
+}
