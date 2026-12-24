@@ -1,0 +1,202 @@
+[
+ {
+  "picture": "aerial_before",
+  "made_from": null,
+  "prompt": "A realistic drone photograph looking down at an angle at a single-story house in coastal Florida on a sunny day. Gray asphalt shingle hip roof fully intact, pale yellow stucco walls, a concrete driveway, a green lawn, two palm trees and a wooden back fence. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 19.5,
+  "usage": {
+   "input_tokens": 88,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 88
+   },
+   "output_tokens": 439,
+   "total_tokens": 527,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0136
+ },
+ {
+  "picture": "street_before",
+  "made_from": null,
+  "prompt": "A realistic photograph taken from across the street of a single-story ranch house in coastal Florida on a sunny day. Dark brown shingle gable roof fully intact, white siding, a blue front door, two front windows, a concrete driveway, a short lawn with one palm tree. The whole house is in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 17.7,
+  "usage": {
+   "input_tokens": 88,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 88
+   },
+   "output_tokens": 439,
+   "total_tokens": 527,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0136
+ },
+ {
+  "picture": "aerial_none",
+  "made_from": "aerial_before",
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage: none at all. The roof and walls are completely intact and there is no debris anywhere. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.3,
+  "usage": {
+   "input_tokens": 1140,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 116
+   },
+   "output_tokens": 439,
+   "total_tokens": 1579,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0219
+ },
+ {
+  "picture": "aerial_minor",
+  "made_from": "aerial_before",
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage: minor only. A few shingles are missing from one roof slope, leaving a few small dark patches, and a few small pieces of debris lie in the yard. Everything else is intact. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.0,
+  "usage": {
+   "input_tokens": 1159,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 135
+   },
+   "output_tokens": 439,
+   "total_tokens": 1598,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "aerial_major",
+  "made_from": "aerial_before",
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage: major. Large sections of roof shingles are gone and bare wooden decking is exposed, with broken shingles and debris around the house. All walls are still standing. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.2,
+  "usage": {
+   "input_tokens": 1153,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 129
+   },
+   "output_tokens": 439,
+   "total_tokens": 1592,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "aerial_destroyed",
+  "made_from": "aerial_before",
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage: total. The roof has collapsed and at least one outside wall has fallen, so the inside of the house is open to the sky, with debris all around. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 21.7,
+  "usage": {
+   "input_tokens": 1154,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 130
+   },
+   "output_tokens": 439,
+   "total_tokens": 1593,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "street_none",
+  "made_from": "street_before",
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage: none at all. The roof and walls are completely intact and there is no debris anywhere. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 18.7,
+  "usage": {
+   "input_tokens": 1140,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 116
+   },
+   "output_tokens": 439,
+   "total_tokens": 1579,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0219
+ },
+ {
+  "picture": "street_minor",
+  "made_from": "street_before",
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage: minor only. A few shingles are missing from one roof slope, leaving a few small dark patches, and a few small pieces of debris lie in the yard. Everything else is intact. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.6,
+  "usage": {
+   "input_tokens": 1159,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 135
+   },
+   "output_tokens": 439,
+   "total_tokens": 1598,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "street_major",
+  "made_from": "street_before",
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage: major. Large sections of roof shingles are gone and bare wooden decking is exposed, with broken shingles and debris around the house. All walls are still standing. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.5,
+  "usage": {
+   "input_tokens": 1153,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 129
+   },
+   "output_tokens": 439,
+   "total_tokens": 1592,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "street_destroyed",
+  "made_from": "street_before",
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage: total. The roof has collapsed and at least one outside wall has fallen, so the inside of the house is open to the sky, with debris all around. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.9,
+  "usage": {
+   "input_tokens": 1154,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 130
+   },
+   "output_tokens": 439,
+   "total_tokens": 1593,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ }
+]
