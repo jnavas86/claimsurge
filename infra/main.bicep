@@ -123,7 +123,8 @@ module budget './core/cost/budget.bicep' = {
   }
 }
 
-// azd saves these in .azure/, which is never committed.
+// azd saves these in .azure/, which is never committed. In a new copy of the repository, `azd env refresh` restores them.
+output BUDGET_START_DATE string = budgetStartDate
 output AZURE_LOCATION string = location
 output AZURE_TENANT_ID string = tenant().tenantId
 output AZURE_RESOURCE_GROUP string = rg.name

@@ -38,6 +38,7 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-24 | Key sign-in is turned off on the Foundry resource. The web app's identity and Jose's account have the Foundry User role | No keys anywhere. Foundry User is Microsoft's least-privilege role for using a Foundry project |
 | 2026-12-24 | `azure.yaml` sits at the repository root, not in `infra/` | It is where the Azure Developer CLI expects it |
 | 2026-12-24 | The model call from inside the web app is tested with `az webapp exec`, a preview command | It proves the web app's identity works without adding any app code |
+| 2026-12-24 | In a new session, restore the `azd` settings before `azd up`: `azd env new claimsurge` (subscription from the local Azure file, location `westus3`), `azd env config set infra.parameters.budgetAlertEmail` with the address already on the budget, then `azd env refresh` | The settings live in `.azure/`, which each session's folder starts without. Tested from a clean copy: everything came back and `azd up` changed nothing |
 
 ## Still open
 
