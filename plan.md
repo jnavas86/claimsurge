@@ -70,7 +70,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 3b | Prove the team of agents | Setup | Dec 26 | not started |
 | 4a | Prove sign-in | Setup | Dec 26 | not started |
 | 4b | Prove the made-up images | Setup | Dec 26 | not started |
-| 5 | Set the look (in Claude) | Setup | Dec 26 | not started |
+| 5 | Set the look (in Claude) | Setup | Dec 26 | done |
 | 6 | Made-up data (in Claude, except images) | Setup | Dec 26 | done except the images |
 | 7 | App skeleton | First | Dec 30 | not started |
 | 8 | Stand-in claims system and the connector | First | Dec 30 | not started |
