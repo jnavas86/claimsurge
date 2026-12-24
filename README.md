@@ -7,6 +7,7 @@
 > Build progress: the Copilot setup is confirmed (skills, Microsoft Learn, project files). No app code yet.
 > Azure is set up by `azd up` in West US 3: an empty web app, a Foundry project whose model is called without keys, and a budget alert. `scripts\check-azure.ps1` checks it.
 > One agent can judge damage from a made-up before-and-after pair, with `gpt-6-luna`. The setup also deploys an image model for made-up pictures. [Results and their limits](docs/evaluation/model-choice.md).
+> A coordinator and two specialist agents, defined in Foundry, work one made-up claim in about 22 seconds, against a 60-second limit. [Throwaway test and results](scripts/spikes/task3b/).
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
 

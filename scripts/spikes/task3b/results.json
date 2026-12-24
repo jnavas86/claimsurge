@@ -1,0 +1,1337 @@
+{
+ "note": "Made-up claim, pictures and messages.",
+ "date": "2026-12-24",
+ "claim": "CS-2026-00417",
+ "model": "gpt-6-luna",
+ "reasoning_effort": "medium",
+ "limit_seconds": 60,
+ "foundry_setup_seconds": 14.9,
+ "usd_per_million_tokens": {
+  "input": 0.1,
+  "cache_read": 0.01,
+  "cache_write": 0.125,
+  "output": 0.5
+ },
+ "chains": [
+  {
+   "route": "foundry",
+   "run": 0,
+   "seconds": 27.48,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 9611,
+   "usd": 0.00146,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.01,
+     "seconds": 4.44,
+     "input_tokens": 373,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 26,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 4.45,
+     "seconds": 1.69,
+     "input_tokens": 544,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 99,
+     "reasoning_tokens": 32
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 6.19,
+     "seconds": 8.96,
+     "input_tokens": 5674,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5671,
+     "output_tokens": 415,
+     "reasoning_tokens": 288
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 15.15,
+     "seconds": 2.95,
+     "input_tokens": 777,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 93,
+     "reasoning_tokens": 31
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 18.1,
+     "seconds": 3.75,
+     "input_tokens": 175,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 56,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 21.86,
+     "seconds": 2.28,
+     "input_tokens": 257,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 71,
+     "reasoning_tokens": 31
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 24.15,
+     "seconds": 3.33,
+     "input_tokens": 918,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 133,
+     "reasoning_tokens": 0
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 4.45,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 6.15,
+     "seconds": 9.0
+    },
+    {
+     "tool": "send_message",
+     "started_at": 21.86,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 18.1,
+     "seconds": 6.05
+    }
+   ],
+   "answer": "- **Policy in force on the loss date:** Established.\n- **Home inside the storm\u2019s path:** Established.\n- **Storm damage shown by pictures:** Established.\n- **Home cannot be lived in:** Unsure; the statement says the household cannot stay, but the evidence agent said more interior documentation would help.\n- **Repair amount backed by the estimate:** Established; the estimate totals $21,134 and its line totals add up.\n\nI asked the policyholder for clear interior photos of the living-room ceiling and other affected rooms, including visible water damage and safety hazards. **The claim is waiting on the policyholder** for that documentation."
+  },
+  {
+   "route": "app",
+   "run": 0,
+   "seconds": 18.46,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 9717,
+   "usd": 0.001498,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.01,
+     "seconds": 3.44,
+     "input_tokens": 372,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 26,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 3.45,
+     "seconds": 1.85,
+     "input_tokens": 543,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 107,
+     "reasoning_tokens": 40
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 5.33,
+     "seconds": 6.59,
+     "input_tokens": 5673,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5670,
+     "output_tokens": 468,
+     "reasoning_tokens": 331
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 11.92,
+     "seconds": 1.98,
+     "input_tokens": 794,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 89,
+     "reasoning_tokens": 25
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 13.9,
+     "seconds": 1.18,
+     "input_tokens": 177,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 61,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 15.08,
+     "seconds": 1.32,
+     "input_tokens": 264,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 69,
+     "reasoning_tokens": 27
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 16.42,
+     "seconds": 2.04,
+     "input_tokens": 933,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 141,
+     "reasoning_tokens": 31
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 3.44,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 5.3,
+     "seconds": 6.62
+    },
+    {
+     "tool": "send_message",
+     "started_at": 15.08,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 13.9,
+     "seconds": 2.52
+    }
+   ],
+   "answer": "- Policy in force on the loss date \u2014 **Established**\n- Home inside the storm\u2019s path \u2014 **Established**\n- Storm damage shown by pictures \u2014 **Established**\n- Home cannot be lived in \u2014 **Unsure; needs interior photos**\n- Repair amount backed by the estimate \u2014 **Established**\n\nI asked the policyholder for a clear photo of the living-room ceiling and photos of any other affected interior rooms. The claim is **waiting on the policyholder** for those photos before it is ready for the adjuster."
+  },
+  {
+   "route": "foundry",
+   "run": 1,
+   "seconds": 23.25,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 9594,
+   "usd": 0.001446,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.0,
+     "seconds": 2.42,
+     "input_tokens": 373,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 26,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 2.42,
+     "seconds": 1.63,
+     "input_tokens": 544,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 97,
+     "reasoning_tokens": 30
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 4.08,
+     "seconds": 6.04,
+     "input_tokens": 5674,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5671,
+     "output_tokens": 376,
+     "reasoning_tokens": 231
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 10.12,
+     "seconds": 2.74,
+     "input_tokens": 793,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 88,
+     "reasoning_tokens": 30
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 12.86,
+     "seconds": 4.7,
+     "input_tokens": 171,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 53,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 17.56,
+     "seconds": 1.6,
+     "input_tokens": 250,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 77,
+     "reasoning_tokens": 40
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 19.16,
+     "seconds": 4.08,
+     "input_tokens": 926,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 146,
+     "reasoning_tokens": 0
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 2.42,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 4.06,
+     "seconds": 6.06
+    },
+    {
+     "tool": "send_message",
+     "started_at": 17.56,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 12.86,
+     "seconds": 6.31
+    }
+   ],
+   "answer": "- **Policy in force on the loss date:** Established (policy record).\n- **Home inside the storm\u2019s path:** Established (storm data).\n- **Storm damage shown by pictures:** Established by the evidence agent.\n- **Home cannot be lived in:** Unsure; the statement says the household cannot stay, but more interior evidence is needed.\n- **Repair amount backed by the estimate:** Established by the evidence agent; estimate line totals add up to $21,134.\n\nI asked the policyholder for clear photos of the living-room ceiling and any other affected interior rooms or safety hazards. **The claim is waiting on the policyholder** for those photos before it can be moved forward to the adjuster."
+  },
+  {
+   "route": "app",
+   "run": 1,
+   "seconds": 17.86,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 9762,
+   "usd": 0.00153,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.0,
+     "seconds": 2.03,
+     "input_tokens": 374,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 26,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 2.03,
+     "seconds": 1.71,
+     "input_tokens": 545,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 101,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 3.94,
+     "seconds": 7.49,
+     "input_tokens": 5695,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5692,
+     "output_tokens": 615,
+     "reasoning_tokens": 471
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 11.43,
+     "seconds": 1.21,
+     "input_tokens": 781,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 65,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 12.64,
+     "seconds": 1.1,
+     "input_tokens": 180,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 65,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 13.74,
+     "seconds": 1.11,
+     "input_tokens": 271,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 55,
+     "reasoning_tokens": 23
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 14.86,
+     "seconds": 3.0,
+     "input_tokens": 886,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 103,
+     "reasoning_tokens": 0
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 2.03,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 3.74,
+     "seconds": 7.69
+    },
+    {
+     "tool": "send_message",
+     "started_at": 13.74,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 12.64,
+     "seconds": 2.22
+    }
+   ],
+   "answer": "- **Policy in force on the loss date:** Established.\n- **Home inside the storm\u2019s path:** Established.\n- **Storm damage shown by pictures:** Established.\n- **Home cannot be lived in:** Unsure; the interior damage needs further assessment.\n- **Repair amount backed by the estimate:** Established; estimate totals $21,134.\n\nI asked the policyholder for a clear photo of the living-room ceiling and affected interior area. **The claim is waiting on the policyholder.**"
+  },
+  {
+   "route": "foundry",
+   "run": 2,
+   "seconds": 22.09,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 10151,
+   "usd": 0.001654,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.0,
+     "seconds": 2.77,
+     "input_tokens": 373,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 26,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 2.77,
+     "seconds": 2.06,
+     "input_tokens": 544,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 128,
+     "reasoning_tokens": 44
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 4.86,
+     "seconds": 7.96,
+     "input_tokens": 5691,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5688,
+     "output_tokens": 603,
+     "reasoning_tokens": 427
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 12.82,
+     "seconds": 3.09,
+     "input_tokens": 855,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 106,
+     "reasoning_tokens": 43
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 15.92,
+     "seconds": 2.09,
+     "input_tokens": 176,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 59,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 18.01,
+     "seconds": 1.8,
+     "input_tokens": 261,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 133,
+     "reasoning_tokens": 94
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 19.82,
+     "seconds": 2.27,
+     "input_tokens": 1008,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 188,
+     "reasoning_tokens": 45
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 2.77,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 4.83,
+     "seconds": 7.99
+    },
+    {
+     "tool": "send_message",
+     "started_at": 18.01,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 15.91,
+     "seconds": 3.9
+    }
+   ],
+   "answer": "- Policy in force on the loss date \u2014 **Established** (policy record).\n- Home inside the storm\u2019s path \u2014 **Established** (storm data).\n- Storm damage shown by pictures \u2014 **Established**.\n- Home cannot be lived in \u2014 **Unsure**; interior condition and safety are not established by the evidence reviewed.\n- Repair amount backed by the estimate \u2014 **Established**; estimate line totals sum to $21,134.\n\nI asked the policyholder for current photos of the living-room ceiling and water damage, other affected rooms, and visible safety hazards. **The claim is waiting on the policyholder** for those photos before it can be moved to the adjuster."
+  },
+  {
+   "route": "app",
+   "run": 2,
+   "seconds": 15.53,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 9577,
+   "usd": 0.001447,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.0,
+     "seconds": 1.98,
+     "input_tokens": 371,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 26,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 1.99,
+     "seconds": 2.49,
+     "input_tokens": 542,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 102,
+     "reasoning_tokens": 35
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 4.52,
+     "seconds": 5.42,
+     "input_tokens": 5672,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5669,
+     "output_tokens": 471,
+     "reasoning_tokens": 326
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 9.94,
+     "seconds": 1.64,
+     "input_tokens": 796,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 82,
+     "reasoning_tokens": 29
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 11.57,
+     "seconds": 1.16,
+     "input_tokens": 166,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 49,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 12.74,
+     "seconds": 1.06,
+     "input_tokens": 241,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 31,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 13.8,
+     "seconds": 1.74,
+     "input_tokens": 919,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 109,
+     "reasoning_tokens": 0
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 1.98,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 4.48,
+     "seconds": 5.46
+    },
+    {
+     "tool": "send_message",
+     "started_at": 12.74,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 11.57,
+     "seconds": 2.22
+    }
+   ],
+   "answer": "- **Policy in force on the loss date:** Established.\n- **Home inside the storm\u2019s path:** Established.\n- **Storm damage shown by pictures:** Established.\n- **Home cannot be lived in:** Unsure; an interior photo is needed.\n- **Repair amount backed by the estimate:** Established.\n\nI asked the policyholder for a clear interior photo of the living-room ceiling and any water damage. **The claim is waiting on the policyholder** for that photo before it can be moved forward to the adjuster."
+  },
+  {
+   "route": "foundry",
+   "run": 3,
+   "seconds": 21.36,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 9922,
+   "usd": 0.001574,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.0,
+     "seconds": 2.81,
+     "input_tokens": 374,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 26,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 2.81,
+     "seconds": 1.56,
+     "input_tokens": 545,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 97,
+     "reasoning_tokens": 30
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 4.41,
+     "seconds": 7.96,
+     "input_tokens": 5675,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5672,
+     "output_tokens": 625,
+     "reasoning_tokens": 449
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 12.36,
+     "seconds": 3.0,
+     "input_tokens": 825,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 112,
+     "reasoning_tokens": 51
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 15.36,
+     "seconds": 2.29,
+     "input_tokens": 174,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 55,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 17.66,
+     "seconds": 1.81,
+     "input_tokens": 255,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 52,
+     "reasoning_tokens": 24
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 19.48,
+     "seconds": 1.88,
+     "input_tokens": 973,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 134,
+     "reasoning_tokens": 0
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 2.81,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 4.37,
+     "seconds": 7.99
+    },
+    {
+     "tool": "send_message",
+     "started_at": 17.66,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 15.36,
+     "seconds": 4.11
+    }
+   ],
+   "answer": "- **Policy in force on the loss date:** Established (policy record).\n- **Home inside the storm\u2019s path:** Established (storm data).\n- **Storm damage shown by pictures:** Established by the evidence review.\n- **Home cannot be lived in:** Unsure; the submitted statement and photos don\u2019t settle this.\n- **Repair amount backed by the estimate:** Established; the estimate totals $21,134.\n\nI asked the policyholder for interior photos of the living-room ceiling, water intrusion, and any affected electrical or living areas. **The claim is waiting on the policyholder** for those photos before it can move to the adjuster."
+  },
+  {
+   "route": "app",
+   "run": 3,
+   "seconds": 16.47,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 9878,
+   "usd": 0.001539,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.0,
+     "seconds": 2.02,
+     "input_tokens": 373,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 40,
+     "reasoning_tokens": 12
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 2.03,
+     "seconds": 1.78,
+     "input_tokens": 558,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 122,
+     "reasoning_tokens": 35
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 3.84,
+     "seconds": 6.05,
+     "input_tokens": 5694,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5691,
+     "output_tokens": 478,
+     "reasoning_tokens": 310
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 9.9,
+     "seconds": 1.66,
+     "input_tokens": 855,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 70,
+     "reasoning_tokens": 17
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 11.56,
+     "seconds": 1.2,
+     "input_tokens": 166,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 48,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 12.76,
+     "seconds": 1.1,
+     "input_tokens": 240,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 66,
+     "reasoning_tokens": 29
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 13.87,
+     "seconds": 2.6,
+     "input_tokens": 970,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 198,
+     "reasoning_tokens": 48
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 2.02,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 3.81,
+     "seconds": 6.08
+    },
+    {
+     "tool": "send_message",
+     "started_at": 12.76,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 11.55,
+     "seconds": 2.31
+    }
+   ],
+   "answer": "- Policy in force on the loss date: **Established** (policy record).\n- Home inside the storm\u2019s path: **Established** (storm data).\n- Storm damage shown by pictures: **Established**.\n- Home cannot be lived in: **Unsure**; the statement reports the home cannot be stayed in, but the evidence agent said an interior photo would help assess this.\n- Repair amount backed by the estimate: **Established**; the estimate itemizes repairs totaling $21,134.\n\nI asked the policyholder for an after-storm photo of the living-room ceiling and affected interior. **The claim is waiting on the policyholder** for that photo before it can be considered ready for the adjuster."
+  },
+  {
+   "route": "foundry",
+   "run": 4,
+   "seconds": 21.4,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 9785,
+   "usd": 0.001523,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.0,
+     "seconds": 2.38,
+     "input_tokens": 372,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 26,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 2.38,
+     "seconds": 1.72,
+     "input_tokens": 543,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 63,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 4.14,
+     "seconds": 7.04,
+     "input_tokens": 5671,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5668,
+     "output_tokens": 466,
+     "reasoning_tokens": 318
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 11.18,
+     "seconds": 4.1,
+     "input_tokens": 761,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 122,
+     "reasoning_tokens": 37
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 15.28,
+     "seconds": 2.24,
+     "input_tokens": 198,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 85,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 17.52,
+     "seconds": 1.59,
+     "input_tokens": 309,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 78,
+     "reasoning_tokens": 45
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 19.12,
+     "seconds": 2.29,
+     "input_tokens": 924,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 167,
+     "reasoning_tokens": 43
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 2.38,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 4.11,
+     "seconds": 7.07
+    },
+    {
+     "tool": "send_message",
+     "started_at": 17.52,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 15.28,
+     "seconds": 3.84
+    }
+   ],
+   "answer": "- **Policy in force on the loss date:** Established (policy record).\n- **Home inside the storm\u2019s path:** Established (storm data).\n- **Storm damage shown by pictures:** Established by the evidence review.\n- **Home cannot be lived in:** Still unsure; further evidence is needed.\n- **Repair amount backed by the estimate:** Established by the evidence review.\n\nI asked the policyholder for photos of affected interior rooms and information or documentation about utility outages or unsafe conditions. **The claim is waiting on the policyholder** for that evidence before it can move to the adjuster."
+  },
+  {
+   "route": "app",
+   "run": 4,
+   "seconds": 18.4,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 9505,
+   "usd": 0.001439,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.0,
+     "seconds": 2.49,
+     "input_tokens": 372,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 26,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 2.5,
+     "seconds": 4.14,
+     "input_tokens": 543,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 96,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 6.68,
+     "seconds": 5.69,
+     "input_tokens": 5688,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5685,
+     "output_tokens": 437,
+     "reasoning_tokens": 298
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 12.37,
+     "seconds": 1.58,
+     "input_tokens": 769,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 51,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 13.96,
+     "seconds": 1.1,
+     "input_tokens": 166,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 46,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 15.07,
+     "seconds": 1.2,
+     "input_tokens": 238,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 34,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 16.28,
+     "seconds": 2.12,
+     "input_tokens": 864,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 175,
+     "reasoning_tokens": 54
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 2.5,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 6.64,
+     "seconds": 5.73
+    },
+    {
+     "tool": "send_message",
+     "started_at": 15.06,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 13.96,
+     "seconds": 2.32
+    }
+   ],
+   "answer": "- **Policy in force on the loss date:** Established.\n- **Home inside the storm\u2019s path:** Established.\n- **Storm damage shown by pictures:** Established.\n- **Home cannot be lived in:** Unsure; interior photos are needed to assess habitability.\n- **Repair amount backed by the estimate:** Established; the itemized estimate totals $21,134, though quantities and prices weren\u2019t independently verified by photos.\n\nI asked the policyholder for clear photos of the living-room ceiling and any other affected rooms. **The claim is waiting on the policyholder.**"
+  },
+  {
+   "route": "foundry",
+   "run": 5,
+   "seconds": 24.36,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 10600,
+   "usd": 0.001873,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.0,
+     "seconds": 2.33,
+     "input_tokens": 375,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 26,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 2.33,
+     "seconds": 1.57,
+     "input_tokens": 546,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 94,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 3.93,
+     "seconds": 10.34,
+     "input_tokens": 5689,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5686,
+     "output_tokens": 1051,
+     "reasoning_tokens": 846
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 14.27,
+     "seconds": 5.27,
+     "input_tokens": 836,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 196,
+     "reasoning_tokens": 124
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 19.54,
+     "seconds": 2.02,
+     "input_tokens": 185,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 69,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 21.56,
+     "seconds": 1.01,
+     "input_tokens": 280,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 37,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 22.58,
+     "seconds": 1.77,
+     "input_tokens": 1079,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 1076,
+     "output_tokens": 137,
+     "reasoning_tokens": 0
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 2.33,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 3.9,
+     "seconds": 10.37
+    },
+    {
+     "tool": "send_message",
+     "started_at": 21.56,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 19.54,
+     "seconds": 3.04
+    }
+   ],
+   "answer": "- Policy in force on the loss date: **Established**\n- Home inside the storm\u2019s path: **Established**\n- Storm damage shown by pictures: **Established**\n- Home cannot be lived in: **Unsure** \u2014 submitted evidence doesn\u2019t show enough interior conditions or safety hazards.\n- Repair amount backed by the estimate: **Unsure** \u2014 the work broadly matches the reported damage, but quantities and rates are not verified.\n\nI asked the policyholder for photos of the affected rooms and any unsafe conditions, plus close-ups of the roof and interior damage. **Waiting on the policyholder** for those photos; the estimate\u2019s pricing basis also remains unverified."
+  },
+  {
+   "route": "app",
+   "run": 5,
+   "seconds": 18.64,
+   "within_limit": true,
+   "complete": true,
+   "tool_order": [
+    "read_checklist",
+    "ask_evidence_agent",
+    "ask_policyholder_assistant",
+    "send_message"
+   ],
+   "tokens": 10238,
+   "usd": 0.001718,
+   "model_calls": [
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 0.0,
+     "seconds": 2.1,
+     "input_tokens": 373,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 26,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 2.11,
+     "seconds": 1.69,
+     "input_tokens": 544,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 105,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-evidence",
+     "started_at": 3.84,
+     "seconds": 7.44,
+     "input_tokens": 5698,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 5695,
+     "output_tokens": 662,
+     "reasoning_tokens": 512
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 11.28,
+     "seconds": 2.65,
+     "input_tokens": 790,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 206,
+     "reasoning_tokens": 130
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 13.93,
+     "seconds": 1.09,
+     "input_tokens": 189,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 75,
+     "reasoning_tokens": 0
+    },
+    {
+     "agent": "spike3b-policyholder",
+     "started_at": 15.02,
+     "seconds": 1.13,
+     "input_tokens": 290,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "output_tokens": 54,
+     "reasoning_tokens": 20
+    },
+    {
+     "agent": "spike3b-coordinator",
+     "started_at": 16.16,
+     "seconds": 2.48,
+     "input_tokens": 1038,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 1035,
+     "output_tokens": 188,
+     "reasoning_tokens": 53
+    }
+   ],
+   "tool_calls": [
+    {
+     "tool": "read_checklist",
+     "started_at": 2.11,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_evidence_agent",
+     "started_at": 3.8,
+     "seconds": 7.48
+    },
+    {
+     "tool": "send_message",
+     "started_at": 15.02,
+     "seconds": 0.0
+    },
+    {
+     "tool": "ask_policyholder_assistant",
+     "started_at": 13.92,
+     "seconds": 2.24
+    }
+   ],
+   "answer": "- **Policy in force on the loss date:** Established by policy record.\n- **Home inside the storm\u2019s path:** Established by storm data.\n- **Storm damage shown by pictures:** Established by the evidence review.\n- **Home cannot be lived in:** Unsure; the statement supports this, but more evidence is needed.\n- **Repair amount backed by the estimate:** Established; the estimate totals $21,134, though quantities and prices were not independently verified.\n\nI asked the policyholder for clear interior photos of the leak and affected living areas, and any safety assessment about habitability. **The claim is waiting on the policyholder.**"
+  }
+ ]
+}
