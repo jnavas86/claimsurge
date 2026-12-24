@@ -30,6 +30,15 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-23 | Jose builds in the GitHub Copilot app, not VS Code | His preference |
 | 2026-12-23 | The app has its own distinct visual identity, not a Microsoft look | Jose's choice |
 | 2026-12-24 | Task branches are uploaded with the saved `jnavas86` Git sign-in. Jose opens and merges each pull request in the browser | The app's GitHub account cannot write to this repository |
+| 2026-12-24 | Everything lives in West US 3, not East US 2 | The subscription's App Service quota in East US 2 is 0 for every plan size, so no web app plan can be created there. West US 3 has quota, and was checked for the `gpt-6-luna` model, Foundry Agent Service and Cosmos DB serverless before anything was created |
+| 2026-12-24 | No Azure policy blocked the setup. The only block was the East US 2 quota above | The subscription's policies are Microsoft Defender ones |
+| 2026-12-24 | The first model deployment is `gpt-6-luna`, Global Standard, capped at 50,000 tokens a minute | The cheapest generally available model in the region that reads images and needs no access request. Task 3a still decides which model reads images |
+| 2026-12-24 | The web app runs Python 3.12 on the Basic B1 plan, about $12.40 a month, not the template's Premium plan | Cheapest plan that stays always on. 3.12 is the version on Jose's machine |
+| 2026-12-24 | The budget is $50 a month, with email alerts at 50% and 80% spent and when the forecast passes 100%. The alert address is typed at setup and never stored in the repository | Jose's choice. A budget warns and does not stop spending |
+| 2026-12-24 | Key sign-in is turned off on the Foundry resource. The web app's identity and Jose's account have the Foundry User role | No keys anywhere. Foundry User is Microsoft's least-privilege role for using a Foundry project |
+| 2026-12-24 | `azure.yaml` sits at the repository root, not in `infra/` | It is where the Azure Developer CLI expects it |
+| 2026-12-24 | The model call from inside the web app is tested with `az webapp exec`, a preview command | It proves the web app's identity works without adding any app code |
+| 2026-12-24 | In a new session, restore the `azd` settings before `azd up`: `azd env new claimsurge` (subscription from the local Azure file, location `westus3`), `azd env config set infra.parameters.budgetAlertEmail` with the address already on the budget, then `azd env refresh` | The settings live in `.azure/`, which each session's folder starts without. Tested from a clean copy: everything came back and `azd up` changed nothing |
 
 ## Still open
 

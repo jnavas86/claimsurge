@@ -100,9 +100,9 @@ foreach ($provider in 'Microsoft.CognitiveServices', 'Microsoft.Web', 'Microsoft
     Show $provider { az provider show --namespace $provider --query registrationState -o tsv }
 }
 
-Section '9. Model quota in East US 2'
+Section '9. Model quota in West US 3'
 Write-Output 'Rows for chat models. "limit" above "used" means there is room.'
-Show 'Quota' { az cognitiveservices usage list --location eastus2 --query "[?contains(name.value, 'gpt')].{model:name.value, used:currentValue, limit:limit}" -o table }
+Show 'Quota' { az cognitiveservices usage list --location westus3 --query "[?contains(name.value, 'gpt')].{model:name.value, used:currentValue, limit:limit}" -o table }
 
 Section 'Done'
 Write-Output 'Copy everything above and paste it into Claude.'

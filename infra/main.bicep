@@ -1,0 +1,135 @@
+// Azure setup for ClaimSurge. Everything lives in one resource group.
+// Started from Microsoft's azd template; see core/host/NOTICE.md.
+targetScope = 'subscription'
+
+@minLength(1)
+@maxLength(64)
+@description('Name of the azd environment. Used to give resources unique names.')
+param environmentName string
+
+@minLength(1)
+@description('Azure region. The project uses West US 3.')
+param location string
+
+@description('Resource group that holds everything for this project.')
+param resourceGroupName string = 'rg-claimsurge'
+
+@description('Email address that receives the budget alerts.')
+param budgetAlertEmail string
+
+@description('Monthly budget for the resource group, in US dollars. It warns; it does not stop spending.')
+param budgetAmount int = 50
+
+@description('First day of a month, as yyyy-MM-01. Set once by the hook in azure.yaml.')
+// The empty default matters: without it azd asks for the value before the hook has run.
+param budgetStartDate string = ''
+
+@description('Your own account, which gets access to call the model. azd fills this in.')
+param principalId string
+
+@description('User when a person runs azd, ServicePrincipal in a pipeline. azd fills this in.')
+param principalType string = 'User'
+
+@description('Model deployed in the Foundry project. Task 3a decides which model reads images.')
+param modelName string = 'gpt-6-luna'
+param modelVersion string = '2026-09-22'
+
+@description('Model rate limit, in thousands of tokens per minute.')
+param modelCapacity int = 50
+
+var tags = {
+  'azd-env-name': environmentName
+}
+var resourceToken = toLower(uniqueString(subscription().id, environmentName, location))
+
+resource rg 'Microsoft.Resources/resourceGroups@2021-04-01' = {
+  name: resourceGroupName
+  location: location
+  tags: tags
+}
+
+module foundry './core/ai/foundry.bicep' = {
+  name: 'foundry'
+  scope: rg
+  params: {
+    name: 'aif-claimsurge-${resourceToken}'
+    projectName: 'claimsurge'
+    location: location
+    tags: tags
+    modelName: modelName
+    modelVersion: modelVersion
+    modelCapacity: modelCapacity
+  }
+}
+
+module appServicePlan './core/host/appserviceplan.bicep' = {
+  name: 'appserviceplan'
+  scope: rg
+  params: {
+    name: 'plan-claimsurge-${resourceToken}'
+    location: location
+    tags: tags
+    sku: {
+      name: 'B1'
+    }
+  }
+}
+
+module web './core/host/appservice.bicep' = {
+  name: 'web'
+  scope: rg
+  params: {
+    name: 'app-claimsurge-${resourceToken}'
+    location: location
+    tags: union(tags, { 'azd-service-name': 'web' })
+    appServicePlanId: appServicePlan.outputs.id
+    runtimeName: 'python'
+    runtimeVersion: '3.12'
+    scmDoBuildDuringDeployment: true
+    // Settings Microsoft Agent Framework reads. Neither is a secret.
+    appSettings: {
+      FOUNDRY_PROJECT_ENDPOINT: foundry.outputs.projectEndpoint
+      FOUNDRY_MODEL: foundry.outputs.modelDeploymentName
+    }
+  }
+}
+
+module modelAccess './core/security/foundry-access.bicep' = {
+  name: 'foundry-access'
+  scope: rg
+  params: {
+    foundryName: foundry.outputs.name
+    principals: [
+      {
+        id: web.outputs.identityPrincipalId
+        type: 'ServicePrincipal'
+      }
+      {
+        id: principalId
+        type: empty(principalType) ? 'User' : principalType
+      }
+    ]
+  }
+}
+
+module budget './core/cost/budget.bicep' = {
+  name: 'budget'
+  scope: rg
+  params: {
+    name: 'budget-claimsurge'
+    amount: budgetAmount
+    startDate: budgetStartDate
+    contactEmail: budgetAlertEmail
+  }
+}
+
+// azd saves these in .azure/, which is never committed. In a new copy of the repository, `azd env refresh` restores them.
+output BUDGET_START_DATE string = budgetStartDate
+output AZURE_LOCATION string = location
+output AZURE_TENANT_ID string = tenant().tenantId
+output AZURE_RESOURCE_GROUP string = rg.name
+output FOUNDRY_ACCOUNT_NAME string = foundry.outputs.name
+output FOUNDRY_PROJECT_ENDPOINT string = foundry.outputs.projectEndpoint
+output FOUNDRY_MODEL string = foundry.outputs.modelDeploymentName
+output WEB_APP_NAME string = web.outputs.name
+output WEB_APP_URL string = web.outputs.uri
