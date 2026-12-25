@@ -129,7 +129,7 @@ The amount in a recommendation always has a stated source.
 | Unlivable home | A living-expense advance from a standard schedule, made up for the demo |
 | Everything else | The submitted estimate, checked line by line against a made-up price list |
 
-- **Given** a submitted estimate, **when** the evidence agent checks it, **then** each line is compared with the price list, and a line well above it is marked unsure with the reason.
+- **Given** a submitted estimate, **when** it is checked, **then** ordinary code, not an agent, compares each line with the price list, and a line well above it is marked unsure with the reason.
 - **Given** any recommended amount, **when** the adjuster views it, **then** its source and the working behind it are shown.
 
 ### 4. Agents fetch what is missing, by their own choice
@@ -241,7 +241,7 @@ A coordinator decides what each claim needs next and calls the right specialist.
 | Agent | What it does | Tier |
 | --- | --- | --- |
 | Coordinator | Reads the checklist, chooses the next step, calls a specialist, routes the claim | First |
-| Evidence agent | Reads images, photos and documents, and fills checklist conditions with a confidence and a reason | First |
+| Evidence agent | Reads images, photos and documents, and fills the checklist conditions that need judgment, with a confidence and a reason. Ordinary code decides the ones a rule can settle | First |
 | Adjuster assistant | Answers the adjuster’s questions about a claim and carries out what the adjuster asks | First |
 | Policyholder assistant | Sends messages, requests photos and answers the policyholder’s questions | First for messages and requests, second for open questions |
 | Fraud agent | Compares claims with each other and raises flags for the SIU | Second |
