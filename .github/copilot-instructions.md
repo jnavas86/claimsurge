@@ -39,6 +39,20 @@ The spec and the plan are approved. Do not redo them. Build one task per session
 - **Scope changes:** if version one needs it, ask for approval, then update `spec.md`, `decisions.md` and `plan.md`, then build. Otherwise add it to later phases.
 - **End of session:** update the status table in `plan.md`, add any decision to `decisions.md`, add one line to the README, and stop for approval before merging.
 
+## Python on this machine
+
+Use the **x64** Python 3.12. Jose's machine also has an ARM64 one, and that is what plain `python` runs. An ARM64 install failed once (the package feed had a passing error), so every session uses x64 to build the same environment.
+
+In PowerShell, from the repository folder, with the task's own requirements file:
+
+```powershell
+py -V:3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r scripts\spikes\task3b\requirements.txt
+.venv\Scripts\python.exe -c "import sysconfig; print(sysconfig.get_platform())"
+```
+
+The last line must print `win-amd64`. If it prints `win-arm64`, delete the `.venv` folder and start again.
+
 ## Uploading a branch
 
 The app's GitHub account cannot write to this repository. A plain `git push` fails with error 403, and so does the app's pull request tool. Don't try either.

@@ -67,7 +67,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 1 | Confirm the setup inside Copilot | Setup | Dec 26 | done |
 | 2 | Resource group, Foundry project, empty web app | Setup | Dec 26 | done |
 | 3a | Prove one agent on images | Setup | Dec 26 | done |
-| 3b | Prove the team of agents | Setup | Dec 26 | not started |
+| 3b | Prove the team of agents | Setup | Dec 26 | done |
 | 4a | Prove sign-in | Setup | Dec 26 | not started |
 | 4b | Prove the made-up images | Setup | Dec 26 | not started |
 | 5 | Set the look (in Claude) | Setup | Dec 26 | done |
@@ -204,7 +204,8 @@ Every card has the same parts. **Read** names the spec sections to open. **Not i
 ### Task 11: Checklist and the evidence agent
 
 - **Read:** spec capability 3, including where the amount comes from. Decisions on the model and the agent route.
-- **Build:** the checklist with five conditions. The evidence agent reads images, photos and the estimate, and marks each condition established, missing or unsure, with its evidence and source. The amount follows the three rules.
+- **Build:** the checklist with five conditions, each marked established, missing or unsure, with its evidence and source. The evidence agent reads images, photos and the estimate. The amount follows the three rules.
+- **Rules in code:** each checklist condition that can be settled by a rule (policy in force and covers the cause, home inside the storm path, estimate lines against the price list, deductible arithmetic) is decided by ordinary code, and the agents handle only what needs judgment. The instructions must define what established, unsure and missing mean for each condition, and the answers are scored against the 20 benchmark claims.
 - **Done when:** all criteria of capability 3 pass on the benchmark claims, and each run is logged with its cost.
 - **Not in this task:** choosing what to fetch next (12a).
 
