@@ -487,7 +487,7 @@ dump("estimates.json", {"note": NOTE, "estimates": estimates})
 dump("price-list.json", {"note": NOTE, "over_price_rule": "A line is 'well above' when its unit price is more than 25% over the high.",
                          "items": [{"code": c, "description": d, "unit": u, "low": lo, "high": hi} for c, d, u, lo, hi in PRICES]})
 dump("advance-schedule.json", {"note": NOTE, "batch_approval_limit": BATCH_LIMIT, "tiers": ADVANCE})
-dump("image-briefs.json", {"note": NOTE + " What each made-up image must show, for creating the images in task 4b.", "claims": briefs})
+dump("image-briefs.json", {"note": NOTE + " What each made-up image must show, for creating the images in task 6.", "claims": briefs})
 dump("test-questions.json", {"note": NOTE, "pass_mark": "At least 27 of 30 handled as expected", "questions": Q})
 
 print(f"policies {len(policies)}, in path {len(in_path)}, claims {len(claims)}, estimates {len(estimates)}, questions {len(Q)}")

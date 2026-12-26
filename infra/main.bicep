@@ -39,7 +39,7 @@ param modelCapacity int = 50
 
 @description('Other model deployments. For the image model, capacity is requests a minute.')
 param extraModels array = [
-  // Makes the made-up pictures (tasks 3a, 4b and 6).
+  // Makes the made-up pictures (tasks 3a and 6).
   { name: 'gpt-image-2.5-sunburst', version: '2026-09-08', capacity: 2 }
 ]
 
@@ -82,6 +82,16 @@ module appServicePlan './core/host/appserviceplan.bicep' = {
   }
 }
 
+module signInIdentity './core/security/signin-identity.bicep' = {
+  name: 'signin-identity'
+  scope: rg
+  params: {
+    name: 'id-claimsurge-signin-${resourceToken}'
+    location: location
+    tags: tags
+  }
+}
+
 module web './core/host/appservice.bicep' = {
   name: 'web'
   scope: rg
@@ -90,14 +100,31 @@ module web './core/host/appservice.bicep' = {
     location: location
     tags: union(tags, { 'azd-service-name': 'web' })
     appServicePlanId: appServicePlan.outputs.id
+    signInIdentityId: signInIdentity.outputs.id
     runtimeName: 'python'
     runtimeVersion: '3.12'
     scmDoBuildDuringDeployment: true
-    // Settings Microsoft Agent Framework reads. Neither is a secret.
+    // None of these is a secret.
     appSettings: {
+      // Read by Microsoft Agent Framework.
       FOUNDRY_PROJECT_ENDPOINT: foundry.outputs.projectEndpoint
       FOUNDRY_MODEL: foundry.outputs.modelDeploymentName
+      // Read by App Service sign-in: the identity it uses instead of a client secret.
+      OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID: signInIdentity.outputs.clientId
     }
+  }
+}
+
+module signIn './core/security/signin.bicep' = {
+  name: 'signin'
+  scope: rg
+  params: {
+    webAppName: web.outputs.name
+    appUniqueName: 'claimsurge-web-${resourceToken}'
+    appDisplayName: 'ClaimSurge demo'
+    signInIdentityPrincipalId: signInIdentity.outputs.principalId
+    // The person running setup can open the page. A pipeline is not a person, so it gets no assignment.
+    userIds: principalType == 'ServicePrincipal' ? [] : [principalId]
   }
 }
 
@@ -140,3 +167,4 @@ output FOUNDRY_PROJECT_ENDPOINT string = foundry.outputs.projectEndpoint
 output FOUNDRY_MODEL string = foundry.outputs.modelDeploymentName
 output WEB_APP_NAME string = web.outputs.name
 output WEB_APP_URL string = web.outputs.uri
+output SIGN_IN_CLIENT_ID string = signIn.outputs.clientId

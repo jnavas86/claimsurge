@@ -3,6 +3,9 @@ param name string
 param location string = resourceGroup().location
 param tags object = {}
 
+@description('Second, user-assigned identity that sign-in uses. The app code keeps using the system-assigned one.')
+param signInIdentityId string
+
 param appServicePlanId string
 param runtimeName string
 param runtimeVersion string
@@ -16,7 +19,10 @@ resource appService 'Microsoft.Web/sites@2022-03-01' = {
   tags: tags
   kind: 'app,linux'
   identity: {
-    type: 'SystemAssigned'
+    type: 'SystemAssigned, UserAssigned'
+    userAssignedIdentities: {
+      '${signInIdentityId}': {}
+    }
   }
   properties: {
     serverFarmId: appServicePlanId

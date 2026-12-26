@@ -47,4 +47,4 @@ The four claims from one contractor each look acceptable alone. Their expected o
 
 ## Still to come
 
-The images themselves. They are created in task 4b from `image-briefs.json`, and each will be labeled AI-generated.
+The images themselves. They are created in task 6 from `image-briefs.json`, and each will be labeled AI-generated.
