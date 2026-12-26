@@ -18,6 +18,9 @@ __pycache__/
 node_modules/
 dist/
 
+# The screens built from web/
+app/static/
+
 # Editors and OS
 .DS_Store
 Thumbs.db
@@ -25,3 +28,6 @@ Thumbs.db
 # Test output
 test-results/
 playwright-report/
+
+# Cache written by the impeccable design tool
+.impeccable/*.cache.json

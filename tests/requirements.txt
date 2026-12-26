@@ -1,0 +1,5 @@
+# For the checks on your own machine. Not installed on the web app.
+-r ../requirements.txt
+pytest==9.2.0
+httpx2==2.18.1
+playwright==1.66.1

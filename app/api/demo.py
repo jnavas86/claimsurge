@@ -1,0 +1,26 @@
+"""Demo controls: the roles you can switch between, and reset."""
+
+from fastapi import APIRouter
+
+router = APIRouter()
+
+# The made-up person behind each role. The policyholder and adjuster match the approved design.
+ROLES = [
+    {"id": "policyholder", "role": "policyholder", "name": "Marisol Vega"},
+    {"id": "adjuster", "role": "desk adjuster", "name": "Dana Whitfield"},
+    {"id": "supervisor", "role": "supervisor", "name": "Renee Okafor"},
+    {"id": "siu", "role": "SIU investigator", "name": "Victor Lam"},
+]
+
+
+@router.get("/roles")
+def roles() -> list[dict[str, str]]:
+    return ROLES
+
+
+@router.post("/reset", status_code=204)
+def reset() -> None:
+    """Puts the sample data back to its starting state.
+
+    Nothing is stored yet. Each task that stores data restores it here.
+    """

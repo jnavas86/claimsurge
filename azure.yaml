@@ -1,8 +1,27 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
 
-# Azure Developer CLI (azd) project. `azd up` creates everything in infra/.
-# No app is deployed yet. Task 7 adds it under `services`.
+# Azure Developer CLI (azd) project. `azd up` creates everything in infra/ and uploads the app.
 name: claimsurge
+
+services:
+  web:
+    # Only app/ and requirements.txt are uploaded; .webappignore leaves out the rest.
+    project: .
+    language: py
+    host: appservice
+    hooks:
+      # Builds the screens into app/static before the app is packaged. Needs Node.js.
+      prepackage:
+        windows:
+          shell: pwsh
+          run: |
+            npm ci --prefix web --no-audit --no-fund
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            npm run build --prefix web
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        posix:
+          shell: sh
+          run: npm ci --prefix web --no-audit --no-fund && npm run build --prefix web
 
 hooks:
   # Sets the budget's start date once, so that running `azd up` again changes nothing.
