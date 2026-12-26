@@ -136,6 +136,9 @@ PHOTO_EXTRA = {
     ("00417", "Roof from the back yard"): " Taken in the back yard, so the back slope faces the camera.",
     ("00432", "Front of the home"): " Taken from the front yard. The front wall lies flat on the ground outside the "
                                     "house, the porch is gone and the fallen roof structure rests on the ground.",
+    ("00432", "From the back yard"): " Taken in the back yard. The house behind is wrecked exactly as in the second "
+                                     "image: no roof section is left standing, only the few short broken walls seen "
+                                     "there still rise from the floor slab.",
     ("00434", "From the seawall"): " Taken from behind the house by someone standing on the concrete seawall at the "
                                    "water's edge and looking inland. The seawall and the water's edge fill the "
                                    "foreground. The house behind is wrecked exactly as in the second image: no roof "

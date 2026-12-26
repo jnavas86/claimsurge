@@ -1605,5 +1605,30 @@
    }
   },
   "usd": 0.0309
+ },
+ {
+  "picture": "CS-2026-00432/photo_from-the-back-yard",
+  "made_from": [
+   "CS-2026-00432/aerial_before",
+   "CS-2026-00432/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'From the back yard' and shows: Open to the sky, no standing roof sections. Taken in the back yard. The house behind is wrecked exactly as in the second image: no roof section is left standing, only the few short broken walls seen there still rise from the floor slab. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 24.9,
+  "jpeg_quality": 75,
+  "bytes": 272791,
+  "usage": {
+   "input_tokens": 2279,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 231
+   },
+   "output_tokens": 439,
+   "total_tokens": 2718,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0307
  }
 ]
