@@ -137,6 +137,10 @@ def test_the_chosen_role_stays_after_a_reload_and_a_reset(page, url, size):
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "reset")
 
+    page.route("**/api/reset", lambda route: route.abort())
+    page.get_by_role("button", name="Reset demo").click()
+    expect(page.get_by_role("status")).to_have_text("The reset didn’t work. Try again.")
+
 
 def test_keyboard_alone_can_switch_roles(page, url):
     page.goto(url)

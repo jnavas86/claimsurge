@@ -18,6 +18,7 @@ export const useButtonStyles = makeStyles({
     ...shorthands.borderRadius('999px'),
     // Fluent's own focus ring is a thin inner shadow, which disappears on a black button.
     ...createCustomFocusIndicatorStyle({
+      ...shorthands.borderRadius('999px'),
       outlineStyle: 'solid',
       outlineWidth: '2px',
       outlineColor: color.ink,
@@ -39,6 +40,5 @@ export const useButtonStyles = makeStyles({
     paddingRight: '18px',
     fontSize: '13px',
     ':hover': { backgroundColor: color.hairline, color: color.ink },
-    ':disabled': { backgroundColor: color.soft, color: color.gray },
   },
 });

@@ -14,7 +14,6 @@ const useStyles = makeStyles({
 export function ResetDemo({ onReset }: { onReset: () => void }) {
   const styles = useStyles();
   const button = useButtonStyles();
-  const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<'done' | 'failed'>();
 
   useEffect(() => {
@@ -24,7 +23,6 @@ export function ResetDemo({ onReset }: { onReset: () => void }) {
   }, [result]);
 
   async function reset() {
-    setBusy(true);
     setResult(undefined);
     try {
       await resetDemo();
@@ -32,14 +30,12 @@ export function ResetDemo({ onReset }: { onReset: () => void }) {
       setResult('done');
     } catch {
       setResult('failed');
-    } finally {
-      setBusy(false);
     }
   }
 
   return (
     <div className={styles.reset}>
-      <Button className={mergeClasses(button.pill, button.secondary)} onClick={reset} disabled={busy}>
+      <Button className={mergeClasses(button.pill, button.secondary)} onClick={reset}>
         Reset demo
       </Button>
       <span role="status" className={mergeClasses(styles.notice, result === 'failed' && styles.failed)}>

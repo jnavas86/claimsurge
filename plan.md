@@ -22,7 +22,7 @@ One web app does the work, and everything lives in one resource group, in West U
 | Image storage | Azure Blob Storage | Confirm on Learn in the task that adds it |
 | Monitoring | Application Insights, plus a budget on the resource group | https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets |
 | Setup script | Azure Developer CLI (`azd`) with Bicep | https://learn.microsoft.com/azure/developer/azure-developer-cli/azd-up-workflow and https://learn.microsoft.com/azure/foundry/how-to/create-resource-template |
-| Screens | React with Microsoft's Fluent components | Confirm on Learn in task 7 |
+| Screens | React with Microsoft's Fluent components, restyled to `docs/design/design.md` | https://learn.microsoft.com/office/dev/add-ins/quickstarts/fluent-react-quickstart, and react.fluentui.dev for the parts (see decisions.md) |
 
 These pages were found through Microsoft Learn on December 23, 2026 and read in excerpt. Re-read the page before using it. Names and steps in this area change often.
 
@@ -72,7 +72,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 4b | Prove the made-up images | Setup | Dec 26 | closed, checks moved to task 6 |
 | 5 | Set the look (in Claude) | Setup | Dec 26 | done |
 | 6 | Made-up data (in Claude, except images) | Setup | Dec 26 | done except the images |
-| 7 | App skeleton | First | Dec 30 | not started |
+| 7 | App skeleton | First | Dec 30 | waiting for approval |
 | 8 | Stand-in claims system and the connector | First | Dec 30 | not started |
 | 9 | Cases opened from the storm | First | Dec 30 | not started |
 | 10 | Policyholder phone view | First | Dec 30 | not started |

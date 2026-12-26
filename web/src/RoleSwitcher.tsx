@@ -1,5 +1,6 @@
 import {
   Button,
+  createFocusOutlineStyle,
   makeStyles,
   mergeClasses,
   Menu,
@@ -51,6 +52,7 @@ const useStyles = makeStyles({
     paddingRight: '16px',
     ':hover': { backgroundColor: color.white },
     ':hover:active': { backgroundColor: color.white },
+    ...createFocusOutlineStyle({ style: { outlineRadius: '999px' } }),
   },
   // Fluent lays the icon out in a small box. The initials circle needs its own width.
   icon: { width: '32px', height: '32px' },
