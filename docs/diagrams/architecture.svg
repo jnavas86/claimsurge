@@ -1,138 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 720" width="880" height="720" role="img" aria-labelledby="title desc" font-family="'DM Sans', system-ui, sans-serif">
-  <title id="title">How ClaimSurge is put together</title>
-  <desc id="desc">Three kinds of people use the solution: the policyholder on a phone page, the desk adjuster in one screen, and the supervisor and SIU. The solution runs on Azure: a web app on App Service with Microsoft sign-in, agents on Microsoft Foundry that gather evidence and never decide, working material in Azure Cosmos DB, pictures in Azure Blob Storage, monitoring in Application Insights, and controls that limit access per claim. One connector is the only path in and out of the insurer's existing systems: the claims system, payments, the imagery source and Microsoft 365. In the demo the claims system, payments and imagery are stand-ins, and Microsoft 365 is documented.</desc>
-  <style>
-    .dot { opacity: 0; }
-    .confirm { animation: confirm 12s linear infinite; }
-    .readUp2 { animation: readUp2 12s linear infinite; }
-    .readUp1 { animation: readUp1 12s linear infinite; }
-    .decide { animation: decide 12s linear infinite; }
-    .write1 { animation: write1 12s linear infinite; }
-    .write2 { animation: write2 12s linear infinite; }
-    .working { animation: working 1.8s ease-in-out infinite; }
-    @keyframes confirm {
-      0% { opacity: 0; transform: translateY(0); }
-      2% { opacity: 1; transform: translateY(0); }
-      10% { opacity: 1; transform: translateY(38px); }
-      12%, 100% { opacity: 0; transform: translateY(38px); }
-    }
-    @keyframes readUp2 {
-      0%, 14% { opacity: 0; transform: translateY(0); }
-      16% { opacity: 1; transform: translateY(0); }
-      24% { opacity: 1; transform: translateY(-42px); }
-      26%, 100% { opacity: 0; transform: translateY(-42px); }
-    }
-    @keyframes readUp1 {
-      0%, 26% { opacity: 0; transform: translateY(0); }
-      28% { opacity: 1; transform: translateY(0); }
-      34% { opacity: 1; transform: translateY(-28px); }
-      36%, 100% { opacity: 0; transform: translateY(-28px); }
-    }
-    @keyframes decide {
-      0%, 56% { opacity: 0; transform: translateY(0); }
-      58% { opacity: 1; transform: translateY(0); }
-      66% { opacity: 1; transform: translateY(38px); }
-      68%, 100% { opacity: 0; transform: translateY(38px); }
-    }
-    @keyframes write1 {
-      0%, 70% { opacity: 0; transform: translateY(0); }
-      72% { opacity: 1; transform: translateY(0); }
-      78% { opacity: 1; transform: translateY(28px); }
-      80%, 100% { opacity: 0; transform: translateY(28px); }
-    }
-    @keyframes write2 {
-      0%, 82% { opacity: 0; transform: translateY(0); }
-      84% { opacity: 1; transform: translateY(0); }
-      92% { opacity: 1; transform: translateY(42px); }
-      94%, 100% { opacity: 0; transform: translateY(42px); }
-    }
-    @keyframes working { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-    @media (prefers-reduced-motion: reduce) {
-      .confirm, .readUp1, .readUp2, .decide, .write1, .write2, .working { animation: none; }
-    }
-  </style>
-  <rect width="880" height="720" rx="20" fill="#FFFFFF"/>
-
-  <!-- People -->
-  <g text-anchor="middle" fill="#111114" font-size="16" font-weight="500">
-    <text x="190" y="62">Policyholder</text>
-    <text x="440" y="62">Desk adjuster</text>
-    <text x="690" y="62">Supervisor and SIU</text>
-  </g>
-  <g text-anchor="middle" fill="#6B6F76" font-size="13">
-    <text x="190" y="84">confirms on a phone page</text>
-    <text x="440" y="84">decides in one screen</text>
-    <text x="690" y="84">oversee and review flags</text>
-  </g>
-  <g stroke="#ECECEE" stroke-width="2">
-    <line x1="190" y1="100" x2="190" y2="146"/>
-    <line x1="440" y1="100" x2="440" y2="146"/>
-    <line x1="690" y1="100" x2="690" y2="146"/>
-  </g>
-  <circle class="dot confirm" cx="190" cy="104" r="6" fill="#111114"/>
-  <circle class="dot decide" cx="440" cy="104" r="6" fill="#111114"/>
-
-  <!-- The solution -->
-  <rect x="40" y="146" width="800" height="288" rx="20" fill="#F6F6F7"/>
-  <text x="72" y="186" fill="#6B6F76" font-size="13">The solution, added on Azure</text>
-
-  <g fill="#FFFFFF">
-    <rect x="72" y="204" width="236" height="92" rx="16"/>
-    <rect x="322" y="204" width="236" height="92" rx="16"/>
-    <rect x="572" y="204" width="236" height="92" rx="16"/>
-    <rect x="72" y="310" width="236" height="92" rx="16"/>
-    <rect x="322" y="310" width="236" height="92" rx="16"/>
-    <rect x="572" y="310" width="236" height="92" rx="16"/>
-  </g>
-  <g fill="#111114" font-size="15" font-weight="500">
-    <text x="92" y="236">Web app</text>
-    <text x="342" y="236">Agents</text>
-    <text x="592" y="236">Working material</text>
-    <text x="92" y="342">Pictures</text>
-    <text x="342" y="342">Monitoring</text>
-    <text x="592" y="342">Controls</text>
-  </g>
-  <g fill="#6B6F76" font-size="13">
-    <text x="92" y="258">Azure App Service</text>
-    <text x="92" y="276">Screens and Microsoft sign-in</text>
-    <text x="342" y="258">Microsoft Foundry</text>
-    <text x="342" y="276">Gather evidence, never decide</text>
-    <text x="592" y="258">Azure Cosmos DB</text>
-    <text x="592" y="276">Checklists, evidence, the log</text>
-    <text x="92" y="364">Azure Blob Storage</text>
-    <text x="92" y="382">Before-and-after images</text>
-    <text x="342" y="364">Application Insights</text>
-    <text x="342" y="382">Every agent step and its cost</text>
-    <text x="592" y="364">Access per claim, time-limited</text>
-    <text x="592" y="382">A log of every action</text>
-  </g>
-  <circle class="working" cx="534" cy="230" r="5" fill="#111114"/>
-
-  <!-- Connector -->
-  <line x1="440" y1="434" x2="440" y2="466" stroke="#ECECEE" stroke-width="2"/>
-  <circle class="dot write1" cx="440" cy="436" r="6" fill="#111114"/>
-  <circle class="dot readUp1" cx="440" cy="464" r="6" fill="#111114"/>
-  <rect x="250" y="466" width="380" height="48" rx="24" fill="#111114"/>
-  <text x="440" y="495" fill="#FFFFFF" font-size="15" font-weight="500" text-anchor="middle">Connector: the only path in and out</text>
-  <line x1="440" y1="514" x2="440" y2="560" stroke="#ECECEE" stroke-width="2"/>
-  <circle class="dot write2" cx="440" cy="516" r="6" fill="#111114"/>
-  <circle class="dot readUp2" cx="440" cy="558" r="6" fill="#111114"/>
-  <text x="458" y="542" fill="#6B6F76" font-size="13">reads policies, writes claims, decisions and documents</text>
-
-  <!-- The insurer's systems -->
-  <line x1="40" y1="560" x2="840" y2="560" stroke="#ECECEE" stroke-width="1"/>
-  <text x="40" y="600" fill="#111114" font-size="16" font-weight="500">The insurer's existing systems, unchanged</text>
-  <g fill="#111114" font-size="15" font-weight="500">
-    <text x="40" y="640">Claims system</text>
-    <text x="245" y="640">Payments</text>
-    <text x="450" y="640">Imagery source</text>
-    <text x="655" y="640">Microsoft 365</text>
-  </g>
-  <g fill="#6B6F76" font-size="13">
-    <text x="40" y="661">holds every claim</text>
-    <text x="245" y="661">pays once approved</text>
-    <text x="450" y="661">before and after</text>
-    <text x="655" y="661">Entra, Teams, DLP</text>
-    <text x="40" y="694">In the demo the claims system, payments and imagery are stand-ins, and Microsoft 365 is documented.</text>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 830" width="880" height="830" role="img" aria-labelledby="title desc" font-family="'DM Sans', system-ui, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="title">How ClaimSurge works</title>
+  <desc id="desc">The policyholder, on a phone page, the desk adjuster, in one decision screen, and the supervisor and SIU all use one web app on Azure App Service, with React screens and Microsoft Entra sign-in for invited people. Behind it, rules in Python code settle coverage, storm path and prices; agents on Microsoft Foundry gather evidence and never decide; and the gpt-6-luna model reads pictures and text. Data is kept in a working store on Azure Cosmos DB, pictures in Azure Blob Storage, and monitoring in Application Insights. One connector is the only path in and out of the insurer's systems: the claims system, payments, the imagery source and Microsoft 365. In the demo those systems are stand-ins. Claims and decisions flow from people through the web app and rules to the connector and the claims system; evidence and pictures flow from the imagery source through the connector to the agents. Agents never approve, deny, reduce or pay a claim. An adjuster decides.</desc>
+  <style>.dot{opacity:0}.d1{animation:d1 16s linear infinite}@keyframes d1{0%,0.99%{opacity:0;transform:translate(0,0)}1.00%{opacity:1;transform:translate(0,0)}6.00%{opacity:1;transform:translate(0px,30px)}7.50%,100%{opacity:0;transform:translate(0px,30px)}}.d2{animation:d2 16s linear infinite}@keyframes d2{0%,6.99%{opacity:0;transform:translate(0,0)}7.00%{opacity:1;transform:translate(0,0)}12.00%{opacity:1;transform:translate(0px,30px)}13.50%,100%{opacity:0;transform:translate(0px,30px)}}.d3{animation:d3 16s linear infinite}@keyframes d3{0%,6.99%{opacity:0;transform:translate(0,0)}7.00%{opacity:1;transform:translate(0,0)}12.00%{opacity:1;transform:translate(0px,30px)}13.50%,100%{opacity:0;transform:translate(0px,30px)}}.d4{animation:d4 16s linear infinite}@keyframes d4{0%,13.99%{opacity:0;transform:translate(0,0)}14.00%{opacity:1;transform:translate(0,0)}18.00%{opacity:1;transform:translate(0px,-28px)}19.50%,100%{opacity:0;transform:translate(0px,-28px)}}.d5{animation:d5 16s linear infinite}@keyframes d5{0%,18.99%{opacity:0;transform:translate(0,0)}19.00%{opacity:1;transform:translate(0,0)}27.00%{opacity:1;transform:translate(0px,-176px)}28.50%,100%{opacity:0;transform:translate(0px,-176px)}}.d6{animation:d6 16s linear infinite}@keyframes d6{0%,27.99%{opacity:0;transform:translate(0,0)}28.00%{opacity:1;transform:translate(0,0)}32.00%{opacity:1;transform:translate(0px,-28px)}33.50%,100%{opacity:0;transform:translate(0px,-28px)}}.d7{animation:d7 16s linear infinite}@keyframes d7{0%,32.99%{opacity:0;transform:translate(0,0)}33.00%{opacity:1;transform:translate(0,0)}41.00%{opacity:1;transform:translate(0px,-176px)}42.50%,100%{opacity:0;transform:translate(0px,-176px)}}.d8{animation:d8 16s linear infinite}@keyframes d8{0%,41.99%{opacity:0;transform:translate(0,0)}42.00%{opacity:1;transform:translate(0,0)}47.00%{opacity:1;transform:translate(0px,30px)}48.50%,100%{opacity:0;transform:translate(0px,30px)}}.d9{animation:d9 16s linear infinite}@keyframes d9{0%,47.99%{opacity:0;transform:translate(0,0)}48.00%{opacity:1;transform:translate(0,0)}53.00%{opacity:1;transform:translate(0px,30px)}54.50%,100%{opacity:0;transform:translate(0px,30px)}}.d10{animation:d10 16s linear infinite}@keyframes d10{0%,57.99%{opacity:0;transform:translate(0,0)}58.00%{opacity:1;transform:translate(0,0)}63.00%{opacity:1;transform:translate(0px,30px)}64.50%,100%{opacity:0;transform:translate(0px,30px)}}.d11{animation:d11 16s linear infinite}@keyframes d11{0%,63.99%{opacity:0;transform:translate(0,0)}64.00%{opacity:1;transform:translate(0,0)}69.00%{opacity:1;transform:translate(0px,30px)}70.50%,100%{opacity:0;transform:translate(0px,30px)}}.d12{animation:d12 16s linear infinite}@keyframes d12{0%,69.99%{opacity:0;transform:translate(0,0)}70.00%{opacity:1;transform:translate(0,0)}78.00%{opacity:1;transform:translate(0px,176px)}79.50%,100%{opacity:0;transform:translate(0px,176px)}}.d13{animation:d13 16s linear infinite}@keyframes d13{0%,78.99%{opacity:0;transform:translate(0,0)}79.00%{opacity:1;transform:translate(0,0)}83.00%{opacity:1;transform:translate(0px,28px)}84.50%,100%{opacity:0;transform:translate(0px,28px)}}.d14{animation:d14 16s linear infinite}@keyframes d14{0%,83.99%{opacity:0;transform:translate(0,0)}84.00%{opacity:1;transform:translate(0,0)}88.00%{opacity:1;transform:translate(0px,28px)}89.50%,100%{opacity:0;transform:translate(0px,28px)}}.working{animation:working 1.8s ease-in-out infinite}@keyframes working{0%,100%{opacity:1}50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.d1,.d2,.d3,.d4,.d5,.d6,.d7,.d8,.d9,.d10,.d11,.d12,.d13,.d14,.working{animation:none}}</style>
+  <defs><marker id="mi" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="#111114" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="mb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="#3B5BFD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="mg" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="#D4D4D8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <rect width="880" height="830" rx="20" fill="#FFFFFF"/>
+  <text x="40" y="56" fill="#111114" font-size="20" font-weight="500" letter-spacing="-0.2">How ClaimSurge works</text>
+  <text x="40" y="79" fill="#6B6F76" font-size="13">People decide. Agents gather the evidence. One connector reaches the insurer's systems.</text>
+  <text x="40" y="138" fill="#111114" font-size="13" font-weight="500">People</text>
+  <text x="40" y="244" fill="#111114" font-size="13" font-weight="500">Front end</text><text x="40" y="262" fill="#6B6F76" font-size="13">on Azure</text>
+  <text x="40" y="358" fill="#111114" font-size="13" font-weight="500">Back end</text><text x="40" y="376" fill="#6B6F76" font-size="13">on Azure</text>
+  <text x="40" y="480" fill="#111114" font-size="13" font-weight="500">Data</text><text x="40" y="498" fill="#6B6F76" font-size="13">on Azure</text>
+  <text x="40" y="686" fill="#111114" font-size="13" font-weight="500">Insurer's systems</text><text x="40" y="704" fill="#6B6F76" font-size="13">demo stand-ins</text>
+  <rect x="170" y="110" width="210" height="64" rx="14" fill="#F6F6F7"/><g transform="translate(186,130.0)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 17.5h3"/></g><text x="224" y="138.0" fill="#111114" font-size="15" font-weight="500">Policyholder</text><text x="224" y="157.0" fill="#6B6F76" font-size="13">on a phone page</text>
+  <rect x="400" y="110" width="210" height="64" rx="14" fill="#F6F6F7"/><g transform="translate(416,130.0)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/></g><text x="454" y="138.0" fill="#111114" font-size="15" font-weight="500">Desk adjuster</text><text x="454" y="157.0" fill="#6B6F76" font-size="13">one decision screen</text>
+  <rect x="630" y="110" width="210" height="64" rx="14" fill="#F6F6F7"/><g transform="translate(646,130.0)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.3"/><path d="M16.5 14.2c2.2.2 3.6 1.7 4 4.3"/></g><text x="684" y="138.0" fill="#111114" font-size="15" font-weight="500">Supervisor and SIU</text><text x="684" y="157.0" fill="#6B6F76" font-size="13">oversight and flags</text>
+  <rect x="170" y="216" width="670" height="64" rx="14" fill="#F6F6F7"/><g transform="translate(186,236.0)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><path d="M6.2 6.6h.01M8.8 6.6h.01M11.4 6.6h.01"/></g><text x="224" y="244.0" fill="#111114" font-size="15" font-weight="500">Web app</text><text x="224" y="263.0" fill="#6B6F76" font-size="13">Azure App Service · React screens · Microsoft Entra sign-in for invited people</text>
+  <rect x="170" y="322" width="210" height="80" rx="14" fill="#F6F6F7"/><g transform="translate(186,340)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l1.6 1.6L8.4 5.3M4 12.5l1.6 1.6 2.8-2.8M4 18.5l1.6 1.6 2.8-2.8"/><path d="M12 7h8M12 13h8M12 19h8"/></g><text x="224" y="352" fill="#111114" font-size="15" font-weight="500">Rules in code</text><text x="224" y="371" fill="#6B6F76" font-size="13">Python (FastAPI)</text><text x="224" y="389" fill="#6B6F76" font-size="13">coverage, path, prices</text>
+  <rect x="400" y="322" width="210" height="80" rx="14" fill="#F6F6F7"/><g transform="translate(416,340)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.5"/><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M10.8 7.7L6.7 15.3M13.2 7.7l4.1 7.6M8 17.5h8"/></g><text x="454" y="352" fill="#111114" font-size="15" font-weight="500">Agents</text><text x="454" y="371" fill="#6B6F76" font-size="13">Microsoft Foundry</text><text x="454" y="389" fill="#6B6F76" font-size="13">gather, never decide</text>
+  <rect x="630" y="322" width="210" height="80" rx="14" fill="#F6F6F7"/><g transform="translate(646,340)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c.7 4.6 2.4 6.3 7 7-4.6.7-6.3 2.4-7 7-.7-4.6-2.4-6.3-7-7 4.6-.7 6.3-2.4 7-7z"/><path d="M18.5 17v3.5M16.75 18.75h3.5"/></g><text x="684" y="352" fill="#111114" font-size="15" font-weight="500">Model</text><text x="684" y="371" fill="#6B6F76" font-size="13">gpt-6-luna</text><text x="684" y="389" fill="#6B6F76" font-size="13">reads pictures and text</text>
+  <rect x="170" y="444" width="210" height="80" rx="14" fill="#F6F6F7"/><g transform="translate(186,462)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></g><text x="224" y="474" fill="#111114" font-size="15" font-weight="500">Working store</text><text x="224" y="493" fill="#6B6F76" font-size="13">Azure Cosmos DB</text><text x="224" y="511" fill="#6B6F76" font-size="13">checklists, evidence, log</text>
+  <rect x="400" y="444" width="210" height="80" rx="14" fill="#F6F6F7"/><g transform="translate(416,462)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M3.5 17l5-5 3.5 3.5 3-3 5.5 5.5"/></g><text x="454" y="474" fill="#111114" font-size="15" font-weight="500">Pictures</text><text x="454" y="493" fill="#6B6F76" font-size="13">Azure Blob Storage</text><text x="454" y="511" fill="#6B6F76" font-size="13">before and after</text>
+  <rect x="630" y="444" width="210" height="80" rx="14" fill="#F6F6F7"/><g transform="translate(646,462)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7.5 15.5l3.5-4 3 2.5 5-6.5"/></g><text x="684" y="474" fill="#111114" font-size="15" font-weight="500">Monitoring</text><text x="684" y="493" fill="#6B6F76" font-size="13">Application Insights</text><text x="684" y="511" fill="#6B6F76" font-size="13">every step and its cost</text>
+  <rect x="170" y="566" width="670" height="44" rx="22" fill="#111114"/>
+  <text x="505" y="593" fill="#FFFFFF" font-size="15" font-weight="500" text-anchor="middle">Connector: the only path in and out of the insurer's systems</text>
+  <rect x="170" y="648" width="157" height="84" rx="14" fill="#F6F6F7"/><g transform="translate(184,660)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6.5" rx="2"/><rect x="4" y="13.5" width="16" height="6.5" rx="2"/><path d="M7.5 7.25h.01M7.5 16.75h.01M11 7.25h5.5M11 16.75h5.5"/></g><text x="184" y="704" fill="#111114" font-size="15" font-weight="500">Claims system</text><text x="184" y="722" fill="#6B6F76" font-size="13">holds every claim</text>
+  <rect x="341" y="648" width="157" height="84" rx="14" fill="#F6F6F7"/><g transform="translate(355,660)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M6.5 14.5h4"/></g><text x="355" y="704" fill="#111114" font-size="15" font-weight="500">Payments</text><text x="355" y="722" fill="#6B6F76" font-size="13">pays once approved</text>
+  <rect x="512" y="648" width="157" height="84" rx="14" fill="#F6F6F7"/><g transform="translate(526,660)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.400 5.900 12 3.500z"/></g><text x="526" y="704" fill="#111114" font-size="15" font-weight="500">Imagery source</text><text x="526" y="722" fill="#6B6F76" font-size="13">before and after</text>
+  <rect x="683" y="648" width="157" height="84" rx="14" fill="#F6F6F7"/><g transform="translate(697,660)" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7 2.6v5.4c0 4.300-2.800 7.600-7 9-4.200-1.400-7-4.700-7-9V6.100l7-2.600z"/><path d="M9 12l2.200 2.200L15.200 10"/></g><text x="697" y="704" fill="#111114" font-size="15" font-weight="500">Microsoft 365</text><text x="697" y="722" fill="#6B6F76" font-size="13">Entra, Teams, DLP</text>
+  <path d="M275 176 L275 212" fill="none" stroke="#111114" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mi)"/>
+  <path d="M505 176 L505 212" fill="none" stroke="#111114" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mi)"/>
+  <path d="M735 176 L735 212" fill="none" stroke="#D4D4D8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mg)"/>
+  <path d="M275 282 L275 318" fill="none" stroke="#111114" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mi)"/>
+  <path d="M505 282 L505 318" fill="none" stroke="#111114" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mi)"/>
+  <path d="M612 348 L626 348" fill="none" stroke="#3B5BFD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mb)"/>
+  <path d="M275 404 L275 440" fill="none" stroke="#111114" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mi)"/>
+  <path d="M505 404 L505 440" fill="none" stroke="#3B5BFD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mb)"/>
+  <path d="M735 404 L735 440" fill="none" stroke="#D4D4D8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mg)"/>
+  <path d="M382 382 L390 382 L390 562" fill="none" stroke="#111114" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mi)"/>
+  <path d="M620 562 L620 382 L614 382" fill="none" stroke="#3B5BFD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mb)"/>
+  <path d="M248.5 612 L248.5 644" fill="none" stroke="#111114" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mi)"/>
+  <path d="M419.5 612 L419.5 644" fill="none" stroke="#111114" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mi)"/>
+  <path d="M590.5 644 L590.5 614" fill="none" stroke="#3B5BFD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mb)"/>
+  <path d="M761.5 612 L761.5 644" fill="none" stroke="#D4D4D8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mg)"/>
+  <text x="398" y="549" fill="#6B6F76" font-size="13">policies, claims, decisions</text><text x="628" y="549" fill="#6B6F76" font-size="13">pictures</text>
+  <circle class="dot d1" cx="275" cy="178" r="5" fill="#111114"/>
+  <circle class="dot d2" cx="275" cy="284" r="5" fill="#111114"/>
+  <circle class="dot d3" cx="505" cy="284" r="5" fill="#111114"/>
+  <circle class="dot d4" cx="248.5" cy="642" r="5" fill="#111114"/>
+  <circle class="dot d5" cx="390" cy="560" r="5" fill="#111114"/>
+  <circle class="dot d6" cx="590.5" cy="642" r="5" fill="#3B5BFD"/>
+  <circle class="dot d7" cx="620" cy="560" r="5" fill="#3B5BFD"/>
+  <circle class="dot d8" cx="505" cy="406" r="5" fill="#3B5BFD"/>
+  <circle class="dot d9" cx="275" cy="406" r="5" fill="#111114"/>
+  <circle class="dot d10" cx="505" cy="178" r="5" fill="#111114"/>
+  <circle class="dot d11" cx="275" cy="284" r="5" fill="#111114"/>
+  <circle class="dot d12" cx="390" cy="384" r="5" fill="#111114"/>
+  <circle class="dot d13" cx="248.5" cy="614" r="5" fill="#111114"/>
+  <circle class="dot d14" cx="419.5" cy="614" r="5" fill="#111114"/>
+  <circle class="working" cx="592" cy="340" r="4.5" fill="#111114"/>
+  <circle cx="176" cy="772" r="5" fill="#111114"/><text x="190" y="776.5" fill="#6B6F76" font-size="13">Claims and decisions</text><circle cx="352" cy="772" r="5" fill="#3B5BFD"/><text x="366" y="776.5" fill="#6B6F76" font-size="13">Evidence and pictures</text><text x="170" y="802" fill="#6B6F76" font-size="13">Agents never approve, deny, reduce or pay a claim. An adjuster decides.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo0N2FjY2NjOC1jMjAyLTQzMjMtYTZmMC04ODExYWE4NGI4NDkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHjakeULOfxkwW4Co2Fxk7AAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo1ZDcxZmJkNC03YTk1LTRkMTktYTUzMC1jOTY3ZDEwZWY5YjlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoyxosNle2hI8epFMM/FpUZAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggxEKcHjQXG7M5OtwAF/t5SZgDRKtko73QvLuwEkZO8M2kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaACiKndDWDirVbVfvVU4JCEAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIEMv6dw0aOEsAtN1XIa9WlmAn5LDZcuCEfA+vrOr6pmlZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUcTZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjQ3YWNjY2M4LWMyMDItNDMyMy1hNmYwLTg4MTFhYTg0Yjg0OS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjZjYWI3YTk1LThiZGMtNDEwMC1iNmEyLWE3Mjk1ZTM1YjZkY3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDEQpweNBcbszk63AAX+3lJmANEq2SjvdC8u7ASRk7wzaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggurPc7WjPjqqyomM6yYaXfjy4w1UbSUejE7R14q3iexCiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggX9ZyXxhYiKR9o5Cw6pQ/qg0Hn4ZldkCDH4+c4Dbcc0x0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMPnCYGpmXhZI6bieDdgP3hi9Xg57I2y+YC4GpMjZ375EwDOg1mJlFpVsdLffZI8gT7hlCf82yLPxI1qRTyy2zM=</c2pa:manifest></metadata></svg>
