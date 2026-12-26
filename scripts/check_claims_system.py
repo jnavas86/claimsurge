@@ -61,4 +61,4 @@ else:
     try:
         print(f"OK {check()}")
     except Exception as error:
-        print(f"ERROR {type(error).__name__}: {error}"[:600])
+        print(f"ERROR {type(error).__name__}: {' '.join(str(error).split())}"[:600])

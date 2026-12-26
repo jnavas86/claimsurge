@@ -50,7 +50,7 @@ function Invoke-InWebApp($script) {
             $result = "$(Invoke-RestMethod -Uri "https://$scm/api/vfs/LogFiles/$file" -Headers @{ Authorization = "Bearer $token" })"
         } catch { }
     }
-    if ($result -notmatch '^OK') { throw "no reply from inside the web app. $result" }
+    if ($result -notmatch '^OK') { throw $(if ($result) { $result.Trim() } else { 'no reply from inside the web app' }) }
     $result.Trim().Substring(3)
 }
 
