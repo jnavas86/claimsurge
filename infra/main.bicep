@@ -39,7 +39,7 @@ param modelCapacity int = 50
 
 @description('Other model deployments. For the image model, capacity is requests a minute.')
 param extraModels array = [
-  // Makes the made-up pictures (tasks 3a, 4b and 6).
+  // Makes the made-up pictures (tasks 3a and 6).
   { name: 'gpt-image-2.5-sunburst', version: '2026-09-08', capacity: 2 }
 ]
 

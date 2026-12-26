@@ -59,7 +59,7 @@ A task may adjust this if it records why in `decisions.md`.
 
 ## Status
 
-Update this table at the end of every session. Status is one of: not started, in progress, waiting for approval, done, cut.
+Update this table at the end of every session. Status is one of: not started, in progress, waiting for approval, done, cut, closed (no session of its own, with what was left moved to another task).
 
 | # | Task | Tier | By | Status |
 | --- | --- | --- | --- | --- |
@@ -68,8 +68,8 @@ Update this table at the end of every session. Status is one of: not started, in
 | 2 | Resource group, Foundry project, empty web app | Setup | Dec 26 | done |
 | 3a | Prove one agent on images | Setup | Dec 26 | done |
 | 3b | Prove the team of agents | Setup | Dec 26 | done |
-| 4a | Prove sign-in | Setup | Dec 26 | waiting for approval |
-| 4b | Prove the made-up images | Setup | Dec 26 | not started |
+| 4a | Prove sign-in | Setup | Dec 26 | done |
+| 4b | Prove the made-up images | Setup | Dec 26 | closed, checks moved to task 6 |
 | 5 | Set the look (in Claude) | Setup | Dec 26 | done |
 | 6 | Made-up data (in Claude, except images) | Setup | Dec 26 | done except the images |
 | 7 | App skeleton | First | Dec 30 | not started |
@@ -151,13 +151,9 @@ Every card has the same parts. **Read** names the spec sections to open. **Not i
 - **Done when:** the invited outside account gets in. An uninvited account is refused. The test uses a non-admin account, because a Global Administrator bypasses the assignment rule. If guest invitations are blocked, record it and switch to demo accounts created in Jose's tenant.
 - **Not in this task:** roles inside the app.
 
-### Task 4b: Prove the made-up images
+### Task 4b: Prove the made-up images (closed)
 
-- **Goal:** know that convincing before-and-after pairs of the same home can be made, and that the chosen model reads them.
-- **Read:** spec "Data", "Why made-up images".
-- **Build:** throwaway script. Create one home at four damage levels, as an aerial view and as two ground photos.
-- **Done when:** the pairs show the same home, the model from 3a reads the planted level, and the way of making them is written down. If the same home can't be kept consistent, choose a fallback in `decisions.md`: create the damaged image by editing the undamaged one, use fewer homes, or use illustrated homes and say so.
-- **Not in this task:** the full image set. That follows in task 6.
+Closed on December 25, 2026, without a separate session. Task 3a showed that editing the undamaged picture keeps the same home across damage levels. The remaining checks are in the image part of task 6.
 
 ### Task 5: Set the look (in Claude)
 
@@ -168,8 +164,15 @@ Every card has the same parts. **Read** names the spec sections to open. **Not i
 ### Task 6: Made-up data (in Claude, except images)
 
 - **Goal:** all sample data in the repository before the app needs it.
-- **Do:** in Claude: 200 policies in one Florida county, the storm path, 20 benchmark claims with expected urgency and evidence labels, contractor estimates with one planted fraud pattern, the price list, the standard advance schedule, the 30 test questions with expected handling, and the baseline assumptions with sources. The images are created with the method from 4b.
+- **Do:** in Claude: 200 policies in one Florida county, the storm path, 20 benchmark claims with expected urgency and evidence labels, contractor estimates with one planted fraud pattern, the price list, the standard advance schedule, the 30 test questions with expected handling, and the baseline assumptions with sources.
 - **Done when:** the files are in `data/`, each labeled as made up, with a short `data/README.md` describing each file.
+- **Image part, read:** spec "Data", "Why made-up images".
+- **Image part, do:** make the pictures in `data/image-briefs.json` as task 3a decided: with `gpt-image-2.5-sunburst`, editing the undamaged picture. Make one home first and check it before making the rest.
+- **Image part, done when** (checks moved from task 4b):
+  - each home's ground and indoor photos look like the same home as its overhead view,
+  - the model chosen in task 3a reads the planted damage level,
+  - the way of making the pictures is written down.
+- **Image part, if the same home can't be kept consistent:** choose a fallback in `decisions.md`: use fewer homes, or use illustrated homes and say so.
 
 ### Task 7: App skeleton
 
@@ -328,7 +331,7 @@ Each follows the spec's criteria for its capability.
 | Jose's account lacks access when running locally | "Forbidden" on his machine while the hosted copy works | The setup script grants Jose's account the same access as the app |
 | No model quota in West US 3 | The check script, or task 2 | Request quota, or use the nearest region that has it |
 | The agent chain is slower than 60 seconds | Task 3b | A faster model for specialists, specialists side by side, or agents defined in the app |
-| Made-up image pairs don't show the same home | Task 4b | Edit the undamaged image, use fewer homes, or use illustrated homes and say so |
+| Made-up images don't show the same home | Task 6, images | Edit the undamaged image, use fewer homes, or use illustrated homes and say so |
 | Guest sign-in is blocked | Task 4a | Demo accounts created in Jose's tenant |
 | Agents answer differently between runs | Checks that sometimes fail | Thresholds, not exact matches, and the misses are listed |
 | Review time | Pull requests queue up | Review at fixed times each day. Keep tasks small enough to try in ten minutes |

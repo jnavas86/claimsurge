@@ -57,6 +57,7 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-25 | The task 4a test used an outside account that was already a guest in the tenant, so the script's invitation step has not run yet. It gets tested when the first judge is invited | Jose's choice. Tested: the guest was refused before being assigned (AADSTS50105) and got in after; a personal account outside the tenant could not get in |
 | 2026-12-25 | Global Administrators of the tenant can open the hosted page without being assigned. Tests of who gets in use a non-admin account | Microsoft Entra does not apply "assignment required" to that role ([Microsoft Learn](https://learn.microsoft.com/entra/identity-platform/howto-restrict-your-app-to-a-set-of-users)) |
 | 2026-12-25 | Deleting the resource group leaves the app registration in Microsoft Entra. Remove it separately when cleaning up, and say so in the deploy steps of task 28 | Entra objects are not Azure resources ([Microsoft Learn](https://learn.microsoft.com/graph/templates/bicep/quickstart-create-bicep-interactive-mode#clean-up-resources)) |
+| 2026-12-25 | Task 4b is closed without a separate session. Its remaining checks, the ground and indoor photos and the model reading the planted damage level, move into the image part of task 6 | Jose's decision: task 3a already showed that editing the undamaged picture keeps the same home across damage levels. 3a did not test one home across views, since each of its two homes had one view, so task 6 checks that too |
 
 ## Still open
 
