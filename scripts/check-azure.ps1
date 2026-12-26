@@ -8,6 +8,8 @@
 #   6. The model replies to a call from this computer, without a key.
 #   7. The model replies to a call from inside the web app, without a key.
 #   8. The app on the web app shows the screens only to signed-in visitors, and refuses local mode there.
+#   9. The database is serverless and its key sign-in is turned off.
+#  10. The claims system is read and written from this computer and from the web app, without a key.
 #
 # Run after `azd up`, in PowerShell from the repository folder:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\check-azure.ps1
@@ -36,7 +38,7 @@ function Invoke-InWebApp($script) {
 
     # `az webapp exec` only starts the command, so the script writes its answer to a file that is read back.
     Invoke-Az webapp exec --resource-group $rg --name $azd.WEB_APP_NAME --mode execute --shell /bin/sh `
-        --shell-command "echo $encoded | base64 -d | python3 > /home/LogFiles/$file 2>&1" --only-show-errors | Out-Null
+        --shell-command "echo $encoded | base64 -d > /tmp/claimsurge-check.py && python3 /tmp/claimsurge-check.py > /home/LogFiles/$file 2>&1" --only-show-errors | Out-Null
 
     $hosts = Invoke-Az webapp show --resource-group $rg --name $azd.WEB_APP_NAME --query enabledHostNames --output tsv
     $scm = $hosts | Where-Object { $_ -like '*.scm.*' } | Select-Object -First 1
@@ -116,6 +118,27 @@ Check 'Sign-in has no client secret' {
     if ($identity.Count -ne 1) { throw "expected 1 managed identity credential, found $($identity.Count)" }
     'the web app proves who it is with its managed identity'
 }
+
+Check 'Database is serverless, with key sign-in off' {
+    $database = Invoke-Az cosmosdb show --resource-group $rg --name $azd.COSMOS_ACCOUNT_NAME `
+        --query '{keysOff:disableLocalAuth, capabilities:capabilities[].name}' --output json | ConvertFrom-Json
+    if (-not $database.keysOff) { throw 'key sign-in is on' }
+    if ($database.capabilities -notcontains 'EnableServerless') { throw 'the account is not serverless' }
+    'only Microsoft Entra sign-in works, and there is no hourly charge'
+}
+
+Check 'Claims system from this computer, without a key' {
+    $python = Join-Path (Split-Path $PSScriptRoot -Parent) '.venv\Scripts\python.exe'
+    if (-not (Test-Path $python)) { throw 'run scripts\check.ps1 first, to make .venv' }
+    $env:COSMOS_ENDPOINT = $azd.COSMOS_ENDPOINT
+    $env:AZURE_TENANT_ID = $azd.AZURE_TENANT_ID
+    try { $result = "$(& $python (Join-Path $PSScriptRoot 'check_claims_system.py'))" }
+    finally { Remove-Item Env:\COSMOS_ENDPOINT, Env:\AZURE_TENANT_ID }
+    if ($result -notmatch '^OK') { throw $result }
+    $result.Substring(3)
+}
+
+Check 'Claims system from the web app, without a key' { Invoke-InWebApp 'check_claims_system.py' }
 
 Check 'Model replies to this computer, without a key' {
     $token = Invoke-Az account get-access-token --scope https://ai.azure.com/.default --query accessToken --output tsv

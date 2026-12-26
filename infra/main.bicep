@@ -24,7 +24,7 @@ param budgetAmount int = 50
 // The empty default matters: without it azd asks for the value before the hook has run.
 param budgetStartDate string = ''
 
-@description('Your own account, which gets access to call the model. azd fills this in.')
+@description('Your own account, which gets access to call the model and to the data. azd fills this in.')
 param principalId string
 
 @description('User when a person runs azd, ServicePrincipal in a pipeline. azd fills this in.')
@@ -66,6 +66,17 @@ module foundry './core/ai/foundry.bicep' = {
     modelVersion: modelVersion
     modelCapacity: modelCapacity
     extraModels: extraModels
+  }
+}
+
+// The stand-in claims system and the working store.
+module database './core/data/cosmos.bicep' = {
+  name: 'cosmos'
+  scope: rg
+  params: {
+    name: 'cosmos-claimsurge-${resourceToken}'
+    location: location
+    tags: tags
   }
 }
 
@@ -111,6 +122,8 @@ module web './core/host/appservice.bicep' = {
       // Read by Microsoft Agent Framework.
       FOUNDRY_PROJECT_ENDPOINT: foundry.outputs.projectEndpoint
       FOUNDRY_MODEL: foundry.outputs.modelDeploymentName
+      // Read by the connector. The app signs in to it with its own identity.
+      COSMOS_ENDPOINT: database.outputs.endpoint
       // Read by App Service sign-in: the identity it uses instead of a client secret.
       OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID: signInIdentity.outputs.clientId
     }
@@ -148,6 +161,15 @@ module modelAccess './core/security/foundry-access.bicep' = {
   }
 }
 
+module databaseAccess './core/security/cosmos-access.bicep' = {
+  name: 'cosmos-access'
+  scope: rg
+  params: {
+    accountName: database.outputs.name
+    principalIds: [web.outputs.identityPrincipalId, principalId]
+  }
+}
+
 module budget './core/cost/budget.bicep' = {
   name: 'budget'
   scope: rg
@@ -167,6 +189,8 @@ output AZURE_RESOURCE_GROUP string = rg.name
 output FOUNDRY_ACCOUNT_NAME string = foundry.outputs.name
 output FOUNDRY_PROJECT_ENDPOINT string = foundry.outputs.projectEndpoint
 output FOUNDRY_MODEL string = foundry.outputs.modelDeploymentName
+output COSMOS_ACCOUNT_NAME string = database.outputs.name
+output COSMOS_ENDPOINT string = database.outputs.endpoint
 output WEB_APP_NAME string = web.outputs.name
 output WEB_APP_URL string = web.outputs.uri
 output SIGN_IN_CLIENT_ID string = signIn.outputs.clientId

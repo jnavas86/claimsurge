@@ -1,0 +1,59 @@
+metadata description = 'A serverless Azure Cosmos DB account without keys: the stand-in claims system and the working store.'
+param name string
+param location string = resourceGroup().location
+param tags object = {}
+
+// Serverless: no hourly charge, only the reads, writes and storage used.
+resource account 'Microsoft.DocumentDB/databaseAccounts@2026-03-15' = {
+  name: name
+  location: location
+  tags: tags
+  kind: 'GlobalDocumentDB'
+  properties: {
+    databaseAccountOfferType: 'Standard'
+    capabilities: [{ name: 'EnableServerless' }]
+    locations: [{ locationName: location, failoverPriority: 0, isZoneRedundant: false }]
+    consistencyPolicy: { defaultConsistencyLevel: 'Session' }
+    disableLocalAuth: true
+    minimalTlsVersion: 'Tls12'
+    publicNetworkAccess: 'Enabled'
+  }
+}
+
+// The stand-in for the insurer's own claims system. Only app/connector reads or writes it.
+resource claimsSystem 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15' = {
+  parent: account
+  name: 'insurer-claims'
+  properties: { resource: { id: 'insurer-claims' } }
+}
+
+// The partition keys match PARTITION_FIELDS in app/connector/claims_system.py.
+var claimsContainers = [
+  { name: 'policies', partitionKey: '/id' }
+  { name: 'claims', partitionKey: '/id' }
+  { name: 'decisions', partitionKey: '/claim_id' }
+  { name: 'payment-requests', partitionKey: '/claim_id' }
+]
+
+resource containers 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15' = [
+  for container in claimsContainers: {
+    parent: claimsSystem
+    name: container.name
+    properties: {
+      resource: {
+        id: container.name
+        partitionKey: { paths: [container.partitionKey], kind: 'Hash' }
+      }
+    }
+  }
+]
+
+// ClaimSurge's own working store. Each task adds the containers it needs.
+resource workingStore 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15' = {
+  parent: account
+  name: 'working-store'
+  properties: { resource: { id: 'working-store' } }
+}
+
+output name string = account.name
+output endpoint string = account.properties.documentEndpoint

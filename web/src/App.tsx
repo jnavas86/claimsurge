@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getRoles, type Role } from './api';
+import { useLinkStyles } from './links';
 import { ResetDemo } from './ResetDemo';
 import { RoleScreen } from './RoleScreen';
 import { RoleSwitcher } from './RoleSwitcher';
@@ -10,6 +11,7 @@ const SAVED_ROLE = 'claimsurge.role';
 const FIRST_ROLE = 'adjuster';
 
 export default function App() {
+  const link = useLinkStyles();
   const [roles, setRoles] = useState<Role[]>();
   const [failed, setFailed] = useState(false);
   const [roleId, setRoleId] = useState(() => localStorage.getItem(SAVED_ROLE) ?? FIRST_ROLE);
@@ -28,7 +30,13 @@ export default function App() {
 
   return (
     <>
-      <TopBar>
+      <TopBar
+        link={
+          <a href="/claims-system" className={link.source}>
+            Claims system →
+          </a>
+        }
+      >
         {/* A new count draws the screen again, from the starting data. */}
         {role && <ResetDemo onReset={() => setResets((count) => count + 1)} />}
         {role ? <RoleSwitcher roles={roles!} current={role} onSwitch={switchRole} /> : !failed && <LoadingPill />}

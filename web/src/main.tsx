@@ -2,6 +2,7 @@ import { FluentProvider, makeStyles } from '@fluentui/react-components';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { ClaimsSystemScreen } from './ClaimsSystemScreen';
 import { theme } from './theme';
 
 const useStyles = makeStyles({
@@ -13,7 +14,7 @@ function Root() {
   const styles = useStyles();
   return (
     <FluentProvider theme={theme} className={styles.root}>
-      <App />
+      {window.location.pathname === '/claims-system' ? <ClaimsSystemScreen /> : <App />}
     </FluentProvider>
   );
 }
