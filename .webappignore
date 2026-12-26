@@ -1,0 +1,7 @@
+# What azd uploads to the web app: the app and its list of packages, nothing else (gitignore syntax).
+/*
+!/app/
+!/app/**
+!/requirements.txt
+__pycache__/
+*.pyc
