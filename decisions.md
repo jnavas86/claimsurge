@@ -66,7 +66,7 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-25 | Node 27 alpha stays on Jose's machine | It built the screens with no changes. If a build fails on it, propose a stable version first |
 | 2026-12-25 | The demo supervisor is Renee Okafor and the SIU investigator Victor Lam, both made up. The policyholder and adjuster are the ones in the approved design | The role switcher shows a person for each role |
 | 2026-12-25 | README diagrams can be animated SVG | Task 7 checked on GitHub that one plays |
-| 2026-12-25 | At phone width (600 px or less) the side margins are 24 px, in the top bar and the page. Desktop keeps 48. `docs/design/design.md` says so | Jose's choice after seeing task 7's phone screenshots |
+| 2026-12-26 | At phone width (600 px or less) the side margins are 24 px, in the top bar and the page. Desktop keeps 48. `docs/design/design.md` says so | Jose's choice after seeing task 7's phone screenshots |
 
 ## Still open
 
