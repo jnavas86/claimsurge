@@ -1,5 +1,5 @@
 import { makeStyles, mergeClasses } from '@fluentui/react-components';
-import { color } from './theme';
+import { color, PHONE } from './theme';
 
 // What each role will see. Until a screen is built, it shows one sentence on what will appear and why.
 type Section = { title: string; empty: string };
@@ -38,6 +38,7 @@ export const usePageStyles = makeStyles({
     marginLeft: 'auto',
     marginRight: 'auto',
     padding: '48px 48px 72px',
+    [PHONE]: { paddingLeft: '24px', paddingRight: '24px' },
   },
   // The policyholder reads on a phone, so this view is one column at phone width.
   phone: { maxWidth: '390px' },

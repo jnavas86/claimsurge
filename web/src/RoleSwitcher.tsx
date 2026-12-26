@@ -12,9 +12,7 @@ import {
 } from '@fluentui/react-components';
 import type { Role } from './api';
 import { useButtonStyles } from './buttons';
-import { color } from './theme';
-
-const PHONE = '@media (max-width: 600px)';
+import { color, PHONE } from './theme';
 
 const useStyles = makeStyles({
   trigger: { display: 'flex', gap: '10px', paddingLeft: '6px', paddingRight: '16px' },

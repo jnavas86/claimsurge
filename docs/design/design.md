@@ -55,7 +55,7 @@ Body line height is 1.55. Headings are sentence case. Nothing is set in capitals
 ## Space and shape
 
 - Spacing in steps of 8. Use 56 between sections and 64 between the two columns.
-- Page padding: 48 at the sides, 48 above, 72 below. Content is at most 1280 wide.
+- Page padding: 48 at the sides, 48 above, 72 below. At phone width (600 or less), 24 at the sides, in the top bar too. Content is at most 1280 wide.
 - Corners: full (999) for buttons, chips and the question box. 20 for panels and message bubbles. 16 for images.
 - Lines: 1 px hairlines between rows only. Never a border around a box.
 - No shadows.

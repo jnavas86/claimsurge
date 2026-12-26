@@ -109,6 +109,10 @@ def test_every_role_and_the_design_rules(page, url, size):
     assert page.evaluate("document.fonts.ready.then(() => [...document.fonts].some("
                          "f => f.family.includes('DM Sans') && f.status === 'loaded'))"), "DM Sans didn't load"
     shot(page, size, "adjuster")
+    side = "24px" if size == "phone" else "48px"
+    for part in ("header", "main"):
+        expect(page.locator(part)).to_have_css("padding-left", side)
+        expect(page.locator(part)).to_have_css("padding-right", side)
 
     role_button(page).click()
     expect(page.get_by_role("menuitemradio")).to_have_count(4)

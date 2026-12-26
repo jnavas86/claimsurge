@@ -1,6 +1,6 @@
 import { makeStyles } from '@fluentui/react-components';
 import type { ReactNode } from 'react';
-import { color } from './theme';
+import { color, PHONE } from './theme';
 
 const useStyles = makeStyles({
   bar: {
@@ -11,6 +11,7 @@ const useStyles = makeStyles({
     justifyContent: 'space-between',
     padding: '20px 48px',
     borderBottom: `1px solid ${color.hairline}`,
+    [PHONE]: { paddingLeft: '24px', paddingRight: '24px' },
   },
   brand: { display: 'flex', alignItems: 'center', gap: '10px' },
   name: { fontSize: '17px', fontWeight: 600, letterSpacing: '-0.01em' },

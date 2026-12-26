@@ -14,6 +14,9 @@ export const color = {
 
 const font = "'DM Sans', system-ui, sans-serif";
 
+/** Phone width, from docs/design/design.md. */
+export const PHONE = '@media (max-width: 600px)';
+
 /** Fluent's theme, changed so nothing looks like stock Fluent. docs/design/design.md wins. */
 export const theme: Theme = {
   ...webLightTheme,
