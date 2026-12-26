@@ -1,0 +1,2 @@
+-r spikes/task3a/requirements.txt
+pillow==12.0.0

@@ -1,0 +1,36 @@
+{
+ "note": "Readings of made-up, AI-generated pictures.",
+ "date": "2026-12-25",
+ "model": "gpt-6-luna",
+ "reasoning_effort": "medium",
+ "all_runs_usd": 0.0009506,
+ "calls": [
+  {
+   "claim_id": "CS-2026-00417",
+   "run": 1,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large sections of roofing are missing, exposing the orange underlayment, with scattered shingles and debris around the property. The walls remain standing.",
+   "usd": 0.0003137
+  },
+  {
+   "claim_id": "CS-2026-00417",
+   "run": 2,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large sections of roof shingles are missing, exposing the underlying decking. The walls remain standing and the home is not open to the sky.",
+   "usd": 0.0003127
+  },
+  {
+   "claim_id": "CS-2026-00417",
+   "run": 3,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large sections of roof shingles are missing, exposing the underlying roof material, with additional scattered shingle loss and debris around the yard. The walls remain standing and the home is not open to the sky.",
+   "usd": 0.00032419999999999997
+  }
+ ]
+}
