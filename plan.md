@@ -72,7 +72,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 4b | Prove the made-up images | Setup | Dec 26 | closed, checks moved to task 6 |
 | 5 | Set the look (in Claude) | Setup | Dec 26 | done |
 | 6 | Made-up data (in Claude, except images) | Setup | Dec 26 | done except the images |
-| 7 | App skeleton | First | Dec 30 | waiting for approval |
+| 7 | App skeleton | First | Dec 30 | done |
 | 8 | Stand-in claims system and the connector | First | Dec 30 | not started |
 | 9 | Cases opened from the storm | First | Dec 30 | not started |
 | 10 | Policyholder phone view | First | Dec 30 | not started |
