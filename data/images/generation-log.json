@@ -1,0 +1,1634 @@
+[
+ {
+  "picture": "CS-2026-00417/aerial_before",
+  "made_from": null,
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a gray asphalt shingle hip roof, pale yellow stucco walls, an attached one-car garage, a concrete driveway, two palm trees and a wooden back fence, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.3,
+  "jpeg_quality": 80,
+  "bytes": 269806,
+  "usage": {
+   "input_tokens": 107,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 107
+   },
+   "output_tokens": 439,
+   "total_tokens": 546,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00417/aerial_after",
+  "made_from": "CS-2026-00417/aerial_before",
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, major. All walls are still standing.: Large sections of roof covering gone, decking exposed, debris around the home. The missing roof covering is on the back slope. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.6,
+  "jpeg_quality": 80,
+  "bytes": 299058,
+  "usage": {
+   "input_tokens": 1155,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 131
+   },
+   "output_tokens": 439,
+   "total_tokens": 1594,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00417/photo_roof-from-the-back-yard",
+  "replaced": "by the entry made from both aerials",
+  "made_from": "CS-2026-00417/aerial_before",
+  "prompt": "The image is a drone photograph of a house before a hurricane. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. Overcast sky, wet ground. The picture is titled 'Roof from the street' and shows: Back slope stripped to the decking. Taken from the street behind the house, so the back slope faces the camera. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.2,
+  "jpeg_quality": 85,
+  "bytes": 260085,
+  "usage": {
+   "input_tokens": 1177,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 153
+   },
+   "output_tokens": 439,
+   "total_tokens": 1616,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0221
+ },
+ {
+  "picture": "CS-2026-00417/photo_living-room-ceiling",
+  "made_from": "CS-2026-00417/aerial_before",
+  "prompt": "The image is a drone photograph of a house before a hurricane. Make a realistic phone photo taken indoors, inside this same house, the day after the hurricane, by the homeowner. It is a modest Florida home. Where a window shows outside, the view matches this house's yard and wall color, under an overcast sky. The picture is titled 'Living room ceiling' and shows: Ceiling collapsed over a 6 by 8 ft area, insulation hanging. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 24.1,
+  "jpeg_quality": 85,
+  "bytes": 194863,
+  "usage": {
+   "input_tokens": 1152,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 128
+   },
+   "output_tokens": 439,
+   "total_tokens": 1591,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00417/photo_roof-from-the-back-yard",
+  "made_from": [
+   "CS-2026-00417/aerial_before",
+   "CS-2026-00417/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Roof from the street' and shows: Back slope stripped to the decking. Taken from the street behind the house, so the back slope faces the camera. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.8,
+  "jpeg_quality": 85,
+  "bytes": 299381,
+  "usage": {
+   "input_tokens": 2251,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 203
+   },
+   "output_tokens": 439,
+   "total_tokens": 2690,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0306
+ },
+ {
+  "picture": "CS-2026-00432/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story ranch house with a brown shingle gable roof, light blue siding, a small front porch, a gravel driveway and a large oak tree, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.8,
+  "jpeg_quality": 75,
+  "bytes": 271068,
+  "usage": {
+   "input_tokens": 101,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 101
+   },
+   "output_tokens": 439,
+   "total_tokens": 540,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00432/aerial_after",
+  "made_from": [
+   "CS-2026-00432/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, total. The inside of the house is open to the sky.: Roof and at least one wall collapsed, structure open to the sky. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 27.4,
+  "jpeg_quality": 70,
+  "bytes": 277620,
+  "usage": {
+   "input_tokens": 1149,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 125
+   },
+   "output_tokens": 439,
+   "total_tokens": 1588,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00432/photo_front-of-the-home",
+  "made_from": [
+   "CS-2026-00432/aerial_before",
+   "CS-2026-00432/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Front of the home' and shows: Front wall collapsed outward, roof structure on the ground. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 25.0,
+  "jpeg_quality": 75,
+  "bytes": 275313,
+  "usage": {
+   "input_tokens": 2239,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 191
+   },
+   "output_tokens": 439,
+   "total_tokens": 2678,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00432/photo_from-the-back-yard",
+  "made_from": [
+   "CS-2026-00432/aerial_before",
+   "CS-2026-00432/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'From the back yard' and shows: Open to the sky, no standing roof sections. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 33.6,
+  "jpeg_quality": 75,
+  "bytes": 266431,
+  "usage": {
+   "input_tokens": 2238,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 190
+   },
+   "output_tokens": 439,
+   "total_tokens": 2677,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00433/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a dark gray shingle hip roof, cream stucco walls, a two-car garage and young palm trees, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 16.3,
+  "jpeg_quality": 85,
+  "bytes": 297607,
+  "usage": {
+   "input_tokens": 96,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 96
+   },
+   "output_tokens": 439,
+   "total_tokens": 535,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00433/aerial_after",
+  "made_from": [
+   "CS-2026-00433/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, total. The inside of the house is open to the sky.: Roof and at least one wall collapsed, structure open to the sky. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 25.1,
+  "jpeg_quality": 80,
+  "bytes": 294330,
+  "usage": {
+   "input_tokens": 1149,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 125
+   },
+   "output_tokens": 439,
+   "total_tokens": 1588,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00434/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story waterfront house with a weathered tan shingle gable roof, white siding, a wooden deck and a concrete seawall along a canal behind it, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.5,
+  "jpeg_quality": 85,
+  "bytes": 273686,
+  "usage": {
+   "input_tokens": 102,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 102
+   },
+   "output_tokens": 439,
+   "total_tokens": 541,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00434/aerial_after",
+  "made_from": [
+   "CS-2026-00434/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, total. The inside of the house is open to the sky.: Roof and at least one wall collapsed, structure open to the sky. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 25.4,
+  "jpeg_quality": 75,
+  "bytes": 261169,
+  "usage": {
+   "input_tokens": 1149,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 125
+   },
+   "output_tokens": 439,
+   "total_tokens": 1588,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00434/photo_from-the-seawall",
+  "made_from": [
+   "CS-2026-00434/aerial_before",
+   "CS-2026-00434/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'From the seawall' and shows: Lower walls washed out, debris line well inland. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.5,
+  "jpeg_quality": 85,
+  "bytes": 298383,
+  "usage": {
+   "input_tokens": 2238,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 190
+   },
+   "output_tokens": 439,
+   "total_tokens": 2677,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00435/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story 1960s block house with a low reddish-brown shingle gable roof, mint green walls, a carport and a driveway, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 21.3,
+  "jpeg_quality": 85,
+  "bytes": 282478,
+  "usage": {
+   "input_tokens": 101,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 101
+   },
+   "output_tokens": 439,
+   "total_tokens": 540,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00435/aerial_after",
+  "made_from": [
+   "CS-2026-00435/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, major. All walls are still standing.: Large sections of roof covering gone, decking exposed, debris around the home. The front slope is bare decking with a blue tarp partly attached. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 25.8,
+  "jpeg_quality": 75,
+  "bytes": 265690,
+  "usage": {
+   "input_tokens": 1158,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 134
+   },
+   "output_tokens": 439,
+   "total_tokens": 1597,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00435/photo_roof-from-the-driveway",
+  "made_from": [
+   "CS-2026-00435/aerial_before",
+   "CS-2026-00435/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Roof from the driveway' and shows: Front slope bare decking, tarp partly attached. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.0,
+  "jpeg_quality": 80,
+  "bytes": 276004,
+  "usage": {
+   "input_tokens": 2237,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 189
+   },
+   "output_tokens": 439,
+   "total_tokens": 2676,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00435/photo_bedroom-ceiling",
+  "made_from": [
+   "CS-2026-00435/aerial_before"
+  ],
+  "prompt": "The image is a drone photograph of a house before a hurricane. Make a realistic phone photo taken indoors, inside this same house, the day after the hurricane, by the homeowner. It is a modest Florida home. Where a window shows outside, the view matches this house's yard and wall color, under an overcast sky. The picture is titled 'Bedroom ceiling' and shows: Ceiling sagging and stained across the room. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 21.4,
+  "jpeg_quality": 85,
+  "bytes": 141988,
+  "usage": {
+   "input_tokens": 1145,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 121
+   },
+   "output_tokens": 439,
+   "total_tokens": 1584,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00436/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a large single-story L-shaped house with a charcoal shingle hip roof, beige stucco walls, a two-car garage and a screened back patio, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 18.9,
+  "jpeg_quality": 85,
+  "bytes": 284246,
+  "usage": {
+   "input_tokens": 99,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 99
+   },
+   "output_tokens": 439,
+   "total_tokens": 538,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00436/aerial_after",
+  "made_from": [
+   "CS-2026-00436/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, major. All walls are still standing.: Large sections of roof covering gone, decking exposed, debris around the home. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 24.6,
+  "jpeg_quality": 80,
+  "bytes": 298371,
+  "usage": {
+   "input_tokens": 1145,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 121
+   },
+   "output_tokens": 439,
+   "total_tokens": 1584,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00436/photo_kitchen-ceiling",
+  "made_from": [
+   "CS-2026-00436/aerial_before"
+  ],
+  "prompt": "The image is a drone photograph of a house before a hurricane. Make a realistic phone photo taken indoors, inside this same house, the day after the hurricane, by the homeowner. It is a modest Florida home. Where a window shows outside, the view matches this house's yard and wall color, under an overcast sky. The picture is titled 'Kitchen ceiling' and shows: Daylight visible through the roof over the kitchen. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.3,
+  "jpeg_quality": 85,
+  "bytes": 191117,
+  "usage": {
+   "input_tokens": 1146,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 122
+   },
+   "output_tokens": 439,
+   "total_tokens": 1585,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00437/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a small single-story cottage with a light gray shingle gable roof, coral pink walls and a short shell driveway, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 17.9,
+  "jpeg_quality": 80,
+  "bytes": 294631,
+  "usage": {
+   "input_tokens": 93,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 93
+   },
+   "output_tokens": 439,
+   "total_tokens": 532,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0136
+ },
+ {
+  "picture": "CS-2026-00437/aerial_after",
+  "made_from": [
+   "CS-2026-00437/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, minor only. Everything not described here is intact.: A few missing shingles on one slope, small debris in the yard. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 25.7,
+  "jpeg_quality": 75,
+  "bytes": 264359,
+  "usage": {
+   "input_tokens": 1146,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 122
+   },
+   "output_tokens": 439,
+   "total_tokens": 1585,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00438/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story modern house with a black shingle hip roof, white stucco walls, white gutters and a two-car garage, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.2,
+  "jpeg_quality": 80,
+  "bytes": 265366,
+  "usage": {
+   "input_tokens": 95,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 95
+   },
+   "output_tokens": 439,
+   "total_tokens": 534,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0136
+ },
+ {
+  "picture": "CS-2026-00438/aerial_after",
+  "made_from": [
+   "CS-2026-00438/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, minor only. Everything not described here is intact.: A few missing shingles on one slope, small debris in the yard. The missing shingles are on one side slope and that side's gutter hangs loose. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 19.8,
+  "jpeg_quality": 85,
+  "bytes": 294848,
+  "usage": {
+   "input_tokens": 1162,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 138
+   },
+   "output_tokens": 439,
+   "total_tokens": 1601,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0221
+ },
+ {
+  "picture": "CS-2026-00438/photo_west-slope",
+  "made_from": [
+   "CS-2026-00438/aerial_before",
+   "CS-2026-00438/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'West slope' and shows: Scattered missing shingles, gutter hanging. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 25.0,
+  "jpeg_quality": 85,
+  "bytes": 284975,
+  "usage": {
+   "input_tokens": 2234,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 186
+   },
+   "output_tokens": 439,
+   "total_tokens": 2673,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00439/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a tan shingle hip roof, peach stucco walls, a screened pool enclosure behind it and a long wooden privacy fence along the back yard, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 19.0,
+  "jpeg_quality": 85,
+  "bytes": 267651,
+  "usage": {
+   "input_tokens": 103,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 103
+   },
+   "output_tokens": 439,
+   "total_tokens": 542,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00439/aerial_after",
+  "made_from": [
+   "CS-2026-00439/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, none at all. The roof and walls are completely intact.: Roof and house intact. Three back fence sections flat on the ground. No other debris. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.6,
+  "jpeg_quality": 85,
+  "bytes": 238617,
+  "usage": {
+   "input_tokens": 1152,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 128
+   },
+   "output_tokens": 439,
+   "total_tokens": 1591,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00439/photo_back-fence",
+  "made_from": [
+   "CS-2026-00439/aerial_before",
+   "CS-2026-00439/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Back fence' and shows: Three fence sections flat on the ground. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.8,
+  "jpeg_quality": 85,
+  "bytes": 294405,
+  "usage": {
+   "input_tokens": 2234,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 186
+   },
+   "output_tokens": 439,
+   "total_tokens": 2673,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00440/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a slate blue shingle gable roof, gray siding, white shutters and side windows, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 18.8,
+  "jpeg_quality": 85,
+  "bytes": 294429,
+  "usage": {
+   "input_tokens": 92,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 92
+   },
+   "output_tokens": 439,
+   "total_tokens": 531,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0136
+ },
+ {
+  "picture": "CS-2026-00440/aerial_after",
+  "made_from": [
+   "CS-2026-00440/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, minor only. Everything not described here is intact.: A few missing shingles on one slope, small debris in the yard. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 21.9,
+  "jpeg_quality": 85,
+  "bytes": 299257,
+  "usage": {
+   "input_tokens": 1146,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 122
+   },
+   "output_tokens": 439,
+   "total_tokens": 1585,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00440/photo_roof",
+  "made_from": [
+   "CS-2026-00440/aerial_before",
+   "CS-2026-00440/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Roof' and shows: Small area of missing shingles. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.9,
+  "jpeg_quality": 80,
+  "bytes": 265046,
+  "usage": {
+   "input_tokens": 2231,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 183
+   },
+   "output_tokens": 439,
+   "total_tokens": 2670,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00441/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a brown shingle hip roof, sand-colored stucco walls and a brick chimney, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 17.7,
+  "jpeg_quality": 80,
+  "bytes": 289031,
+  "usage": {
+   "input_tokens": 91,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 91
+   },
+   "output_tokens": 439,
+   "total_tokens": 530,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0136
+ },
+ {
+  "picture": "CS-2026-00441/aerial_after",
+  "made_from": [
+   "CS-2026-00441/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, none at all. The roof and walls are completely intact.: Roof intact, no debris. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.3,
+  "jpeg_quality": 85,
+  "bytes": 267985,
+  "usage": {
+   "input_tokens": 1140,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 116
+   },
+   "output_tokens": 439,
+   "total_tokens": 1579,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0219
+ },
+ {
+  "picture": "CS-2026-00442/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a weathered gray shingle gable roof, sage green siding, white trim and a front porch, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 18.6,
+  "jpeg_quality": 80,
+  "bytes": 295888,
+  "usage": {
+   "input_tokens": 95,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 95
+   },
+   "output_tokens": 439,
+   "total_tokens": 534,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0136
+ },
+ {
+  "picture": "CS-2026-00442/aerial_after",
+  "made_from": [
+   "CS-2026-00442/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, minor only. Everything not described here is intact.: A few missing shingles on one slope, small debris in the yard. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.9,
+  "jpeg_quality": 80,
+  "bytes": 286988,
+  "usage": {
+   "input_tokens": 1146,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 122
+   },
+   "output_tokens": 439,
+   "total_tokens": 1585,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00442/photo_south-slope",
+  "made_from": [
+   "CS-2026-00442/aerial_before",
+   "CS-2026-00442/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'South slope' and shows: Patch of missing shingles near the ridge. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.7,
+  "jpeg_quality": 80,
+  "bytes": 288191,
+  "usage": {
+   "input_tokens": 2234,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 186
+   },
+   "output_tokens": 439,
+   "total_tokens": 2673,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00443/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a green-gray shingle gable roof, ivory walls and an attached garage with its own gable roof, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 17.4,
+  "jpeg_quality": 85,
+  "bytes": 288582,
+  "usage": {
+   "input_tokens": 96,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 96
+   },
+   "output_tokens": 439,
+   "total_tokens": 535,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00443/aerial_after",
+  "made_from": [
+   "CS-2026-00443/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, minor only. Everything not described here is intact.: A few missing shingles on one slope, small debris in the yard. The damage is on the garage roof. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 21.6,
+  "jpeg_quality": 85,
+  "bytes": 268553,
+  "usage": {
+   "input_tokens": 1154,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 130
+   },
+   "output_tokens": 439,
+   "total_tokens": 1593,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00443/photo_garage-roof",
+  "made_from": [
+   "CS-2026-00443/aerial_before",
+   "CS-2026-00443/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Garage roof' and shows: Shingles and underlayment gone over the garage. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.7,
+  "jpeg_quality": 85,
+  "bytes": 269015,
+  "usage": {
+   "input_tokens": 2237,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 189
+   },
+   "output_tokens": 439,
+   "total_tokens": 2676,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00444/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a dark brown shingle hip roof, light gray stucco walls and a tiled patio in the back yard, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 17.1,
+  "jpeg_quality": 80,
+  "bytes": 267301,
+  "usage": {
+   "input_tokens": 96,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 96
+   },
+   "output_tokens": 439,
+   "total_tokens": 535,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00444/aerial_after",
+  "made_from": [
+   "CS-2026-00444/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, minor only. Everything not described here is intact.: A few missing shingles on one slope, small debris in the yard. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.0,
+  "jpeg_quality": 85,
+  "bytes": 286359,
+  "usage": {
+   "input_tokens": 1146,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 122
+   },
+   "output_tokens": 439,
+   "total_tokens": 1585,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00444/photo_back-slope",
+  "made_from": [
+   "CS-2026-00444/aerial_before",
+   "CS-2026-00444/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Back slope' and shows: Missing shingles in two places. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.2,
+  "jpeg_quality": 85,
+  "bytes": 290114,
+  "usage": {
+   "input_tokens": 2232,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 184
+   },
+   "output_tokens": 439,
+   "total_tokens": 2671,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00445/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a small single-story house with a faded red-brown shingle gable roof, white block walls and a chain-link fence, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 18.7,
+  "jpeg_quality": 75,
+  "bytes": 261315,
+  "usage": {
+   "input_tokens": 95,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 95
+   },
+   "output_tokens": 439,
+   "total_tokens": 534,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0136
+ },
+ {
+  "picture": "CS-2026-00445/aerial_after",
+  "made_from": [
+   "CS-2026-00445/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, minor only. Everything not described here is intact.: A few missing shingles on one slope, small debris in the yard. The damage is on one roof slope only. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 21.9,
+  "jpeg_quality": 80,
+  "bytes": 281410,
+  "usage": {
+   "input_tokens": 1155,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 131
+   },
+   "output_tokens": 439,
+   "total_tokens": 1594,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00445/photo_roof",
+  "made_from": [
+   "CS-2026-00445/aerial_before",
+   "CS-2026-00445/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Roof' and shows: Damage to one slope only. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 29.4,
+  "jpeg_quality": 80,
+  "bytes": 278531,
+  "usage": {
+   "input_tokens": 2231,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 183
+   },
+   "output_tokens": 439,
+   "total_tokens": 2670,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00446/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a tan shingle gable roof, olive green siding, a two-car garage and a backyard shed, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 18.3,
+  "jpeg_quality": 80,
+  "bytes": 268912,
+  "usage": {
+   "input_tokens": 95,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 95
+   },
+   "output_tokens": 439,
+   "total_tokens": 534,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0136
+ },
+ {
+  "picture": "CS-2026-00446/aerial_after",
+  "made_from": [
+   "CS-2026-00446/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, minor only. Everything not described here is intact.: A few missing shingles on one slope, small debris in the yard. The damage is on one roof slope only. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.7,
+  "jpeg_quality": 85,
+  "bytes": 278491,
+  "usage": {
+   "input_tokens": 1155,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 131
+   },
+   "output_tokens": 439,
+   "total_tokens": 1594,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00446/photo_roof",
+  "made_from": [
+   "CS-2026-00446/aerial_before",
+   "CS-2026-00446/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Roof' and shows: Damage to one slope only. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.4,
+  "jpeg_quality": 85,
+  "bytes": 278450,
+  "usage": {
+   "input_tokens": 2231,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 183
+   },
+   "output_tokens": 439,
+   "total_tokens": 2670,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00447/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a medium gray shingle hip roof, light yellow siding, a red front door and two shrubs, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 18.0,
+  "jpeg_quality": 85,
+  "bytes": 297890,
+  "usage": {
+   "input_tokens": 94,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 94
+   },
+   "output_tokens": 439,
+   "total_tokens": 533,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0136
+ },
+ {
+  "picture": "CS-2026-00447/aerial_after",
+  "made_from": [
+   "CS-2026-00447/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, minor only. Everything not described here is intact.: A few missing shingles on one slope, small debris in the yard. The damage is on one roof slope only. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.6,
+  "jpeg_quality": 85,
+  "bytes": 284570,
+  "usage": {
+   "input_tokens": 1155,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 131
+   },
+   "output_tokens": 439,
+   "total_tokens": 1594,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00447/photo_roof",
+  "made_from": [
+   "CS-2026-00447/aerial_before",
+   "CS-2026-00447/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Roof' and shows: Damage to one slope only. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.2,
+  "jpeg_quality": 85,
+  "bytes": 280545,
+  "usage": {
+   "input_tokens": 2231,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 183
+   },
+   "output_tokens": 439,
+   "total_tokens": 2670,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00448/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a large single-story house with a dark charcoal shingle gable roof, red brick walls, white trim and a two-car garage, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 17.5,
+  "jpeg_quality": 80,
+  "bytes": 274294,
+  "usage": {
+   "input_tokens": 96,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 96
+   },
+   "output_tokens": 439,
+   "total_tokens": 535,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00448/aerial_after",
+  "made_from": [
+   "CS-2026-00448/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, major. All walls are still standing.: Large sections of roof covering gone, decking exposed, debris around the home. The damage is on one roof slope only; the other slopes are intact. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 27.8,
+  "jpeg_quality": 80,
+  "bytes": 298360,
+  "usage": {
+   "input_tokens": 1160,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 136
+   },
+   "output_tokens": 439,
+   "total_tokens": 1599,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00448/photo_roof",
+  "made_from": [
+   "CS-2026-00448/aerial_before",
+   "CS-2026-00448/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Roof' and shows: Damage to one slope only. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.0,
+  "jpeg_quality": 80,
+  "bytes": 280591,
+  "usage": {
+   "input_tokens": 2231,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 183
+   },
+   "output_tokens": 439,
+   "total_tokens": 2670,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00448/photo_dining-room-ceiling",
+  "made_from": [
+   "CS-2026-00448/aerial_before"
+  ],
+  "prompt": "The image is a drone photograph of a house before a hurricane. Make a realistic phone photo taken indoors, inside this same house, the day after the hurricane, by the homeowner. It is a modest Florida home. Where a window shows outside, the view matches this house's yard and wall color, under an overcast sky. The picture is titled 'Dining room ceiling' and shows: Ceiling down over the table. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 30.4,
+  "jpeg_quality": 85,
+  "bytes": 237654,
+  "usage": {
+   "input_tokens": 1143,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 119
+   },
+   "output_tokens": 439,
+   "total_tokens": 1582,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00449/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a brown architectural shingle hip roof, pale blue stucco walls, a paver driveway and hedges, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 16.2,
+  "jpeg_quality": 80,
+  "bytes": 278793,
+  "usage": {
+   "input_tokens": 96,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 96
+   },
+   "output_tokens": 439,
+   "total_tokens": 535,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00449/aerial_after",
+  "made_from": [
+   "CS-2026-00449/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, major. All walls are still standing.: Large sections of roof covering gone, decking exposed, debris around the home. A large blue tarp covers most of the rear slope. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 24.8,
+  "jpeg_quality": 75,
+  "bytes": 271564,
+  "usage": {
+   "input_tokens": 1156,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 132
+   },
+   "output_tokens": 439,
+   "total_tokens": 1595,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00449/photo_roof-with-tarp",
+  "made_from": [
+   "CS-2026-00449/aerial_before",
+   "CS-2026-00449/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Roof with tarp' and shows: Tarp over most of the rear slope. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.4,
+  "jpeg_quality": 85,
+  "bytes": 287929,
+  "usage": {
+   "input_tokens": 2236,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 188
+   },
+   "output_tokens": 439,
+   "total_tokens": 2675,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00450/aerial_before",
+  "made_from": [],
+  "prompt": "A realistic drone photograph taken on a sunny day, looking down at a steep angle at a single-story house with a light brown shingle gable roof, terracotta stucco walls, a covered back porch and three palm trees, in coastal Florida. Every roof slope, front and back, is visible and fully intact. The whole house and yard are in frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 17.4,
+  "jpeg_quality": 80,
+  "bytes": 273813,
+  "usage": {
+   "input_tokens": 98,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 98
+   },
+   "output_tokens": 439,
+   "total_tokens": 537,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0137
+ },
+ {
+  "picture": "CS-2026-00450/aerial_after",
+  "made_from": [
+   "CS-2026-00450/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, major. All walls are still standing.: Large sections of roof covering gone, decking exposed, debris around the home. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 24.4,
+  "jpeg_quality": 75,
+  "bytes": 272758,
+  "usage": {
+   "input_tokens": 1145,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 121
+   },
+   "output_tokens": 439,
+   "total_tokens": 1584,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00450/photo_rear-of-the-home",
+  "made_from": [
+   "CS-2026-00450/aerial_before",
+   "CS-2026-00450/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Rear of the home' and shows: Rear roof structure exposed. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.1,
+  "jpeg_quality": 80,
+  "bytes": 267220,
+  "usage": {
+   "input_tokens": 2233,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 185
+   },
+   "output_tokens": 439,
+   "total_tokens": 2672,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00450/photo_hallway",
+  "made_from": [
+   "CS-2026-00450/aerial_before"
+  ],
+  "prompt": "The image is a drone photograph of a house before a hurricane. Make a realistic phone photo taken indoors, inside this same house, the day after the hurricane, by the homeowner. It is a modest Florida home. Where a window shows outside, the view matches this house's yard and wall color, under an overcast sky. The picture is titled 'Hallway' and shows: Standing water and fallen ceiling. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.6,
+  "jpeg_quality": 85,
+  "bytes": 187221,
+  "usage": {
+   "input_tokens": 1142,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 118
+   },
+   "output_tokens": 439,
+   "total_tokens": 1581,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00432/aerial_after",
+  "made_from": [
+   "CS-2026-00432/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, total. The inside of the house is open to the sky.: Roof and at least one wall collapsed, structure open to the sky. The house is flattened: most outside walls are knocked down and only a few short broken stubs and corners still stand. The front wall has fallen outward, the porch is gone and the roof structure lies on the ground. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 32.8,
+  "jpeg_quality": 75,
+  "bytes": 284859,
+  "usage": {
+   "input_tokens": 1193,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 169
+   },
+   "output_tokens": 439,
+   "total_tokens": 1632,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0222
+ },
+ {
+  "picture": "CS-2026-00432/photo_front-of-the-home",
+  "made_from": [
+   "CS-2026-00432/aerial_before",
+   "CS-2026-00432/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Front of the home' and shows: Front wall collapsed outward, roof structure on the ground. Taken from the front yard. The front wall lies flat on the ground outside the house, the porch is gone and the fallen roof structure rests on the ground. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.4,
+  "jpeg_quality": 75,
+  "bytes": 278598,
+  "usage": {
+   "input_tokens": 2271,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 223
+   },
+   "output_tokens": 439,
+   "total_tokens": 2710,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0307
+ },
+ {
+  "picture": "CS-2026-00434/aerial_after",
+  "made_from": [
+   "CS-2026-00434/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, total. The inside of the house is open to the sky.: Roof and at least one wall collapsed, structure open to the sky. The house is broken apart: most outside walls are knocked down or washed out and only a few short broken stubs and corners still stand. The roof lies in pieces on the ground, and a line of debris lies well inland from the house. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.9,
+  "jpeg_quality": 75,
+  "bytes": 263204,
+  "usage": {
+   "input_tokens": 1198,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 174
+   },
+   "output_tokens": 439,
+   "total_tokens": 1637,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0222
+ },
+ {
+  "picture": "CS-2026-00434/photo_from-the-seawall",
+  "made_from": [
+   "CS-2026-00434/aerial_before",
+   "CS-2026-00434/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'From the seawall' and shows: Lower walls washed out, debris line well inland. Taken from behind the house by someone standing on the concrete seawall at the water's edge and looking inland. The seawall and the water's edge fill the foreground. The lower walls are washed out and the line of debris lies far beyond the house. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.7,
+  "jpeg_quality": 85,
+  "bytes": 286655,
+  "usage": {
+   "input_tokens": 2289,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 241
+   },
+   "output_tokens": 439,
+   "total_tokens": 2728,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0308
+ },
+ {
+  "picture": "CS-2026-00434/photo_from-the-seawall",
+  "made_from": [
+   "CS-2026-00434/aerial_before",
+   "CS-2026-00434/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'From the seawall' and shows: Lower walls washed out, debris line well inland. Taken from behind the house by someone standing on the concrete seawall at the water's edge and looking inland. The seawall and the water's edge fill the foreground. The house behind is wrecked exactly as in the second image: no roof is left standing anywhere, only a few short broken wall stubs rise from the floor slab, the roof pieces lie on the ground, and the line of debris lies far beyond the house. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 29.1,
+  "jpeg_quality": 85,
+  "bytes": 281945,
+  "usage": {
+   "input_tokens": 2325,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 277
+   },
+   "output_tokens": 439,
+   "total_tokens": 2764,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0309
+ },
+ {
+  "picture": "CS-2026-00432/photo_from-the-back-yard",
+  "made_from": [
+   "CS-2026-00432/aerial_before",
+   "CS-2026-00432/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'From the back yard' and shows: Open to the sky, no standing roof sections. Taken in the back yard. The house behind is wrecked exactly as in the second image: no roof section is left standing, only the few short broken walls seen there still rise from the floor slab. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 24.9,
+  "jpeg_quality": 75,
+  "bytes": 272791,
+  "usage": {
+   "input_tokens": 2279,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 231
+   },
+   "output_tokens": 439,
+   "total_tokens": 2718,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0307
+ }
+]

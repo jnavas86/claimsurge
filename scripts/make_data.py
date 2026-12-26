@@ -242,7 +242,7 @@ e = roof_estimate(2100, 0.7, inflate=[("RF-SHNG", 2.1), ("RF-DECK", 1.9)]) + int
 add_claim(1, p, "Unlivable", "Incomplete", "advance", "major",
           "Most of the roof is gone on the back side and water came through the living room ceiling. We can't stay here.",
           False, [E, E, U, E, E], est=e, contractor=CONTRACTORS[0],
-          photos=[photo("Roof from the street", "Back slope stripped to the decking"),
+          photos=[photo("Roof from the back yard", "Back slope stripped to the decking"),
                   photo("Living room ceiling", "Ceiling collapsed over a 6 by 8 ft area, insulation hanging")],
           next_action="Ask the contractor to explain the two lines priced well above the price list, or request a second estimate.",
           amount=advance_for(3)["amount"], amount_source="Standard advance schedule, tier B, 14 days",
@@ -487,6 +487,9 @@ dump("estimates.json", {"note": NOTE, "estimates": estimates})
 dump("price-list.json", {"note": NOTE, "over_price_rule": "A line is 'well above' when its unit price is more than 25% over the high.",
                          "items": [{"code": c, "description": d, "unit": u, "low": lo, "high": hi} for c, d, u, lo, hi in PRICES]})
 dump("advance-schedule.json", {"note": NOTE, "batch_approval_limit": BATCH_LIMIT, "tiers": ADVANCE})
+# A fence is a separate structure: the dwelling's level stays "none", but the aerial must show what the photo shows.
+next(b for b in briefs if b["claim_id"] == "CS-2026-00439")["aerial_brief"] = (
+    "Roof and house intact. Three back fence sections flat on the ground. No other debris.")
 dump("image-briefs.json", {"note": NOTE + " What each made-up image must show, for creating the images in task 6.", "claims": briefs})
 dump("test-questions.json", {"note": NOTE, "pass_mark": "At least 27 of 30 handled as expected", "questions": Q})
 

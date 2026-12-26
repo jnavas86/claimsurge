@@ -67,6 +67,13 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-25 | The demo supervisor is Renee Okafor and the SIU investigator Victor Lam, both made up. The policyholder and adjuster are the ones in the approved design | The role switcher shows a person for each role |
 | 2026-12-25 | README diagrams can be animated SVG | Task 7 checked on GitHub that one plays |
 | 2026-12-26 | At phone width (600 px or less) the side margins are 24 px, in the top bar and the page. Desktop keeps 48. `docs/design/design.md` says so | Jose's choice after seeing task 7's phone screenshots |
+| 2026-12-25 | Task 6 pictures: one "before" aerial per home, the "after" edited from it, indoor photos edited from the "before", and outdoor photos edited from both aerials. `scripts/make_images.py` makes them and `data/images/README.md` records method, cost and results | Jose's choice. From the "before" only, the first outdoor photo showed different damage and no debris |
+| 2026-12-25 | CS-2026-00439's aerial shows the three fence sections down, and its planted level stays "none". The brief is changed in `scripts/make_data.py` | Jose's choice. The level describes the dwelling, and a fence is a separate structure |
+| 2026-12-25 | CS-2026-00417's photo "Roof from the street" is renamed "Roof from the back yard" | Jose's choice: that is what the picture shows |
+| 2026-12-26 | The 00432 and 00434 "after" aerials, the 00432 front photo and the 00434 seawall photo are redone. The original misses stay on record beside the new readings | Jose's choice: the homes must be unmistakably destroyed, with most walls down |
+| 2026-12-26 | The water behind most made-up homes is left as it is, as a known limit | Jose's choice |
+| 2026-12-26 | The picture reader judges the dwelling only and reports other structures (fences, sheds, screens) separately | Jose's choice. `gpt-6-luna` counted a fallen fence as damage to the house |
+| 2026-12-26 | The wind-or-flood question is settled by a rule from the policy and storm data, not from pictures | Jose's choice. Most made-up homes show water nearby although only one is waterfront |
 
 ## Still open
 

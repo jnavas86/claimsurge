@@ -71,7 +71,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 4a | Prove sign-in | Setup | Dec 26 | done |
 | 4b | Prove the made-up images | Setup | Dec 26 | closed, checks moved to task 6 |
 | 5 | Set the look (in Claude) | Setup | Dec 26 | done |
-| 6 | Made-up data (in Claude, except images) | Setup | Dec 26 | done except the images |
+| 6 | Made-up data (in Claude, except images) | Setup | Dec 26 | done |
 | 7 | App skeleton | First | Dec 30 | done |
 | 8 | Stand-in claims system and the connector | First | Dec 30 | not started |
 | 9 | Cases opened from the storm | First | Dec 30 | not started |
@@ -209,6 +209,8 @@ Closed on December 25, 2026, without a separate session. Task 3a showed that edi
 - **Read:** spec capability 3, including where the amount comes from. Decisions on the model and the agent route.
 - **Build:** the checklist with five conditions, each marked established, missing or unsure, with its evidence and source. The evidence agent reads images, photos and the estimate. The amount follows the three rules.
 - **Rules in code:** each checklist condition that can be settled by a rule (policy in force and covers the cause, home inside the storm path, estimate lines against the price list, deductible arithmetic) is decided by ordinary code, and the agents handle only what needs judgment. The instructions must define what established, unsure and missing mean for each condition, and the answers are scored against the 20 benchmark claims.
+- **Reading pictures:** the picture reader judges the dwelling only, and reports other structures (fences, sheds, screens) separately.
+- **Wind or flood:** this question is settled by a rule from the policy and storm data, not from pictures.
 - **Done when:** all criteria of capability 3 pass on the benchmark claims, and each run is logged with its cost.
 - **Not in this task:** choosing what to fetch next (12a).
 
