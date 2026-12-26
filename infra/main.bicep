@@ -103,6 +103,8 @@ module web './core/host/appservice.bicep' = {
     signInIdentityId: signInIdentity.outputs.id
     runtimeName: 'python'
     runtimeVersion: '3.12'
+    // Serves the API and the built screens. Microsoft Learn shows plain uvicorn for FastAPI on App Service.
+    appCommandLine: 'python -m uvicorn app.main:app --host 0.0.0.0 --port 8000'
     scmDoBuildDuringDeployment: true
     // None of these is a secret.
     appSettings: {
