@@ -1482,5 +1482,128 @@
    }
   },
   "usd": 0.022
+ },
+ {
+  "picture": "CS-2026-00432/aerial_after",
+  "made_from": [
+   "CS-2026-00432/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, total. The inside of the house is open to the sky.: Roof and at least one wall collapsed, structure open to the sky. The house is flattened: most outside walls are knocked down and only a few short broken stubs and corners still stand. The front wall has fallen outward, the porch is gone and the roof structure lies on the ground. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 32.8,
+  "jpeg_quality": 75,
+  "bytes": 284859,
+  "usage": {
+   "input_tokens": 1193,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 169
+   },
+   "output_tokens": 439,
+   "total_tokens": 1632,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0222
+ },
+ {
+  "picture": "CS-2026-00432/photo_front-of-the-home",
+  "made_from": [
+   "CS-2026-00432/aerial_before",
+   "CS-2026-00432/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Front of the home' and shows: Front wall collapsed outward, roof structure on the ground. Taken from the front yard. The front wall lies flat on the ground outside the house, the porch is gone and the fallen roof structure rests on the ground. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 20.4,
+  "jpeg_quality": 75,
+  "bytes": 278598,
+  "usage": {
+   "input_tokens": 2271,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 223
+   },
+   "output_tokens": 439,
+   "total_tokens": 2710,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0307
+ },
+ {
+  "picture": "CS-2026-00434/aerial_after",
+  "made_from": [
+   "CS-2026-00434/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, total. The inside of the house is open to the sky.: Roof and at least one wall collapsed, structure open to the sky. The house is broken apart: most outside walls are knocked down or washed out and only a few short broken stubs and corners still stand. The roof lies in pieces on the ground, and a line of debris lies well inland from the house. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.9,
+  "jpeg_quality": 75,
+  "bytes": 263204,
+  "usage": {
+   "input_tokens": 1198,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 174
+   },
+   "output_tokens": 439,
+   "total_tokens": 1637,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0222
+ },
+ {
+  "picture": "CS-2026-00434/photo_from-the-seawall",
+  "made_from": [
+   "CS-2026-00434/aerial_before",
+   "CS-2026-00434/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'From the seawall' and shows: Lower walls washed out, debris line well inland. Taken from behind the house by someone standing on the concrete seawall at the water's edge and looking inland. The seawall and the water's edge fill the foreground. The lower walls are washed out and the line of debris lies far beyond the house. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.7,
+  "jpeg_quality": 85,
+  "bytes": 286655,
+  "usage": {
+   "input_tokens": 2289,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 241
+   },
+   "output_tokens": 439,
+   "total_tokens": 2728,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0308
+ },
+ {
+  "picture": "CS-2026-00434/photo_from-the-seawall",
+  "made_from": [
+   "CS-2026-00434/aerial_before",
+   "CS-2026-00434/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'From the seawall' and shows: Lower walls washed out, debris line well inland. Taken from behind the house by someone standing on the concrete seawall at the water's edge and looking inland. The seawall and the water's edge fill the foreground. The house behind is wrecked exactly as in the second image: no roof is left standing anywhere, only a few short broken wall stubs rise from the floor slab, the roof pieces lie on the ground, and the line of debris lies far beyond the house. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 29.1,
+  "jpeg_quality": 85,
+  "bytes": 281945,
+  "usage": {
+   "input_tokens": 2325,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 277
+   },
+   "output_tokens": 439,
+   "total_tokens": 2764,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0309
  }
 ]

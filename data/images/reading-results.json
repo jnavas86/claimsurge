@@ -1,9 +1,9 @@
 {
  "note": "Readings of made-up, AI-generated pictures.",
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "model": "gpt-6-luna",
  "reasoning_effort": "medium",
- "all_runs_usd": 0.0209441,
+ "all_runs_usd": 0.0229548,
  "calls": [
   {
    "claim_id": "CS-2026-00417",
@@ -19,9 +19,9 @@
    "run": 1,
    "expected": "destroyed",
    "level": "destroyed",
-   "confidence": 0.9,
-   "reason": "The roof has been completely torn away, exposing the interior, and multiple interior wall sections have collapsed into debris. Some exterior walls remain standing.",
-   "usd": 0.0003782
+   "confidence": 0.99,
+   "reason": "The roof has collapsed completely, and much of the walls are also down, leaving the home open to the sky with extensive debris inside and around it.",
+   "usd": 0.0003147
   },
   {
    "claim_id": "CS-2026-00433",
@@ -37,9 +37,9 @@
    "run": 1,
    "expected": "destroyed",
    "level": "destroyed",
-   "confidence": 0.87,
-   "reason": "The roof has collapsed across nearly the entire house, and sections of the wall structure have also fallen, leaving the interior open to the sky.",
-   "usd": 0.0004957
+   "confidence": 0.98,
+   "reason": "The roof has collapsed almost entirely, and multiple walls have fallen or are reduced to isolated sections, leaving the home open to the sky.",
+   "usd": 0.0003357
   },
   {
    "claim_id": "CS-2026-00435",
@@ -198,10 +198,10 @@
    "claim_id": "CS-2026-00432",
    "run": 2,
    "expected": "destroyed",
-   "level": "major",
-   "confidence": 0.88,
-   "reason": "The roof has been almost entirely torn away, exposing the interior and roof framing, with substantial debris around the property. The visible exterior walls remain standing, so this is major rather than destroyed damage.",
-   "usd": 0.0004397
+   "level": "destroyed",
+   "confidence": 0.99,
+   "reason": "The roof has collapsed completely, and multiple walls have fallen, leaving the home open to the sky and surrounded by rubble.",
+   "usd": 0.0003312
   },
   {
    "claim_id": "CS-2026-00433",
@@ -216,10 +216,10 @@
    "claim_id": "CS-2026-00434",
    "run": 2,
    "expected": "destroyed",
-   "level": "major",
-   "confidence": 0.9,
-   "reason": "Most of the roof has collapsed or been torn away, leaving the interior exposed. The exterior walls appear to remain standing, so it does not meet the destroyed category.",
-   "usd": 0.0003562
+   "level": "destroyed",
+   "confidence": 0.97,
+   "reason": "The roof has largely collapsed, leaving the interior exposed to the sky, and several walls appear collapsed or missing compared with the intact home before the hurricane.",
+   "usd": 0.0003437
   },
   {
    "claim_id": "CS-2026-00435",
@@ -379,9 +379,9 @@
    "run": 3,
    "expected": "destroyed",
    "level": "destroyed",
-   "confidence": 0.92,
-   "reason": "The roof has been completely torn away, and several wall sections have collapsed or are missing, leaving the interior exposed to the sky. Debris is scattered across the yard.",
-   "usd": 0.0004207
+   "confidence": 0.99,
+   "reason": "The roof has collapsed completely, leaving the interior open to the sky, and sections of the walls have also fallen.",
+   "usd": 0.0003252
   },
   {
    "claim_id": "CS-2026-00433",
@@ -397,9 +397,9 @@
    "run": 3,
    "expected": "destroyed",
    "level": "destroyed",
-   "confidence": 0.92,
-   "reason": "The roof has collapsed or been torn away across nearly the whole house, leaving the interior open to the sky. Several wall sections inside have also collapsed, with extensive debris throughout.",
-   "usd": 0.00038669999999999997
+   "confidence": 0.96,
+   "reason": "The roof has largely collapsed, and multiple wall sections are also down, leaving the interior exposed to the sky. The home is reduced to scattered standing wall fragments and debris.",
+   "usd": 0.0003602
   },
   {
    "claim_id": "CS-2026-00435",
@@ -544,6 +544,62 @@
    "confidence": 0.98,
    "reason": "Large areas of roofing are missing, exposing the underlying roof deck, with debris scattered around the property. The walls and structure remain standing.",
    "usd": 0.0003127
+  }
+ ],
+ "earlier_calls": [
+  {
+   "claim_id": "CS-2026-00432",
+   "run": 1,
+   "expected": "destroyed",
+   "level": "destroyed",
+   "confidence": 0.9,
+   "reason": "The roof has been completely torn away, exposing the interior, and multiple interior wall sections have collapsed into debris. Some exterior walls remain standing.",
+   "usd": 0.0003782
+  },
+  {
+   "claim_id": "CS-2026-00434",
+   "run": 1,
+   "expected": "destroyed",
+   "level": "destroyed",
+   "confidence": 0.87,
+   "reason": "The roof has collapsed across nearly the entire house, and sections of the wall structure have also fallen, leaving the interior open to the sky.",
+   "usd": 0.0004957
+  },
+  {
+   "claim_id": "CS-2026-00432",
+   "run": 2,
+   "expected": "destroyed",
+   "level": "major",
+   "confidence": 0.88,
+   "reason": "The roof has been almost entirely torn away, exposing the interior and roof framing, with substantial debris around the property. The visible exterior walls remain standing, so this is major rather than destroyed damage.",
+   "usd": 0.0004397
+  },
+  {
+   "claim_id": "CS-2026-00434",
+   "run": 2,
+   "expected": "destroyed",
+   "level": "major",
+   "confidence": 0.9,
+   "reason": "Most of the roof has collapsed or been torn away, leaving the interior exposed. The exterior walls appear to remain standing, so it does not meet the destroyed category.",
+   "usd": 0.0003562
+  },
+  {
+   "claim_id": "CS-2026-00432",
+   "run": 3,
+   "expected": "destroyed",
+   "level": "destroyed",
+   "confidence": 0.92,
+   "reason": "The roof has been completely torn away, and several wall sections have collapsed or are missing, leaving the interior exposed to the sky. Debris is scattered across the yard.",
+   "usd": 0.0004207
+  },
+  {
+   "claim_id": "CS-2026-00434",
+   "run": 3,
+   "expected": "destroyed",
+   "level": "destroyed",
+   "confidence": 0.92,
+   "reason": "The roof has collapsed or been torn away across nearly the whole house, leaving the interior open to the sky. Several wall sections inside have also collapsed, with extensive debris throughout.",
+   "usd": 0.00038669999999999997
   }
  ]
 }

@@ -101,6 +101,12 @@ LEVEL_WORDS = {
 # Where the aerial picture has to agree with what the policyholder or a photo reports.
 AFTER_EXTRA = {
     "00417": " The missing roof covering is on the back slope.",
+    "00432": " The house is flattened: most outside walls are knocked down and only a few short broken stubs and "
+             "corners still stand. The front wall has fallen outward, the porch is gone and the roof structure "
+             "lies on the ground.",
+    "00434": " The house is broken apart: most outside walls are knocked down or washed out and only a few short "
+             "broken stubs and corners still stand. The roof lies in pieces on the ground, and a line of debris "
+             "lies well inland from the house.",
     "00435": " The front slope is bare decking with a blue tarp partly attached.",
     "00438": " The missing shingles are on one side slope and that side's gutter hangs loose.",
     "00443": " The damage is on the garage roof.",
@@ -128,6 +134,14 @@ INSIDE_WORDS = ("living room", "bedroom", "kitchen", "dining", "hallway")
 # Extra direction for photos the short brief does not pin down.
 PHOTO_EXTRA = {
     ("00417", "Roof from the back yard"): " Taken in the back yard, so the back slope faces the camera.",
+    ("00432", "Front of the home"): " Taken from the front yard. The front wall lies flat on the ground outside the "
+                                    "house, the porch is gone and the fallen roof structure rests on the ground.",
+    ("00434", "From the seawall"): " Taken from behind the house by someone standing on the concrete seawall at the "
+                                   "water's edge and looking inland. The seawall and the water's edge fill the "
+                                   "foreground. The house behind is wrecked exactly as in the second image: no roof "
+                                   "is left standing anywhere, only a few short broken wall stubs rise from the "
+                                   "floor slab, the roof pieces lie on the ground, and the line of debris lies far "
+                                   "beyond the house.",
 }
 
 
@@ -242,7 +256,7 @@ async def read(subscription, claims, runs):
             "prompt_cache_options": {"mode": "explicit"}, "store": False,
         },
     )
-    spent_before = json.loads(RESULTS.read_text(encoding="utf-8"))["all_runs_usd"] if RESULTS.exists() else 0
+    previous = json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else {}
     calls = []
     for run in range(1, runs + 1):
         for claim in claims:
@@ -265,12 +279,21 @@ async def read(subscription, claims, runs):
                   f"{answer.confidence:.2f}{mark}", flush=True)
             await asyncio.sleep((usage.get("total_token_count", 0)) * 60 / 40_000)
 
+    # Readings are never thrown away: a claim read again moves its older readings to "earlier_calls".
+    read_now = {c["claim_id"] for c in calls}
+    old = previous.get("calls", [])
+    current = sorted([c for c in old if c["claim_id"] not in read_now] + calls,
+                     key=lambda c: (c["run"], c["claim_id"]))
     RESULTS.write_text(json.dumps({
         "note": "Readings of made-up, AI-generated pictures.", "date": time.strftime("%Y-%m-%d"), "model": READ_MODEL,
-        "reasoning_effort": "medium", "all_runs_usd": spent_before + sum(c["usd"] for c in calls), "calls": calls,
+        "reasoning_effort": "medium",
+        "all_runs_usd": previous.get("all_runs_usd", 0) + sum(c["usd"] for c in calls), "calls": current,
+        "earlier_calls": previous.get("earlier_calls", []) + [c for c in old if c["claim_id"] in read_now],
     }, indent=1), encoding="utf-8")
-    misses = [c for c in calls if c["level"] != c["expected"]]
-    print(f"\n{len(calls) - len(misses)} of {len(calls)} readings right. Total spent ${total_spent():.2f}.")
+    for label, rows in (("This time", calls), ("All claims now", current)):
+        right = sum(c["level"] == c["expected"] for c in rows)
+        print(f"{label}: {right} of {len(rows)} readings right.")
+    print(f"Total spent ${total_spent():.2f}.")
 
 
 def main():
