@@ -4,11 +4,12 @@
 
 > Status: in build. This is a demo on made-up data, not a production system. Nothing below marked "to come" exists yet.
 >
-> Build progress: the Copilot setup is confirmed (skills, Microsoft Learn, project files). No app code yet.
-> Azure is set up by `azd up` in West US 3: an empty web app, a Foundry project whose model is called without keys, and a budget alert. `scripts\check-azure.ps1` checks it.
+> Build progress: the Copilot setup is confirmed (skills, Microsoft Learn, project files).
+> Azure is set up by `azd up` in West US 3: a web app, a Foundry project whose model is called without keys, and a budget alert. `scripts\check-azure.ps1` checks it.
 > One agent can judge damage from a made-up before-and-after pair, with `gpt-6-luna`. The setup also deploys an image model for made-up pictures. [Results and their limits](docs/evaluation/model-choice.md).
 > A coordinator and two specialist agents, defined in Foundry, work one made-up claim in about 22 seconds, against a 60-second limit. [Throwaway test and results](scripts/spikes/task3b/).
 > Only invited people can open the hosted page: Microsoft sign-in with assignment required and no client secret. `scripts\invite-user.ps1` invites a person and assigns them.
+> The app runs on your own computer and on the hosted copy: four demo roles, a reset button and one command for the checks. No claims yet.
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
 
@@ -30,6 +31,10 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 
 ## How it works
 
+![The planned claim flow: a storm opens a case, the policyholder confirms on a phone, agents gather the evidence, and an adjuster decides](docs/diagrams/claim-flow.svg)
+
+*The planned flow, not all built yet.*
+
 <!-- Animated architecture diagram: claims moving through the agents and the Azure parts. To come. -->
 
 The solution works on top of the insurer's existing claims system through one connector. It does not replace it.
@@ -44,7 +49,26 @@ The solution works on top of the insurer's existing claims system through one co
 
 ### Run it on your own machine
 
-<!-- Added at task 7. -->
+You need Windows, 64-bit [Python 3.12](https://www.python.org/downloads/) and [Node.js](https://nodejs.org/) 20.19, or 22.12 or later. In PowerShell, from the repository folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
+```
+
+Then open http://localhost:8000. This is local mode: there is no sign-in, and only your computer can reach it. The hosted copy refuses to start in local mode.
+
+The checks, in one command. They call no model and cost nothing:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\check.ps1
+```
+
+After that, the browser walk-through checks the screens at desktop and phone size and saves screenshots in `test-results\screenshots`:
+
+```powershell
+.venv\Scripts\python.exe -m playwright install chromium
+.venv\Scripts\python.exe -m pytest tests\browser
+```
 
 ## Known gaps
 

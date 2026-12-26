@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 188" width="880" height="188" role="img" aria-labelledby="title desc" font-family="'DM Sans', system-ui, sans-serif">
+  <title id="title">The planned claim flow</title>
+  <desc id="desc">A storm hits and a case opens. The policyholder confirms on a phone. Agents gather the evidence. An adjuster decides.</desc>
+  <style>
+    .claim { animation: travel 8s ease-in-out infinite; }
+    @keyframes travel {
+      0%, 10% { transform: translateX(0); opacity: 1; }
+      25%, 35% { transform: translateX(240px); }
+      50%, 60% { transform: translateX(480px); }
+      75%, 92% { transform: translateX(720px); opacity: 1; }
+      100% { transform: translateX(720px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .claim { animation: none; } }
+  </style>
+  <rect width="880" height="188" rx="20" fill="#FFFFFF"/>
+  <line x1="80" y1="64" x2="800" y2="64" stroke="#ECECEE" stroke-width="2"/>
+  <g fill="#F6F6F7">
+    <circle cx="80" cy="64" r="18"/>
+    <circle cx="320" cy="64" r="18"/>
+    <circle cx="560" cy="64" r="18"/>
+    <circle cx="800" cy="64" r="18"/>
+  </g>
+  <circle class="claim" cx="80" cy="64" r="8" fill="#111114"/>
+  <g text-anchor="middle" fill="#111114" font-size="16" font-weight="500">
+    <text x="80" y="118">A storm hits</text>
+    <text x="320" y="118">Policyholder confirms</text>
+    <text x="560" y="118">Agents gather evidence</text>
+    <text x="800" y="118">Adjuster decides</text>
+  </g>
+  <g text-anchor="middle" fill="#6B6F76" font-size="13">
+    <text x="80" y="142">A case opens</text>
+    <text x="320" y="142">On a phone</text>
+    <text x="560" y="142">Each fact with its source</text>
+    <text x="800" y="142">Only a person can</text>
+  </g>
+</svg>

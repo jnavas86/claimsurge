@@ -7,6 +7,7 @@
 #   5. Sign-in works without a client secret.
 #   6. The model replies to a call from this computer, without a key.
 #   7. The model replies to a call from inside the web app, without a key.
+#   8. The app on the web app shows the screens only to signed-in visitors, and refuses local mode there.
 #
 # Run after `azd up`, in PowerShell from the repository folder:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\check-azure.ps1
@@ -25,6 +26,30 @@ function Invoke-Az {
     $output = az @args --subscription $sub
     if ($LASTEXITCODE -ne 0) { throw "az $($args[0]) $($args[1]) failed" }
     $output
+}
+
+# Runs one of the scripts in this folder inside the web app. It prints "OK ..." or "ERROR ...".
+function Invoke-InWebApp($script) {
+    $code = Get-Content -Raw -Path (Join-Path $PSScriptRoot $script)
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($code))
+    $file = "claimsurge-check-$(Get-Date -Format 'yyyyMMddHHmmss').txt"
+
+    # `az webapp exec` only starts the command, so the script writes its answer to a file that is read back.
+    Invoke-Az webapp exec --resource-group $rg --name $azd.WEB_APP_NAME --mode execute --shell /bin/sh `
+        --shell-command "echo $encoded | base64 -d | python3 > /home/LogFiles/$file 2>&1" --only-show-errors | Out-Null
+
+    $hosts = Invoke-Az webapp show --resource-group $rg --name $azd.WEB_APP_NAME --query enabledHostNames --output tsv
+    $scm = $hosts | Where-Object { $_ -like '*.scm.*' } | Select-Object -First 1
+    $token = Invoke-Az account get-access-token --query accessToken --output tsv
+    $result = ''
+    for ($i = 0; $i -lt 30 -and $result -notmatch '^(OK|ERROR)'; $i++) {
+        Start-Sleep -Seconds 4
+        try {
+            $result = "$(Invoke-RestMethod -Uri "https://$scm/api/vfs/LogFiles/$file" -Headers @{ Authorization = "Bearer $token" })"
+        } catch { }
+    }
+    if ($result -notmatch '^OK') { throw "no reply from inside the web app. $result" }
+    $result.Trim().Substring(3)
 }
 
 function Check($name, [scriptblock]$test) {
@@ -101,28 +126,9 @@ Check 'Model replies to this computer, without a key' {
     "'$text' from $($reply.model), $($reply.usage.total_tokens) tokens"
 }
 
-Check 'Model replies to the web app, without a key' {
-    $code = Get-Content -Raw -Path (Join-Path $PSScriptRoot 'webapp_model_check.py')
-    $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($code))
-    $file = "claimsurge-check-$(Get-Date -Format 'yyyyMMddHHmmss').txt"
+Check 'Model replies to the web app, without a key' { Invoke-InWebApp 'webapp_model_check.py' }
 
-    # `az webapp exec` only starts the command, so the script writes its answer to a file that is read back.
-    Invoke-Az webapp exec --resource-group $rg --name $azd.WEB_APP_NAME --mode execute --shell /bin/sh `
-        --shell-command "echo $encoded | base64 -d | python3 > /home/LogFiles/$file 2>&1" --only-show-errors | Out-Null
-
-    $hosts = Invoke-Az webapp show --resource-group $rg --name $azd.WEB_APP_NAME --query enabledHostNames --output tsv
-    $scm = $hosts | Where-Object { $_ -like '*.scm.*' } | Select-Object -First 1
-    $token = Invoke-Az account get-access-token --query accessToken --output tsv
-    $result = ''
-    for ($i = 0; $i -lt 30 -and $result -notmatch '^(OK|ERROR)'; $i++) {
-        Start-Sleep -Seconds 4
-        try {
-            $result = "$(Invoke-RestMethod -Uri "https://$scm/api/vfs/LogFiles/$file" -Headers @{ Authorization = "Bearer $token" })"
-        } catch { }
-    }
-    if ($result -notmatch '^OK') { throw "no reply from inside the web app. $result" }
-    $result.Trim().Substring(3)
-}
+Check 'The app runs on the web app' { Invoke-InWebApp 'webapp_app_check.py' }
 
 if ($script:failed) {
     Write-Output "$($script:failed) check(s) failed."
