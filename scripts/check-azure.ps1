@@ -2,13 +2,15 @@
 # Checks the Azure setup. It creates nothing in Azure.
 #   1. Key sign-in is turned off on the Foundry resource.
 #   2. The budget and its email alerts exist.
-#   3. The web app answers.
-#   4. The model replies to a call from this computer, without a key.
-#   5. The model replies to a call from inside the web app, without a key.
+#   3. A visitor who isn't signed in is sent to Microsoft sign-in, not shown the page.
+#   4. Only people assigned to the app get in.
+#   5. Sign-in works without a client secret.
+#   6. The model replies to a call from this computer, without a key.
+#   7. The model replies to a call from inside the web app, without a key.
 #
 # Run after `azd up`, in PowerShell from the repository folder:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\check-azure.ps1
-# If a model check fails just after the first setup, wait 5 minutes and run it again.
+# If a check fails just after a setup run, the web app may still be restarting: wait 5 minutes and run it again.
 
 $ErrorActionPreference = 'Stop'
 $script:failed = 0
@@ -48,9 +50,46 @@ Check 'Budget with email alerts' {
     "$([int]$budget.properties.amount) USD a month, $($alerts.Count) email alerts"
 }
 
-Check 'The web app answers' {
-    $response = Invoke-WebRequest -Uri $azd.WEB_APP_URL -UseBasicParsing -TimeoutSec 240
-    "HTTP $($response.StatusCode) from $($azd.WEB_APP_URL)"
+Check 'Visitors must sign in' {
+    # Redirects are followed by hand, to see where a visitor who isn't signed in really ends up.
+    Add-Type -AssemblyName System.Net.Http
+    $handler = [Net.Http.HttpClientHandler]@{ AllowAutoRedirect = $false }
+    $client = [Net.Http.HttpClient]::new($handler)
+    $client.Timeout = [TimeSpan]::FromSeconds(240)
+    $client.DefaultRequestHeaders.UserAgent.ParseAdd('Mozilla/5.0')
+
+    $url = [Uri]$azd.WEB_APP_URL
+    $appHost = $url.Host
+    for ($hop = 0; $hop -lt 3 -and $url.Host -eq $appHost; $hop++) {
+        $response = $client.GetAsync($url).GetAwaiter().GetResult()
+        if ([int]$response.StatusCode -ne 302) { throw "HTTP $([int]$response.StatusCode) from $url, expected a redirect to sign-in" }
+        $url = [Uri]::new($url, $response.Headers.Location)
+    }
+    if ($url.Host -notin 'login.microsoftonline.com', 'login.windows.net') { throw "sent to $($url.Host), not Microsoft sign-in" }
+    if ($url.AbsolutePath -notlike "/$($azd.AZURE_TENANT_ID)/*") { throw 'sent to the sign-in of another tenant' }
+    if ($url.Query -notmatch "client_id=$($azd.SIGN_IN_CLIENT_ID)") { throw 'sent to sign-in for another app' }
+    "redirected to $($url.Host) for this tenant and this app"
+}
+
+# Microsoft Graph, to read the app's sign-in settings.
+function Get-Graph($path) {
+    $token = Invoke-Az account get-access-token --resource-type ms-graph --query accessToken --output tsv
+    Invoke-RestMethod -Headers @{ Authorization = "Bearer $token" } -Uri "https://graph.microsoft.com/v1.0/$path"
+}
+
+Check 'Only assigned people get in' {
+    $app = Get-Graph "servicePrincipals(appId='$($azd.SIGN_IN_CLIENT_ID)')?`$select=id,appRoleAssignmentRequired"
+    if (-not $app.appRoleAssignmentRequired) { throw 'assignment is not required' }
+    $assigned = @((Get-Graph "servicePrincipals/$($app.id)/appRoleAssignedTo").value)
+    "assignment is required; $($assigned.Count) account(s) assigned"
+}
+
+Check 'Sign-in has no client secret' {
+    $app = Get-Graph "applications(appId='$($azd.SIGN_IN_CLIENT_ID)')?`$select=id,passwordCredentials,keyCredentials"
+    if (@($app.passwordCredentials).Count -or @($app.keyCredentials).Count) { throw 'a secret or certificate exists on the app registration' }
+    $identity = @((Get-Graph "applications/$($app.id)/federatedIdentityCredentials").value)
+    if ($identity.Count -ne 1) { throw "expected 1 managed identity credential, found $($identity.Count)" }
+    'the web app proves who it is with its managed identity'
 }
 
 Check 'Model replies to this computer, without a key' {
