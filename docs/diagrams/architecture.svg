@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 720" width="880" height="720" role="img" aria-labelledby="title desc" font-family="'DM Sans', system-ui, sans-serif">
+  <title id="title">How ClaimSurge is put together</title>
+  <desc id="desc">Three kinds of people use the solution: the policyholder on a phone page, the desk adjuster in one screen, and the supervisor and SIU. The solution runs on Azure: a web app on App Service with Microsoft sign-in, agents on Microsoft Foundry that gather evidence and never decide, working material in Azure Cosmos DB, pictures in Azure Blob Storage, monitoring in Application Insights, and controls that limit access per claim. One connector is the only path in and out of the insurer's existing systems: the claims system, payments, the imagery source and Microsoft 365. In the demo the claims system, payments and imagery are stand-ins, and Microsoft 365 is documented.</desc>
+  <style>
+    .dot { opacity: 0; }
+    .confirm { animation: confirm 12s linear infinite; }
+    .readUp2 { animation: readUp2 12s linear infinite; }
+    .readUp1 { animation: readUp1 12s linear infinite; }
+    .decide { animation: decide 12s linear infinite; }
+    .write1 { animation: write1 12s linear infinite; }
+    .write2 { animation: write2 12s linear infinite; }
+    .working { animation: working 1.8s ease-in-out infinite; }
+    @keyframes confirm {
+      0% { opacity: 0; transform: translateY(0); }
+      2% { opacity: 1; transform: translateY(0); }
+      10% { opacity: 1; transform: translateY(38px); }
+      12%, 100% { opacity: 0; transform: translateY(38px); }
+    }
+    @keyframes readUp2 {
+      0%, 14% { opacity: 0; transform: translateY(0); }
+      16% { opacity: 1; transform: translateY(0); }
+      24% { opacity: 1; transform: translateY(-42px); }
+      26%, 100% { opacity: 0; transform: translateY(-42px); }
+    }
+    @keyframes readUp1 {
+      0%, 26% { opacity: 0; transform: translateY(0); }
+      28% { opacity: 1; transform: translateY(0); }
+      34% { opacity: 1; transform: translateY(-28px); }
+      36%, 100% { opacity: 0; transform: translateY(-28px); }
+    }
+    @keyframes decide {
+      0%, 56% { opacity: 0; transform: translateY(0); }
+      58% { opacity: 1; transform: translateY(0); }
+      66% { opacity: 1; transform: translateY(38px); }
+      68%, 100% { opacity: 0; transform: translateY(38px); }
+    }
+    @keyframes write1 {
+      0%, 70% { opacity: 0; transform: translateY(0); }
+      72% { opacity: 1; transform: translateY(0); }
+      78% { opacity: 1; transform: translateY(28px); }
+      80%, 100% { opacity: 0; transform: translateY(28px); }
+    }
+    @keyframes write2 {
+      0%, 82% { opacity: 0; transform: translateY(0); }
+      84% { opacity: 1; transform: translateY(0); }
+      92% { opacity: 1; transform: translateY(42px); }
+      94%, 100% { opacity: 0; transform: translateY(42px); }
+    }
+    @keyframes working { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    @media (prefers-reduced-motion: reduce) {
+      .confirm, .readUp1, .readUp2, .decide, .write1, .write2, .working { animation: none; }
+    }
+  </style>
+  <rect width="880" height="720" rx="20" fill="#FFFFFF"/>
+
+  <!-- People -->
+  <g text-anchor="middle" fill="#111114" font-size="16" font-weight="500">
+    <text x="190" y="62">Policyholder</text>
+    <text x="440" y="62">Desk adjuster</text>
+    <text x="690" y="62">Supervisor and SIU</text>
+  </g>
+  <g text-anchor="middle" fill="#6B6F76" font-size="13">
+    <text x="190" y="84">confirms on a phone page</text>
+    <text x="440" y="84">decides in one screen</text>
+    <text x="690" y="84">oversee and review flags</text>
+  </g>
+  <g stroke="#ECECEE" stroke-width="2">
+    <line x1="190" y1="100" x2="190" y2="146"/>
+    <line x1="440" y1="100" x2="440" y2="146"/>
+    <line x1="690" y1="100" x2="690" y2="146"/>
+  </g>
+  <circle class="dot confirm" cx="190" cy="104" r="6" fill="#111114"/>
+  <circle class="dot decide" cx="440" cy="104" r="6" fill="#111114"/>
+
+  <!-- The solution -->
+  <rect x="40" y="146" width="800" height="288" rx="20" fill="#F6F6F7"/>
+  <text x="72" y="186" fill="#6B6F76" font-size="13">The solution, added on Azure</text>
+
+  <g fill="#FFFFFF">
+    <rect x="72" y="204" width="236" height="92" rx="16"/>
+    <rect x="322" y="204" width="236" height="92" rx="16"/>
+    <rect x="572" y="204" width="236" height="92" rx="16"/>
+    <rect x="72" y="310" width="236" height="92" rx="16"/>
+    <rect x="322" y="310" width="236" height="92" rx="16"/>
+    <rect x="572" y="310" width="236" height="92" rx="16"/>
+  </g>
+  <g fill="#111114" font-size="15" font-weight="500">
+    <text x="92" y="236">Web app</text>
+    <text x="342" y="236">Agents</text>
+    <text x="592" y="236">Working material</text>
+    <text x="92" y="342">Pictures</text>
+    <text x="342" y="342">Monitoring</text>
+    <text x="592" y="342">Controls</text>
+  </g>
+  <g fill="#6B6F76" font-size="13">
+    <text x="92" y="258">Azure App Service</text>
+    <text x="92" y="276">Screens and Microsoft sign-in</text>
+    <text x="342" y="258">Microsoft Foundry</text>
+    <text x="342" y="276">Gather evidence, never decide</text>
+    <text x="592" y="258">Azure Cosmos DB</text>
+    <text x="592" y="276">Checklists, evidence, the log</text>
+    <text x="92" y="364">Azure Blob Storage</text>
+    <text x="92" y="382">Before-and-after images</text>
+    <text x="342" y="364">Application Insights</text>
+    <text x="342" y="382">Every agent step and its cost</text>
+    <text x="592" y="364">Access per claim, time-limited</text>
+    <text x="592" y="382">A log of every action</text>
+  </g>
+  <circle class="working" cx="534" cy="230" r="5" fill="#111114"/>
+
+  <!-- Connector -->
+  <line x1="440" y1="434" x2="440" y2="466" stroke="#ECECEE" stroke-width="2"/>
+  <circle class="dot write1" cx="440" cy="436" r="6" fill="#111114"/>
+  <circle class="dot readUp1" cx="440" cy="464" r="6" fill="#111114"/>
+  <rect x="250" y="466" width="380" height="48" rx="24" fill="#111114"/>
+  <text x="440" y="495" fill="#FFFFFF" font-size="15" font-weight="500" text-anchor="middle">Connector: the only path in and out</text>
+  <line x1="440" y1="514" x2="440" y2="560" stroke="#ECECEE" stroke-width="2"/>
+  <circle class="dot write2" cx="440" cy="516" r="6" fill="#111114"/>
+  <circle class="dot readUp2" cx="440" cy="558" r="6" fill="#111114"/>
+  <text x="458" y="542" fill="#6B6F76" font-size="13">reads policies, writes claims, decisions and documents</text>
+
+  <!-- The insurer's systems -->
+  <line x1="40" y1="560" x2="840" y2="560" stroke="#ECECEE" stroke-width="1"/>
+  <text x="40" y="600" fill="#111114" font-size="16" font-weight="500">The insurer's existing systems, unchanged</text>
+  <g fill="#111114" font-size="15" font-weight="500">
+    <text x="40" y="640">Claims system</text>
+    <text x="245" y="640">Payments</text>
+    <text x="450" y="640">Imagery source</text>
+    <text x="655" y="640">Microsoft 365</text>
+  </g>
+  <g fill="#6B6F76" font-size="13">
+    <text x="40" y="661">holds every claim</text>
+    <text x="245" y="661">pays once approved</text>
+    <text x="450" y="661">before and after</text>
+    <text x="655" y="661">Entra, Teams, DLP</text>
+    <text x="40" y="694">In the demo the claims system, payments and imagery are stand-ins, and Microsoft 365 is documented.</text>
+  </g>
+</svg>

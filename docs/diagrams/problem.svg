@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" width="880" height="430" role="img" aria-labelledby="title desc" font-family="'DM Sans', system-ui, sans-serif">
+  <title id="title">The problem in numbers</title>
+  <desc id="desc">A major hurricane brings 180,000 claims in one week, nine times the 20,000 claims of a normal month. Contact, evidence, access and fraud checks all wait for the adjuster. Policyholders wait weeks, adjusters spend half their time on documents and photos, fraud spikes, and surge staff with broad access leaked data twice last season.</desc>
+  <style>
+    .surge { transform-box: fill-box; transform-origin: left center; animation: grow 2.4s cubic-bezier(.2,.7,.2,1) 0.6s 1 backwards; }
+    @keyframes grow { from { transform: scaleX(0.111); } to { transform: scaleX(1); } }
+    @media (prefers-reduced-motion: reduce) { .surge { animation: none; } }
+  </style>
+  <rect width="880" height="430" rx="20" fill="#FFFFFF"/>
+
+  <text x="40" y="92" fill="#111114" font-size="56" font-weight="300" letter-spacing="-2.2">180,000</text>
+  <text x="40" y="122" fill="#6B6F76" font-size="15">claims in the week after a major hurricane</text>
+
+  <text x="40" y="170" fill="#6B6F76" font-size="13">A normal month</text>
+  <rect x="40" y="180" width="89" height="12" rx="6" fill="#D4D4D8"/>
+  <text x="141" y="191" fill="#6B6F76" font-size="13">20,000</text>
+
+  <text x="40" y="224" fill="#6B6F76" font-size="13">One hurricane week</text>
+  <text x="840" y="224" fill="#6B6F76" font-size="13" text-anchor="end">nine times a normal month</text>
+  <rect class="surge" x="40" y="234" width="800" height="12" rx="6" fill="#111114"/>
+
+  <line x1="40" y1="282" x2="840" y2="282" stroke="#ECECEE" stroke-width="1"/>
+
+  <text x="40" y="320" fill="#111114" font-size="16" font-weight="500">Contact, evidence, access and fraud checks all wait for one scarce person: the adjuster.</text>
+
+  <g fill="#111114" font-size="16" font-weight="500">
+    <text x="40" y="364">Policyholders</text>
+    <text x="245" y="364">Adjusters</text>
+    <text x="450" y="364">Fraud</text>
+    <text x="655" y="364">Surge staff</text>
+  </g>
+  <g fill="#6B6F76" font-size="13">
+    <text x="40" y="386">wait weeks</text>
+    <text x="245" y="386">spend half their time</text>
+    <text x="245" y="404">on documents and photos</text>
+    <text x="450" y="386">spikes</text>
+    <text x="655" y="386">with broad access leaked</text>
+    <text x="655" y="404">data twice last season</text>
+  </g>
+</svg>
