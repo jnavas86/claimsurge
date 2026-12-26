@@ -3,7 +3,7 @@
  "date": "2026-12-25",
  "model": "gpt-6-luna",
  "reasoning_effort": "medium",
- "all_runs_usd": 0.0009506,
+ "all_runs_usd": 0.0209441,
  "calls": [
   {
    "claim_id": "CS-2026-00417",
@@ -11,8 +11,179 @@
    "expected": "major",
    "level": "major",
    "confidence": 0.98,
-   "reason": "Large sections of roofing are missing, exposing the orange underlayment, with scattered shingles and debris around the property. The walls remain standing.",
-   "usd": 0.0003137
+   "reason": "Large sections of roof shingles are missing, exposing the underlying roof material, with additional shingles and debris scattered around the yard. The walls and overall structure remain standing.",
+   "usd": 0.0003192
+  },
+  {
+   "claim_id": "CS-2026-00432",
+   "run": 1,
+   "expected": "destroyed",
+   "level": "destroyed",
+   "confidence": 0.9,
+   "reason": "The roof has been completely torn away, exposing the interior, and multiple interior wall sections have collapsed into debris. Some exterior walls remain standing.",
+   "usd": 0.0003782
+  },
+  {
+   "claim_id": "CS-2026-00433",
+   "run": 1,
+   "expected": "destroyed",
+   "level": "destroyed",
+   "confidence": 0.94,
+   "reason": "Compared with the intact home before the storm, the roof has collapsed and the interior is exposed to the sky. Large sections of the walls are also gone or collapsed.",
+   "usd": 0.0003677
+  },
+  {
+   "claim_id": "CS-2026-00434",
+   "run": 1,
+   "expected": "destroyed",
+   "level": "destroyed",
+   "confidence": 0.87,
+   "reason": "The roof has collapsed across nearly the entire house, and sections of the wall structure have also fallen, leaving the interior open to the sky.",
+   "usd": 0.0004957
+  },
+  {
+   "claim_id": "CS-2026-00435",
+   "run": 1,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large areas of the roof covering are missing, exposing the underlying roof material and framing. The walls remain standing.",
+   "usd": 0.0003112
+  },
+  {
+   "claim_id": "CS-2026-00436",
+   "run": 1,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large sections of the roof shingles are missing, exposing the underlying roof deck and framing. The walls remain standing and the home is not open to the sky.",
+   "usd": 0.0003227
+  },
+  {
+   "claim_id": "CS-2026-00437",
+   "run": 1,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.91,
+   "reason": "The roof and walls remain intact, with a localized patch of missing shingles on the right side of the roof and some small branches scattered around the yard.",
+   "usd": 0.0003562
+  },
+  {
+   "claim_id": "CS-2026-00438",
+   "run": 1,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.92,
+   "reason": "A localized patch of shingles is missing on the right roof slope, with some small debris scattered in the yard. The rest of the roof and the walls appear intact.",
+   "usd": 0.0003337
+  },
+  {
+   "claim_id": "CS-2026-00439",
+   "run": 1,
+   "expected": "none",
+   "level": "minor",
+   "confidence": 0.94,
+   "reason": "The house\u2019s roof and walls appear intact, but sections of the yard fence have fallen over compared with the before image.",
+   "usd": 0.00031769999999999997
+  },
+  {
+   "claim_id": "CS-2026-00440",
+   "run": 1,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.94,
+   "reason": "The roof and walls remain intact, with only a few small areas of missing shingles and scattered storm debris in the yard.",
+   "usd": 0.0003262
+  },
+  {
+   "claim_id": "CS-2026-00441",
+   "run": 1,
+   "expected": "none",
+   "level": "none",
+   "confidence": 0.94,
+   "reason": "The roof and visible walls appear intact in both pictures, with no missing roof covering or storm debris. The darker appearance after the hurricane looks like wet conditions rather than damage.",
+   "usd": 0.0003297
+  },
+  {
+   "claim_id": "CS-2026-00442",
+   "run": 1,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.94,
+   "reason": "The after image shows a few small patches of missing shingles on the roof and scattered debris in the yard. The roof structure and walls remain intact.",
+   "usd": 0.0003192
+  },
+  {
+   "claim_id": "CS-2026-00443",
+   "run": 1,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.94,
+   "reason": "Several small, localized patches of shingles are missing from the right roof slope, but most of the roof and the walls remain intact.",
+   "usd": 0.0003282
+  },
+  {
+   "claim_id": "CS-2026-00444",
+   "run": 1,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.96,
+   "reason": "A small patch of shingles is missing from the right roof slope, and a few palm fronds lie in the yard. The roof and walls otherwise remain intact.",
+   "usd": 0.0003167
+  },
+  {
+   "claim_id": "CS-2026-00445",
+   "run": 1,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.94,
+   "reason": "Several small patches of shingles are missing from the left roof slope, and there is some debris in the yard. The roof and walls remain intact, with no large exposed roof area.",
+   "usd": 0.0003257
+  },
+  {
+   "claim_id": "CS-2026-00446",
+   "run": 1,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.96,
+   "reason": "Several small patches of shingles are missing from the main roof, with a little scattered yard debris. The roof structure and walls remain intact.",
+   "usd": 0.0003172
+  },
+  {
+   "claim_id": "CS-2026-00447",
+   "run": 1,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.95,
+   "reason": "A small, localized patch of shingles is missing on the roof, with a few pieces of debris in the yard. The rest of the roof and the walls remain intact.",
+   "usd": 0.00032869999999999997
+  },
+  {
+   "claim_id": "CS-2026-00448",
+   "run": 1,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.99,
+   "reason": "Large sections of shingles are missing from the roof, exposing the underlying decking and framing. The walls remain standing.",
+   "usd": 0.0003097
+  },
+  {
+   "claim_id": "CS-2026-00449",
+   "run": 1,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large sections of shingles are missing, exposing the roof decking, with a tarp covering part of the roof. The walls remain standing and appear intact.",
+   "usd": 0.0003142
+  },
+  {
+   "claim_id": "CS-2026-00450",
+   "run": 1,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large sections of roofing are missing across multiple roof planes, exposing the underlying material, while the walls and roof structure remain standing.",
+   "usd": 0.00031519999999999996
   },
   {
    "claim_id": "CS-2026-00417",
@@ -20,8 +191,179 @@
    "expected": "major",
    "level": "major",
    "confidence": 0.98,
-   "reason": "Large sections of roof shingles are missing, exposing the underlying decking. The walls remain standing and the home is not open to the sky.",
-   "usd": 0.0003127
+   "reason": "Large sections of shingles are missing from the roof, exposing the underlying orange surface, with debris scattered around the yard. The walls remain standing.",
+   "usd": 0.0003227
+  },
+  {
+   "claim_id": "CS-2026-00432",
+   "run": 2,
+   "expected": "destroyed",
+   "level": "major",
+   "confidence": 0.88,
+   "reason": "The roof has been almost entirely torn away, exposing the interior and roof framing, with substantial debris around the property. The visible exterior walls remain standing, so this is major rather than destroyed damage.",
+   "usd": 0.0004397
+  },
+  {
+   "claim_id": "CS-2026-00433",
+   "run": 2,
+   "expected": "destroyed",
+   "level": "destroyed",
+   "confidence": 0.94,
+   "reason": "The roof has collapsed almost entirely, and large sections of the walls and interior have also fallen, leaving the house open to the sky.",
+   "usd": 0.00037569999999999997
+  },
+  {
+   "claim_id": "CS-2026-00434",
+   "run": 2,
+   "expected": "destroyed",
+   "level": "major",
+   "confidence": 0.9,
+   "reason": "Most of the roof has collapsed or been torn away, leaving the interior exposed. The exterior walls appear to remain standing, so it does not meet the destroyed category.",
+   "usd": 0.0003562
+  },
+  {
+   "claim_id": "CS-2026-00435",
+   "run": 2,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large sections of the roof covering are missing, exposing the underlying roof deck, with a tarp over part of the roof. The walls remain standing.",
+   "usd": 0.0003137
+  },
+  {
+   "claim_id": "CS-2026-00436",
+   "run": 2,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.99,
+   "reason": "Large sections of roof shingles are missing, exposing the underlying roof decking and structure. The walls remain standing.",
+   "usd": 0.0003092
+  },
+  {
+   "claim_id": "CS-2026-00437",
+   "run": 2,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.91,
+   "reason": "A small patch of roof shingles is missing near the right edge, with scattered debris in the yard. The roof structure and walls remain intact.",
+   "usd": 0.0003252
+  },
+  {
+   "claim_id": "CS-2026-00438",
+   "run": 2,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.94,
+   "reason": "The walls and roof remain intact, with a localized patch of missing shingles on the right roof slope. There is also some small debris in the yard.",
+   "usd": 0.0003302
+  },
+  {
+   "claim_id": "CS-2026-00439",
+   "run": 2,
+   "expected": "none",
+   "level": "minor",
+   "confidence": 0.93,
+   "reason": "The house\u2019s roof and walls appear intact, with no visible missing roof covering. Sections of the yard fencing have fallen, indicating localized storm damage.",
+   "usd": 0.0003567
+  },
+  {
+   "claim_id": "CS-2026-00440",
+   "run": 2,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.95,
+   "reason": "The roof remains intact overall, but a few small areas of roofing appear damaged or missing, and branches and other debris are scattered around the yard.",
+   "usd": 0.00032419999999999997
+  },
+  {
+   "claim_id": "CS-2026-00441",
+   "run": 2,
+   "expected": "none",
+   "level": "none",
+   "confidence": 0.93,
+   "reason": "The roof and visible walls appear intact in both images, with no missing roofing or storm debris. The darker, wet appearance after the hurricane is not structural damage.",
+   "usd": 0.0003317
+  },
+  {
+   "claim_id": "CS-2026-00442",
+   "run": 2,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.93,
+   "reason": "The after image shows a few small patches of missing shingles on the roof and scattered debris in the yard. The roof structure and walls remain intact.",
+   "usd": 0.0003167
+  },
+  {
+   "claim_id": "CS-2026-00443",
+   "run": 2,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.91,
+   "reason": "The roof and walls remain intact, with only a few localized patches of missing shingles on the right side of the roof and small debris in the yard.",
+   "usd": 0.0003347
+  },
+  {
+   "claim_id": "CS-2026-00444",
+   "run": 2,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.97,
+   "reason": "A small patch of shingles is missing from the roof, and there is some fallen palm debris in the yard. The roof and walls otherwise remain intact.",
+   "usd": 0.00031519999999999996
+  },
+  {
+   "claim_id": "CS-2026-00445",
+   "run": 2,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.96,
+   "reason": "The after image shows a few small, localized patches of missing shingles on the left roof slope and some debris in the yard. The roof structure and walls remain intact.",
+   "usd": 0.0003202
+  },
+  {
+   "claim_id": "CS-2026-00446",
+   "run": 2,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.94,
+   "reason": "Several small, localized patches of shingles are missing from the roof, exposing darker material underneath. The roof and walls otherwise remain intact.",
+   "usd": 0.0003317
+  },
+  {
+   "claim_id": "CS-2026-00447",
+   "run": 2,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.96,
+   "reason": "Several small patches of shingles are missing on the right roof slope, exposing the underlying layer. The roof and walls otherwise remain intact.",
+   "usd": 0.0003157
+  },
+  {
+   "claim_id": "CS-2026-00448",
+   "run": 2,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large sections of the roof covering are torn away, exposing the underlying roof deck and rafters. The walls remain standing.",
+   "usd": 0.0003142
+  },
+  {
+   "claim_id": "CS-2026-00449",
+   "run": 2,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large areas of shingles are missing, exposing the roof decking; a tarp covers part of the roof. The walls remain standing.",
+   "usd": 0.0003112
+  },
+  {
+   "claim_id": "CS-2026-00450",
+   "run": 2,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.99,
+   "reason": "Large areas of roofing are missing, exposing the underlying roof decking, with debris scattered around the property. The walls remain standing.",
+   "usd": 0.0003102
   },
   {
    "claim_id": "CS-2026-00417",
@@ -29,8 +371,179 @@
    "expected": "major",
    "level": "major",
    "confidence": 0.98,
-   "reason": "Large sections of roof shingles are missing, exposing the underlying roof material, with additional scattered shingle loss and debris around the yard. The walls remain standing and the home is not open to the sky.",
-   "usd": 0.00032419999999999997
+   "reason": "Large sections of roofing shingles are missing, especially across the rear roof planes, exposing the underlying roof material. The walls and structure remain standing.",
+   "usd": 0.0003147
+  },
+  {
+   "claim_id": "CS-2026-00432",
+   "run": 3,
+   "expected": "destroyed",
+   "level": "destroyed",
+   "confidence": 0.92,
+   "reason": "The roof has been completely torn away, and several wall sections have collapsed or are missing, leaving the interior exposed to the sky. Debris is scattered across the yard.",
+   "usd": 0.0004207
+  },
+  {
+   "claim_id": "CS-2026-00433",
+   "run": 3,
+   "expected": "destroyed",
+   "level": "destroyed",
+   "confidence": 0.98,
+   "reason": "Compared with the intact roof before the storm, most of the roof has collapsed and the house is open to the sky. Large sections of walls are also missing or collapsed, with extensive debris throughout.",
+   "usd": 0.00034219999999999997
+  },
+  {
+   "claim_id": "CS-2026-00434",
+   "run": 3,
+   "expected": "destroyed",
+   "level": "destroyed",
+   "confidence": 0.92,
+   "reason": "The roof has collapsed or been torn away across nearly the whole house, leaving the interior open to the sky. Several wall sections inside have also collapsed, with extensive debris throughout.",
+   "usd": 0.00038669999999999997
+  },
+  {
+   "claim_id": "CS-2026-00435",
+   "run": 3,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.99,
+   "reason": "Large areas of roofing are missing, exposing the underlying roof deck, with an especially large opening on the right side. The walls remain standing.",
+   "usd": 0.0003137
+  },
+  {
+   "claim_id": "CS-2026-00436",
+   "run": 3,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large sections of roof covering are missing, exposing the underlying wood decking and framing. The walls remain standing, and the house has not collapsed.",
+   "usd": 0.0003137
+  },
+  {
+   "claim_id": "CS-2026-00437",
+   "run": 3,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.92,
+   "reason": "A small patch of shingles is missing near the right edge of the roof, while the rest of the roof and walls remain intact. Some scattered yard debris is also visible.",
+   "usd": 0.00032669999999999997
+  },
+  {
+   "claim_id": "CS-2026-00438",
+   "run": 3,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.95,
+   "reason": "A small localized section of shingles is missing on the right roof slope, and there is some debris in the yard. The rest of the roof and the walls remain intact.",
+   "usd": 0.0003202
+  },
+  {
+   "claim_id": "CS-2026-00439",
+   "run": 3,
+   "expected": "none",
+   "level": "minor",
+   "confidence": 0.95,
+   "reason": "The house\u2019s roof and walls appear intact, but sections of the yard fencing have fallen over.",
+   "usd": 0.0003347
+  },
+  {
+   "claim_id": "CS-2026-00440",
+   "run": 3,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.93,
+   "reason": "The roof remains intact overall, with only a few small areas of missing or damaged shingles. Branches and other debris are scattered around the yard.",
+   "usd": 0.0003317
+  },
+  {
+   "claim_id": "CS-2026-00441",
+   "run": 3,
+   "expected": "none",
+   "level": "none",
+   "confidence": 0.92,
+   "reason": "The roof and visible walls appear intact in both images, with no missing roofing or storm debris. The darker appearance after the hurricane looks like a lighting or wetness change, not damage.",
+   "usd": 0.00033319999999999997
+  },
+  {
+   "claim_id": "CS-2026-00442",
+   "run": 3,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.94,
+   "reason": "The after image shows a few small patches of missing shingles on the main roof and scattered debris in the yard. The roof structure and walls remain intact.",
+   "usd": 0.0003182
+  },
+  {
+   "claim_id": "CS-2026-00443",
+   "run": 3,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.95,
+   "reason": "Several small patches of roofing are missing on the right roof slope, with a little debris in the yard. The roof and walls remain intact, and the damage is localized.",
+   "usd": 0.0003212
+  },
+  {
+   "claim_id": "CS-2026-00444",
+   "run": 3,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.95,
+   "reason": "A small localized patch of shingles is missing from the roof, and there is some fallen palm debris in the yard. The roof and walls remain intact.",
+   "usd": 0.00031769999999999997
+  },
+  {
+   "claim_id": "CS-2026-00445",
+   "run": 3,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.95,
+   "reason": "Several small, localized patches of shingles are missing from the left roof slope, with some scattered debris in the yard. The roof structure and walls remain intact.",
+   "usd": 0.0003252
+  },
+  {
+   "claim_id": "CS-2026-00446",
+   "run": 3,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.94,
+   "reason": "Several small patches of shingles are missing from the main roof, while the rest of the roof and walls remain intact. There is also some scattered yard debris.",
+   "usd": 0.0003297
+  },
+  {
+   "claim_id": "CS-2026-00447",
+   "run": 3,
+   "expected": "minor",
+   "level": "minor",
+   "confidence": 0.96,
+   "reason": "The roof and walls remain intact, but a small localized patch of shingles is missing on the right roof slope. The yard also appears wet, but there is no large-scale structural damage.",
+   "usd": 0.0003172
+  },
+  {
+   "claim_id": "CS-2026-00448",
+   "run": 3,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.99,
+   "reason": "Large sections of shingles are missing from the roof, exposing the underlying wood decking and framing. The walls remain standing.",
+   "usd": 0.0003102
+  },
+  {
+   "claim_id": "CS-2026-00449",
+   "run": 3,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large areas of shingles are missing, exposing the roof decking, with a tarp covering part of the roof. The walls remain standing.",
+   "usd": 0.00031519999999999996
+  },
+  {
+   "claim_id": "CS-2026-00450",
+   "run": 3,
+   "expected": "major",
+   "level": "major",
+   "confidence": 0.98,
+   "reason": "Large areas of roofing are missing, exposing the underlying roof deck, with debris scattered around the property. The walls and structure remain standing.",
+   "usd": 0.0003127
   }
  ]
 }

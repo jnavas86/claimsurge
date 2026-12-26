@@ -111,10 +111,12 @@ AFTER_EXTRA = {
     "00449": " A large blue tarp covers most of the rear slope.",
 }
 OUTSIDE = (
-    "The image is a drone photograph of a house before a hurricane. Make a new, different photograph of this "
-    "same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It "
-    "must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, "
-    "driveway, trees and fence. Overcast sky, wet ground. The picture is titled '{name}' and shows: {shows}."
+    "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, "
+    "different photograph of this same house the day after: a realistic phone photo taken at eye level from the "
+    "ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall "
+    "color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the "
+    "same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. "
+    "Overcast sky, wet ground. The picture is titled '{name}' and shows: {shows}."
 )
 INSIDE = (
     "The image is a drone photograph of a house before a hurricane. Make a realistic phone photo taken indoors, "
@@ -125,7 +127,7 @@ INSIDE = (
 INSIDE_WORDS = ("living room", "bedroom", "kitchen", "dining", "hallway")
 # Extra direction for photos the short brief does not pin down.
 PHOTO_EXTRA = {
-    ("00417", "Roof from the street"): " Taken from the street behind the house, so the back slope faces the camera.",
+    ("00417", "Roof from the back yard"): " Taken in the back yard, so the back slope faces the camera.",
 }
 
 
@@ -167,17 +169,18 @@ def slug(name):
 
 
 def jobs(claim):
-    """(file name, edit the before picture?, prompt) for one claim, the before picture first."""
+    """(file name, pictures to edit from, prompt) for one claim, the before picture first."""
     number = claim["claim_id"][-5:]
     level = claim["aerial_damage_level"]
     brief = claim["aerial_brief"] + AFTER_EXTRA.get(number, "")
-    yield "aerial_before", False, BEFORE.format(home=HOMES[number])
-    yield "aerial_after", True, AFTER.format(level=LEVEL_WORDS[level], brief=brief)
+    yield "aerial_before", [], BEFORE.format(home=HOMES[number])
+    yield "aerial_after", ["aerial_before"], AFTER.format(level=LEVEL_WORDS[level], brief=brief)
     for photo in claim["photos"]:
         inside = any(word in photo["name"].lower() for word in INSIDE_WORDS)
         template = INSIDE if inside else OUTSIDE
         prompt = template.format(name=photo["name"], shows=photo["shows"]) + PHOTO_EXTRA.get((number, photo["name"]), "")
-        yield "photo_" + slug(photo["name"]), True, prompt
+        sources = ["aerial_before"] if inside else ["aerial_before", "aerial_after"]
+        yield "photo_" + slug(photo["name"]), sources, prompt
 
 
 def make_images(subscription, claims, only):
@@ -191,7 +194,7 @@ def make_images(subscription, claims, only):
     for claim in claims:
         folder = IMAGES / claim["claim_id"]
         folder.mkdir(parents=True, exist_ok=True)
-        for name, edit, prompt in jobs(claim):
+        for name, sources, prompt in jobs(claim):
             target = folder / f"{name}.jpg"
             key = f"{claim['claim_id']}/{name}"
             if (only and key not in only) or (not only and target.exists()):
@@ -204,16 +207,17 @@ def make_images(subscription, claims, only):
             options = dict(model=IMAGE_MODEL, prompt=prompt + NOTHING_ELSE, size="1024x1024", quality="medium",
                            output_format="jpeg", output_compression=95)
             start = time.perf_counter()
-            if edit:
-                with (folder / "aerial_before.jpg").open("rb") as image:
-                    result = client.images.edit(image=image, **options)
+            if sources:
+                images = [(f"{source}.jpg", (folder / f"{source}.jpg").read_bytes(), "image/jpeg")
+                          for source in sources]
+                result = client.images.edit(image=images, **options)
             else:
                 result = client.images.generate(**options)
             seconds = time.perf_counter() - start
 
             usd = image_cost(result.usage)
             saved_quality = save_small(base64.b64decode(result.data[0].b64_json), target)
-            log.append({"picture": key, "made_from": f"{claim['claim_id']}/aerial_before" if edit else None,
+            log.append({"picture": key, "made_from": [f"{claim['claim_id']}/{source}" for source in sources],
                         "prompt": options["prompt"], "seconds": round(seconds, 1), "jpeg_quality": saved_quality,
                         "bytes": target.stat().st_size, "usage": result.usage.model_dump(), "usd": round(usd, 4)})
             LOG.write_text(json.dumps(log, indent=1), encoding="utf-8")
