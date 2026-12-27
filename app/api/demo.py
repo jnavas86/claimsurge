@@ -23,5 +23,4 @@ def roles() -> list[dict[str, str]]:
 @router.post("/reset", status_code=204)
 def reset(request: Request) -> None:
     """Puts the sample data back to its starting state. Each task that stores data restores it here."""
-    if request.app.state.claims is not None:
-        sample_data.restore(request.app.state.claims)
+    sample_data.restore(request.app.state.claims, request.app.state.store)

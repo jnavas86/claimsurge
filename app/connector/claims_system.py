@@ -6,17 +6,16 @@ from collections.abc import Callable, Mapping
 from datetime import datetime, timezone
 from functools import cached_property
 
-from azure.cosmos import CosmosClient
 from azure.cosmos.exceptions import CosmosResourceExistsError, CosmosResourceNotFoundError
-from azure.identity import AzureDeveloperCliCredential, ManagedIdentityCredential
+
+from app.store.cosmos import clean, database_opener
+from app.store.memory import MemoryDatabase
 
 DATABASE = "insurer-claims"
 APPROVED = "approved"  # the decision outcome that can be paid
 
 # Each container and the field Cosmos DB partitions it by. infra/core/data/cosmos.bicep creates them.
 PARTITION_FIELDS = {"policies": "id", "claims": "id", "decisions": "claim_id", "payment-requests": "claim_id"}
-# Cosmos DB adds these to every item.
-SYSTEM_FIELDS = ("_rid", "_self", "_etag", "_attachments", "_ts")
 
 
 class ClaimsSystemError(Exception):
@@ -25,18 +24,14 @@ class ClaimsSystemError(Exception):
 
 def connect(env: Mapping[str, str] = os.environ) -> "ClaimsSystem | None":
     """The claims system at COSMOS_ENDPOINT, or None when there is none. Signs in on first use, without a key."""
-    endpoint = env.get("COSMOS_ENDPOINT", "").strip()
-    if not endpoint:
-        return None
+    opener = database_opener(env, DATABASE)
+    return ClaimsSystem(opener) if opener else None
 
-    def open_database():
-        if env.get("WEBSITE_SITE_NAME"):  # on App Service: the web app's own identity
-            credential = ManagedIdentityCredential()
-        else:  # on your own machine: the account that ran `azd up`
-            credential = AzureDeveloperCliCredential(tenant_id=env.get("AZURE_TENANT_ID", ""))
-        return CosmosClient(endpoint, credential=credential).get_database_client(DATABASE)
 
-    return ClaimsSystem(open_database)
+def in_memory() -> "ClaimsSystem":
+    """A claims system held in memory, for local runs and the fast checks."""
+    database = MemoryDatabase(PARTITION_FIELDS)
+    return ClaimsSystem(lambda: database)
 
 
 class ClaimsSystem:
@@ -152,26 +147,22 @@ class ClaimsSystem:
 
     def _all(self, name: str) -> list[dict]:
         items = self._container(name).query_items("SELECT * FROM c", enable_cross_partition_query=True)
-        return [_clean(item) for item in items]
+        return [clean(item) for item in items]
 
     def _read(self, name: str, item_id: str, partition_key: str) -> dict | None:
         try:
-            return _clean(self._container(name).read_item(item=item_id, partition_key=partition_key))
+            return clean(self._container(name).read_item(item=item_id, partition_key=partition_key))
         except CosmosResourceNotFoundError:
             return None
 
     def _create(self, name: str, item: dict, already_there: str) -> dict:
         try:
-            return _clean(self._container(name).create_item(item))
+            return clean(self._container(name).create_item(item))
         except CosmosResourceExistsError as error:
             raise ClaimsSystemError(already_there) from error
 
     def _delete(self, name: str, item: dict) -> None:
         self._container(name).delete_item(item=item["id"], partition_key=item[PARTITION_FIELDS[name]])
-
-
-def _clean(item: dict) -> dict:
-    return {key: value for key, value in item.items() if key not in SYSTEM_FIELDS}
 
 
 def _now() -> str:

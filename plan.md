@@ -19,7 +19,7 @@ One web app does the work, and everything lives in one resource group, in West U
 | Agents | Microsoft Agent Framework for Python, with models in a Foundry project | https://learn.microsoft.com/agent-framework/integrations/by-component/model-providers/microsoft-foundry and https://learn.microsoft.com/agent-framework/integrations/by-component/agent-services/foundry |
 | Agents as a team | Agents-as-tools: the coordinator calls each specialist as a tool | https://learn.microsoft.com/agent-framework/journey/agents-as-tools |
 | Working store and stand-in claims system | Azure Cosmos DB, serverless, two separate databases, without keys. A network security perimeter (preview) where a policy closes public access | https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control and https://learn.microsoft.com/azure/cosmos-db/how-to-configure-nsp |
-| Image storage | Azure Blob Storage | Confirm on Learn in the task that adds it |
+| Image storage | The demo: the web app serves the pictures. Production: Azure Blob Storage (see `decisions.md`) | https://learn.microsoft.com/azure/developer/azure-developer-cli/service-packaging-ignore-files |
 | Monitoring | Application Insights, plus a budget on the resource group | https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets |
 | Setup script | Azure Developer CLI (`azd`) with Bicep | https://learn.microsoft.com/azure/developer/azure-developer-cli/azd-up-workflow and https://learn.microsoft.com/azure/foundry/how-to/create-resource-template |
 | Screens | React with Microsoft's Fluent components, restyled to `docs/design/design.md` | https://learn.microsoft.com/office/dev/add-ins/quickstarts/fluent-react-quickstart, and react.fluentui.dev for the parts (see decisions.md) |
@@ -75,7 +75,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 6 | Made-up data (in Claude, except images) | Setup | Dec 26 | done |
 | 7 | App skeleton | First | Dec 30 | done |
 | 8 | Stand-in claims system and the connector | First | Dec 30 | done |
-| 9 | Cases opened from the storm | First | Dec 30 | not started |
+| 9 | Cases opened from the storm | First | Dec 30 | done |
 | 10 | Policyholder phone view | First | Dec 30 | not started |
 | 11 | Checklist and the evidence agent | First | Dec 30 | not started |
 | 12a | Coordinator and the log | First | Dec 30 | not started |

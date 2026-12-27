@@ -9,7 +9,8 @@
 > One agent can judge damage from a made-up before-and-after pair, with `gpt-6-luna`. The setup also deploys an image model for made-up pictures. [Results and their limits](docs/evaluation/model-choice.md).
 > A coordinator and two specialist agents, defined in Foundry, work one made-up claim in about 22 seconds, against a 60-second limit. [Throwaway test and results](scripts/spikes/task3b/).
 > Only invited people can open the hosted page: Microsoft sign-in with assignment required and no client secret. `scripts\invite-user.ps1` invites a person and assigns them.
-> The app runs on your own computer and on the hosted copy: four demo roles, a reset button and one command for the checks. No claims yet.
+> The app runs on your own computer and on the hosted copy: four demo roles, a reset button and one command for the checks.
+> The supervisor loads the storm, which opens a case for each of the 129 homes in its path. No claims are filed yet.
 > The 20 sample claims have made-up, AI-generated pictures. [How they were made, what they cost and their limits](data/images/README.md).
 > The insurer's claims system is a stand-in in Azure Cosmos DB, without keys, reached only through one connector. Its records are listed at `/claims-system`.
 
@@ -28,6 +29,10 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 <!-- Diagram: today's process beside the new one. To come. -->
 
 ## What it does
+
+**Cases are opened before anyone calls.** The supervisor loads the storm, and a case opens for every home in its path, with its policy details, and its before-and-after aerial pictures where they have arrived. Nothing is written to the insurer's claims system.
+
+![A case opened from the storm, with made-up aerial pictures of the home before and after](docs/screenshots/task-9/desktop-case.jpg)
 
 <!-- One line per capability, added as each task is merged, each with one screenshot. -->
 
@@ -61,9 +66,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 
 Then open http://localhost:8000. This is local mode: there is no sign-in, and only your computer can reach it. The hosted copy refuses to start in local mode.
 
-The claims system screen reads the database in Azure, set up by `azd up`, as the account that ran it (`azd auth login`). With the network security perimeter on, your computer must also be listed by its public address: `azd env set CLAIMSURGE_ALLOWED_IP <address>`, then `azd provision`. A computer whose address keeps changing can't be let in.
-
-Local runs will use made-up data held in memory (to come, in task 9).
+A local run keeps its made-up data in memory, so every screen works without Azure and nothing in Azure is read or written. Everything starts over when you stop it.
 
 The checks, in one command. They call no model and cost nothing:
 
@@ -78,6 +81,8 @@ After that, the browser walk-through checks the screens at desktop and phone siz
 .venv\Scripts\python.exe -m pytest tests\browser
 ```
 
+After `azd up`, `scripts\check-azure.ps1` checks the Azure setup. One of its checks reads the database from your computer: with the network security perimeter on, your computer must be listed by its public address (`azd env set CLAIMSURGE_ALLOWED_IP <address>`, then `azd provision`), and a computer whose address keeps changing can't be let in.
+
 ## Limits of this demo
 
 The hosted copy runs on Azure's free web hosting plan, and its database is reached through a feature Microsoft still offers as a preview, with no service guarantee. Both are because the demo subscription enforces cost and security rules.
@@ -85,7 +90,7 @@ The hosted copy runs on Azure's free web hosting plan, and its database is reach
 - **The first visit is slow.** After 20 quiet minutes the app goes to sleep. The next visitor waits about a minute before the sign-in page appears (58 seconds when measured). After that it answers at once.
 - **There are daily limits:** 60 minutes of processor time and 165 MB of data sent. Past either, every visit gets an error until midnight UTC ([quotas](https://learn.microsoft.com/azure/app-service/web-sites-monitor), [limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits)).
 - **Processor time is well inside the limit.** Waking the app takes about 25 seconds of it, and showing a claim a fraction of a second.
-- **Data is the tighter limit.** A first view of the claims list sends about 0.6 MB, a later one about 0.1 MB, and leaving it open about 0.5 MB an hour. That is room for roughly 270 first visits a day. Claim views with pictures, still to come, will send more.
+- **Data is the tighter limit.** A first view of the claims list sends about 160 KB, a later one about 11 KB, and leaving it open about 0.5 MB an hour. A first visit that opens one case with pictures sends about 380 KB on a phone and 210 KB on a desktop. Each further case with pictures adds about 230 KB or 60 KB, and pictures already seen are not sent again. That is room for roughly 400 to 800 first visits a day.
 
 Deploying into a subscription without those rules: `azd env set APP_SERVICE_PLAN_SKU B1` gives a paid plan that stays awake, and the preview feature stays off unless you set `USE_NETWORK_SECURITY_PERIMETER` to `true`.
 
@@ -96,6 +101,7 @@ A production system would differ: see [the production architecture](docs/archite
 This is a demo. These are simulated or left for later:
 
 - All data is made up, including the images, which are AI-generated. It does not prove accuracy on real storm damage.
+- Only the 20 sample homes have pictures. The other 109 cases say "Aerial imagery not received yet".
 - The insurer's claims system, payments, the imagery source, drone flights and site visits are stand-ins.
 - Microsoft 365 controls (Entra access packages, Teams, DLP) are documented, not running.
 - Only Florida's rules are modeled.

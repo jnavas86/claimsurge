@@ -3,3 +3,5 @@ fastapi==0.168.3
 uvicorn==0.58.0
 azure-cosmos==4.17.2
 azure-identity==1.27.1
+# Sends each aerial picture at the size the screen shows it.
+pillow==13.0.0

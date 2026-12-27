@@ -1,6 +1,6 @@
 import { Button, makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@fluentui/react-components';
 import { useButtonStyles } from './buttons';
-import { usePageStyles } from './RoleScreen';
+import { usePageStyles } from './pageStyles';
 
 const useStyles = makeStyles({
   // Soft gray blocks in the shape of the content they stand for.
@@ -9,7 +9,22 @@ const useStyles = makeStyles({
   line: { width: 'min(420px, 100%)', height: '23px', ...shorthands.borderRadius('999px') },
   side: { width: 'min(240px, 100%)', height: '31px', ...shorthands.borderRadius('16px') },
   error: { alignItems: 'flex-start', gap: '24px' },
+  screenError: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '24px' },
 });
+
+/** One sentence on what went wrong, and one action to fix it. */
+export function ScreenError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const styles = useStyles();
+  const button = useButtonStyles();
+  return (
+    <div className={styles.screenError} role="alert">
+      <p>{message}</p>
+      <Button className={mergeClasses(button.pill, button.primary)} onClick={onRetry}>
+        Try again
+      </Button>
+    </div>
+  );
+}
 
 export function LoadingPill() {
   const styles = useStyles();

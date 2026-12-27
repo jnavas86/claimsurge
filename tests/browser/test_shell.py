@@ -24,6 +24,7 @@ from playwright.sync_api import expect, sync_playwright
 from app import sample_data
 from app.connector import APPROVED
 from app.main import create_app
+from app.store import working_store
 from tests.fake_cosmos import fake_claims_system
 
 ROOT = Path(__file__).parents[2]
@@ -32,7 +33,7 @@ SIZES = {"desktop": (1440, 900), "phone": (390, 844)}
 ROLES = {
     "Policyholder": "Your claim",
     "Desk adjuster": "Your claims",
-    "Supervisor": "Requests to decide",
+    "Supervisor": "Hurricane Calista",
     "SIU investigator": "Claims held for review",
 }
 
@@ -53,7 +54,7 @@ DESIGN_PROBLEMS = """() => {
 
 @pytest.fixture(scope="module")
 def url():
-    """The app in local mode, on a free port, with no claims system behind it."""
+    """The app in local mode, on a free port, as run-local.ps1 starts it: made-up data in memory."""
     assert (ROOT / "app" / "static" / "index.html").exists(), "build the screens first: scripts\\check.ps1"
     port = free_port()
     env = {**os.environ, "CLAIMSURGE_LOCAL_MODE": "1"}
@@ -87,18 +88,26 @@ def free_port():
 
 @pytest.fixture
 def insurer():
-    """The app in local mode with a claims system held in memory, so a test can write into it."""
+    """The app in local mode, so a test can write into its claims system and see what it served."""
     claims, _ = fake_claims_system()
     sample_data.load(claims)
+    app = create_app(True, claims=claims, store=working_store.in_memory())
+    served = []
+
+    @app.middleware("http")
+    async def record(request, call_next):
+        served.append(request.url.path)
+        return await call_next(request)
+
     port = free_port()
-    server = uvicorn.Server(uvicorn.Config(create_app(True, claims=claims), port=port, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(app, port=port, log_level="warning"))
     thread = threading.Thread(target=server.run)
     thread.start()
     for _ in range(100):
         if server.started:
             break
         time.sleep(0.1)
-    yield f"http://127.0.0.1:{port}", claims
+    yield f"http://127.0.0.1:{port}", claims, served
     server.should_exit = True
     thread.join()
 
@@ -125,6 +134,7 @@ def page(browser, size):
 
 
 def shot(page, size, name, full_page=True):
+    page.mouse.move(0, 0)  # no hover effect in the picture
     page.evaluate("document.fonts.ready.then(() => null)")
     page.screenshot(path=SHOTS / f"{size}-{name}.png", full_page=full_page)
 
@@ -207,7 +217,7 @@ def test_loading_then_a_load_error_with_a_way_out(page, url, size):
 
 
 def test_records_reach_the_claims_system_screen_without_a_reload(page, insurer, size):
-    url, claims = insurer
+    url, claims, _ = insurer
     page.goto(url)
     page.get_by_role("link", name=re.compile("^Claims system")).click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Claims")
@@ -227,7 +237,7 @@ def test_records_reach_the_claims_system_screen_without_a_reload(page, insurer, 
 
 
 def test_a_claims_system_load_error_with_a_way_out(page, insurer, size):
-    url, _ = insurer
+    url, _, _ = insurer
     page.route("**/api/claims-system/**", lambda route: route.abort())
     page.goto(f"{url}/claims-system")
     expect(page.get_by_role("alert")).to_contain_text("The claims system couldn’t be reached.")
@@ -235,3 +245,82 @@ def test_a_claims_system_load_error_with_a_way_out(page, insurer, size):
     page.unroute("**/api/claims-system/**")
     page.get_by_role("button", name="Try again").click()
     expect(page.get_by_role("listitem")).to_have_count(200)
+
+
+def pictures_shown(page):
+    """The two aerial pictures, once both have arrived: the address the browser asked for, and the width shown."""
+    images = page.locator("figure img")
+    expect(images).to_have_count(2)
+    page.wait_for_function("[...document.querySelectorAll('figure img')].every(i => i.complete && i.naturalWidth)")
+    return [image.evaluate("i => [i.currentSrc, i.getBoundingClientRect().width]") for image in images.all()]
+
+
+def test_the_supervisor_loads_the_storm_and_the_adjuster_opens_a_case(page, insurer, size):
+    url, claims, served = insurer
+    page.goto(url)
+    expect(page.get_by_text("No storm is loaded yet.")).to_be_visible()
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "no-storm")
+
+    page.get_by_role("button", name="Switch to the supervisor").click()
+    expect(page.get_by_text("Loading the storm opens a case for each of the 129 homes in its path.")).to_be_visible()
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "storm-to-load")
+
+    page.get_by_role("button", name="Load the storm").click()
+    expect(page.get_by_text("cases opened")).to_be_visible()
+    expect(page.get_by_role("region", name="Cases opened")).to_contain_text("129")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "storm-loaded")
+
+    page.get_by_role("button", name="Back to the adjuster’s queue").click()
+    expect(page.get_by_text("129 cases are open for Hurricane Calista.")).to_be_visible()
+    rows = page.get_by_role("listitem")
+    expect(rows).to_have_count(129)
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "cases", full_page=False)  # the list is 129 rows long
+
+    rows.first.get_by_role("link").click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Marisol Vega")
+    expect(page.get_by_text("Case CS-2026-00417 · Policy HO-3 884120")).to_be_visible()
+    for address, shown in pictures_shown(page):
+        assert address.endswith("&width=344") and 300 <= shown <= 344, f"{address} fetched for {shown} shown"
+    expect(page.get_by_text("All images in this demo are AI-generated.")).to_be_visible()
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "case")
+
+    page.reload()  # the browser kept the pictures
+    pictures_shown(page)
+    assert sum("/pictures/" in path for path in served) == 2, "a picture was fetched again"
+
+    page.get_by_role("link", name="← Your claims").click()
+    page.get_by_role("listitem").filter(has_text="Aerial imagery not received yet").first.get_by_role("link").click()
+    expect(page.get_by_text("Aerial imagery not received yet.", exact=True)).to_be_visible()
+    expect(page.locator("img")).to_have_count(0)
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "case-no-imagery")
+
+    page.get_by_role("button", name="Reset demo").click()
+    expect(page.get_by_text("No storm is loaded yet.")).to_be_visible()
+    assert claims.claims() == []
+
+
+def test_storm_and_case_errors_with_a_way_out(page, insurer, size):
+    url, _, _ = insurer
+    page.route("**/api/cases", lambda route: route.abort())
+    page.goto(url)
+    expect(page.get_by_role("alert")).to_contain_text("The cases couldn’t be read.")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "cases-error")
+    page.unroute("**/api/cases")
+    page.get_by_role("button", name="Try again").click()
+    expect(page.get_by_text("No storm is loaded yet.")).to_be_visible()
+
+    page.route("**/api/storm", lambda route: route.abort() if route.request.method == "POST" else route.continue_())
+    page.get_by_role("button", name="Switch to the supervisor").click()
+    page.get_by_role("button", name="Load the storm").click()
+    expect(page.get_by_role("alert")).to_have_text("The storm didn’t load. Try again.")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    page.unroute("**/api/storm")
+    page.get_by_role("button", name="Load the storm").click()
+    expect(page.get_by_text("cases opened")).to_be_visible()

@@ -1,4 +1,4 @@
-"""Reads the policies and writes a claim, a decision and a payment request through the connector, without a key.
+"""Runs the store checks (app\\store\\checks.py) on the real claims system and working store, without a key.
 
 check-azure.ps1 runs it on this computer and inside the web app. It removes what it wrote and prints one line
 that starts with OK or ERROR.
@@ -7,7 +7,6 @@ that starts with OK or ERROR.
 import os
 import subprocess
 import sys
-import uuid
 from pathlib import Path
 
 
@@ -30,29 +29,13 @@ def run_in_web_app() -> None:
 
 def check() -> str:
     sys.path.append(str(Path(__file__).resolve().parents[1]))  # the repository, when run from scripts\
-    from app import sample_data
-    from app.connector import APPROVED, connect
+    from app.connector import connect
+    from app.store import checks, working_store
 
-    claims = connect()
-    if claims is None:
+    claims, store = connect(), working_store.connect()
+    if claims is None or store is None:
         raise RuntimeError("COSMOS_ENDPOINT is not set")
-    sample_data.load(claims)
-    policies = claims.policies()
-    expected = len(sample_data.policies())
-    if len(policies) != expected:
-        raise RuntimeError(f"{len(policies)} policies, expected {expected}")
-
-    claim_id = f"SETUP-CHECK-{uuid.uuid4().hex[:8]}"
-    try:
-        claims.file_claim(claim_id, policy_id=policies[0]["policy_id"], loss_date="2026-10-08", description="Setup check")
-        decision = claims.record_decision(claim_id, outcome=APPROVED, amount=1, adjuster="Setup check")
-        claims.request_payment(claim_id, decision["id"])
-        [mine] = [claim for claim in claims.claims() if claim["claim_id"] == claim_id]
-        if not (len(mine["decisions"]) == len(mine["payment_requests"]) == 1):
-            raise RuntimeError("the decision or the payment request didn't come back")
-    finally:
-        claims.remove_claim(claim_id)
-    return f"read {len(policies)} policies; wrote, read back and removed a claim, a decision and a payment request"
+    return f"{checks.check_claims_system(claims)}; {checks.check_working_store(store, claims)}"
 
 
 if os.environ.get("WEBSITE_SITE_NAME") and "--in-app" not in sys.argv:

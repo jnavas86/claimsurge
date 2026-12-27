@@ -2,8 +2,9 @@ import { Button, makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } 
 import { useEffect, useState } from 'react';
 import { getClaims, getPolicies, type Claim, type Policy } from './api';
 import { useButtonStyles } from './buttons';
+import { capitalized, day, moment, money } from './format';
 import { useLinkStyles } from './links';
-import { usePageStyles } from './RoleScreen';
+import { usePageStyles } from './pageStyles';
 import { color } from './theme';
 import { TopBar } from './TopBar';
 
@@ -38,17 +39,6 @@ const useStyles = makeStyles({
   block: { height: '64px', marginBottom: '16px', ...shorthands.borderRadius('16px') },
   error: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '24px' },
 });
-
-const money = (amount: number) =>
-  amount.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 });
-const day = (date: string) =>
-  new Date(`${date}T00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-// The time and its AM or PM stay on one line.
-const moment = (time: string) =>
-  new Date(time)
-    .toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-    .replace(/\s(?=[AP]M$)/, '\u00a0');
-const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The policies, and the claims kept up to date while the screen is open and visible. */
 function useRecords() {
