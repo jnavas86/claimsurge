@@ -47,6 +47,8 @@ The solution works on top of the insurer's existing claims system through one co
 
 ## Try it
 
+**Opening the hosted demo:** the first load can take up to a minute while the app wakes up. After that it is fast.
+
 <!-- The hosted link, then how to deploy your own. Added at task 19. -->
 
 ### Run it on your own machine
@@ -60,6 +62,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 Then open http://localhost:8000. This is local mode: there is no sign-in, and only your computer can reach it. The hosted copy refuses to start in local mode.
 
 The claims system screen reads the database in Azure, set up by `azd up`, as the account that ran it (`azd auth login`). With the network security perimeter on, your computer must also be listed by its public address: `azd env set CLAIMSURGE_ALLOWED_IP <address>`, then `azd provision`. A computer whose address keeps changing can't be let in.
+
+Local runs will use made-up data held in memory (to come, in task 9).
 
 The checks, in one command. They call no model and cost nothing:
 
