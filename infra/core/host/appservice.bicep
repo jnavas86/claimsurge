@@ -7,6 +7,7 @@ param tags object = {}
 param signInIdentityId string
 
 param appServicePlanId string
+param alwaysOn bool = true
 param runtimeName string
 param runtimeVersion string
 param appCommandLine string = ''
@@ -30,7 +31,7 @@ resource appService 'Microsoft.Web/sites@2022-03-01' = {
     clientAffinityEnabled: false
     siteConfig: {
       linuxFxVersion: '${runtimeName}|${runtimeVersion}'
-      alwaysOn: true
+      alwaysOn: alwaysOn
       ftpsState: 'Disabled'
       minTlsVersion: '1.2'
       appCommandLine: appCommandLine

@@ -11,6 +11,7 @@
 > Only invited people can open the hosted page: Microsoft sign-in with assignment required and no client secret. `scripts\invite-user.ps1` invites a person and assigns them.
 > The app runs on your own computer and on the hosted copy: four demo roles, a reset button and one command for the checks. No claims yet.
 > The 20 sample claims have made-up, AI-generated pictures. [How they were made, what they cost and their limits](data/images/README.md).
+> The insurer's claims system is a stand-in in Azure Cosmos DB, without keys, reached only through one connector. Its records are listed at `/claims-system`.
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
 
@@ -58,6 +59,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 
 Then open http://localhost:8000. This is local mode: there is no sign-in, and only your computer can reach it. The hosted copy refuses to start in local mode.
 
+The claims system screen reads the database in Azure, set up by `azd up`, as the account that ran it (`azd auth login`). With the network security perimeter on, your computer must also be listed by its public address: `azd env set CLAIMSURGE_ALLOWED_IP <address>`, then `azd provision`. A computer whose address keeps changing can't be let in.
+
 The checks, in one command. They call no model and cost nothing:
 
 ```powershell
@@ -70,6 +73,19 @@ After that, the browser walk-through checks the screens at desktop and phone siz
 .venv\Scripts\python.exe -m playwright install chromium
 .venv\Scripts\python.exe -m pytest tests\browser
 ```
+
+## Limits of this demo
+
+The hosted copy runs on Azure's free web hosting plan, and its database is reached through a feature Microsoft still offers as a preview, with no service guarantee. Both are because the demo subscription enforces cost and security rules.
+
+- **The first visit is slow.** After 20 quiet minutes the app goes to sleep. The next visitor waits about a minute before the sign-in page appears (58 seconds when measured). After that it answers at once.
+- **There are daily limits:** 60 minutes of processor time and 165 MB of data sent. Past either, every visit gets an error until midnight UTC ([quotas](https://learn.microsoft.com/azure/app-service/web-sites-monitor), [limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits)).
+- **Processor time is well inside the limit.** Waking the app takes about 25 seconds of it, and showing a claim a fraction of a second.
+- **Data is the tighter limit.** A first view of the claims list sends about 0.6 MB, a later one about 0.1 MB, and leaving it open about 0.5 MB an hour. That is room for roughly 270 first visits a day. Claim views with pictures, still to come, will send more.
+
+Deploying into a subscription without those rules: `azd env set APP_SERVICE_PLAN_SKU B1` gives a paid plan that stays awake, and the preview feature stays off unless you set `USE_NETWORK_SECURITY_PERIMETER` to `true`.
+
+A production system would differ: see [the production architecture](docs/architecture/production.md).
 
 ## Known gaps
 

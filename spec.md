@@ -80,6 +80,8 @@ The insurer’s claims system is a stand-in: a small separate system in the demo
 - The existing resource groups are never changed or reused, including those of the earlier submission, which `~/.copilot/claimsurge-azure.local.md` lists. No code is taken from the earlier submission.
 - All infrastructure is created by a script in the repository, never by hand in the portal. The same script is what the README uses, and deleting rg-claimsurge removes everything.
 - The script creates the Foundry project and its models, the hosting for the web app, sign-in for invited judges, storage for the stand-in data, logging, and a budget with an alert on the resource group. The plan chooses the exact services after checking Microsoft’s current documentation.
+- The web app runs on App Service’s free plan by default, because a cost rule on the demo subscription moves it there every night. The paid B1 plan is a setup setting for other subscriptions.
+- The database takes only Microsoft Entra sign-in. Where a subscription’s security policy switches its public network access off, as the demo subscription’s does, a setup switch puts it inside a network security perimeter, a preview feature. The switch is off by default.
 - Secrets are kept in Azure, never in code or in the repository.
 
 **Rules the agents can never break**

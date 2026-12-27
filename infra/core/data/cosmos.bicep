@@ -3,12 +3,17 @@ param name string
 param location string = resourceGroup().location
 param tags object = {}
 
+@description('Set when a network security perimeter protects the account (core/security/network-perimeter.bicep).')
+param securedByPerimeter bool = false
+
 // Serverless: no hourly charge, only the reads, writes and storage used.
 resource account 'Microsoft.DocumentDB/databaseAccounts@2026-03-15' = {
   name: name
   location: location
   tags: tags
   kind: 'GlobalDocumentDB'
+  // Microsoft Learn asks for a managed identity on an account that goes into a perimeter.
+  identity: { type: securedByPerimeter ? 'SystemAssigned' : 'None' }
   properties: {
     databaseAccountOfferType: 'Standard'
     capabilities: [{ name: 'EnableServerless' }]
@@ -16,7 +21,7 @@ resource account 'Microsoft.DocumentDB/databaseAccounts@2026-03-15' = {
     consistencyPolicy: { defaultConsistencyLevel: 'Session' }
     disableLocalAuth: true
     minimalTlsVersion: 'Tls12'
-    publicNetworkAccess: 'Enabled'
+    publicNetworkAccess: securedByPerimeter ? 'SecuredByPerimeter' : 'Enabled'
   }
 }
 

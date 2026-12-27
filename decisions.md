@@ -75,33 +75,32 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-26 | The picture reader judges the dwelling only and reports other structures (fences, sheds, screens) separately | Jose's choice. `gpt-6-luna` counted a fallen fence as damage to the house |
 | 2026-12-26 | The wind-or-flood question is settled by a rule from the policy and storm data, not from pictures | Jose's choice. Most made-up homes show water nearby although only one is waterfront |
 | 2026-12-26 | The subscription's cost control that moves the web app to the free plan is left as it is. Nothing in this project changes, disables or works around it | Jose's instruction. The control belongs to the subscription, not to this project. See the open risk below |
+| 2026-12-26 | The stand-in claims system is the Cosmos DB database `insurer-claims`, with containers for policies, claims, decisions and payment requests. ClaimSurge's `working-store` database has no containers until task 9 adds them | Records stay apart, as in an insurer's own system |
+| 2026-12-26 | The connector refuses a decision without an adjuster's name, and a payment request unless an adjuster approved that amount, once per approval | Payment follows only a named adjuster's action, even if a later caller gets it wrong |
+| 2026-12-26 | The policies in `data/policies.json` load when the app starts and on reset. That is the only file of `data/` uploaded to the web app | The benchmark answers must never reach the app. Checked with `azd package` |
+| 2026-12-26 | The app signs in to Cosmos DB with its managed identity on App Service, and as the `azd auth login` account on your own machine | No keys. azd's account is the one given the data role |
+| 2026-12-26 | The claims system's screen is `/claims-system`, and it re-reads claims every 5 seconds | Records can be seen arriving (capability 12) |
+| 2026-12-26 | The check that only the connector touches the claims system reads the code: it fails if anything else imports the Cosmos DB library or names the claims database | Shown to fail with a planted violation |
+| 2026-12-26 | The database is reached through a network security perimeter, a setup-script switch that is off by default and on in Jose's local settings. Keys are off either way. No exemption is asked for or relied on, and no other design is tried | Jose's choice. A security policy on the subscription switches Cosmos DB's public access off and leaves databases in a perimeter alone. It worked on the first attempt. Off by default so other subscriptions aren't forced onto a [preview feature](https://learn.microsoft.com/azure/private-link/network-security-perimeter-concepts#onboarded-private-link-resources) |
+| 2026-12-26 | The hosted demo runs on the free plan, now the setup script's default, and B1 is a setting for other subscriptions. Replaces the December 24 choice of B1 | Jose's choice: a cost rule moves the app to the free plan every night, so setup no longer undoes it. Measured: 58 s for the first visit after the app sleeps, 0.6 of 60 processor-minutes used by the checks and one wake-up, 0.6 MB sent for a first view of the claims list |
+| 2026-12-26 | `azd env refresh` brings back the plan, perimeter and allowed-address settings, which setup saves as outputs. Run it before `azd up` in a new session | They live in `.azure/`, which a new session starts without. Tested by setting a wrong value and refreshing |
 
 ## Open risks
 
-### Two subscription controls affect the hosted copy (found 2026-12-26)
+### The demo runs under two subscription rules (found 2026-12-26)
 
-Both belong to the subscription, not to this project. Neither is changed, disabled or worked around. Their internal names are left out because this repository is public.
+Both belong to the subscription, not to this project. Neither is changed, disabled or worked around, and no exemption is relied on. Their internal names are left out because this repository is public.
 
-**1. At night the web app is moved to the free plan.** An automated cost control, run by an app identity that is not part of this project, turned off Always On and moved the plan from B1 to Free (F1) at 06:39 UTC on December 25 and 06:38 UTC on December 26 (00:38 US Central). Those are the two nights the plan existed at that hour. We have no document saying when it runs.
+**The free plan.** A cost rule turned off Always On and moved the plan from B1 to Free (F1) at 06:39 UTC on December 25 and 06:38 UTC on December 26 (00:38 US Central). The hosted demo now runs on Free, so judges may see:
 
-Free plan limits (Microsoft Learn: [quotas](https://learn.microsoft.com/azure/app-service/web-sites-monitor), [limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits), [Always On](https://learn.microsoft.com/azure/app-service/configure-common)): 60 CPU-minutes a day and 3 in any 5 minutes, 165 MB sent a day, 1 GB of memory. Over a CPU or data limit, every visit gets error 403 until the limit resets (the daily ones at midnight UTC). With Always On off, the app unloads after 20 quiet minutes and the next visit is slow. The plan is meant for development and testing only, and it [can't join a private network](https://learn.microsoft.com/azure/app-service/overview-vnet-integration). Use so far: at most about 4 CPU-minutes and 1 MB in a day, with no pictures or agents yet. The sample pictures average 267 KB, so 165 MB is roughly 150 claim views with four pictures each.
+- About a minute's wait on the first visit after 20 quiet minutes (58 s, one measurement).
+- Error 403 on every visit until midnight UTC, if 60 CPU-minutes or 165 MB sent are passed in a day ([quotas](https://learn.microsoft.com/azure/app-service/web-sites-monitor), [limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits), [Always On](https://learn.microsoft.com/azure/app-service/configure-common)). A first view of the claims list sends 0.6 MB, so about 270 fit. Pictures and agents, still to come, will use more, so measure again as they land.
 
-**2. The database's public network access is switched off.** A Microsoft secure-network policy for Cosmos DB, set above the subscription, turned it off as the account was created on December 26, although the setup script asks for it on. The web app and Jose's computer are both refused: the claims system screen shows an error and Reset demo fails on the hosted copy. **Task 8 is not done until this is solved.**
+Microsoft offers the plan for development and testing only.
 
-| Database option | Works on the free plan | Cost | Risk |
-| --- | --- | --- | --- |
-| 1. Network security perimeter: the database stays closed except to this subscription's app identities and listed addresses. The policy's name says it leaves such accounts alone | Yes | No price found on Learn or the price list | [Preview for Cosmos DB](https://learn.microsoft.com/azure/private-link/network-security-perimeter-concepts#onboarded-private-link-resources), so no SLA. Not tested here. Confirm the governance team accepts it. Jose's computer needs its address listed, or local runs keep data in memory |
-| 2. Private network: virtual network and private endpoint | No | About $7.30 a month for the endpoint and $0.50 for its DNS zone | The database is cut off every night unless the free-plan control is exempted. Jose's computer can't reach it |
-| 3. Ask for an exemption from the policy | Yes | $0 | A security exemption may be refused or slow |
+**The database is behind a preview feature.** The perimeter is [in preview for Cosmos DB](https://learn.microsoft.com/azure/private-link/network-security-perimeter-concepts#onboarded-private-link-resources), with no service guarantee. If it stops working, stop and tell Jose.
 
-| Free-plan option, January 1 to 6 | Cost | Risk |
-| --- | --- | --- |
-| A. Ask the governance team for an exemption, then run the setup once | About $2.45 (B1 is $0.017 an hour) | May be refused or late: December 28 to 31 are the only working days before it |
-| B. Stay on the free plan and plan for it | $0 | Slow first visit, error 403 if a limit is passed. Not possible with database option 2 |
-| C. Run `azd provision` by hand each morning | About $2.45 | Undoes a cost control every day, so only with the governance team's agreement. Free between 00:38 and the run. Depends on a person over the holiday |
-| D. Put the judges' copy in another subscription | About as A, plus redoing sign-in and invitations | Changes the approved plan, needs a subscription that may be used for this, and it may have controls of its own |
-
-**Recommended:** database option 1, tested first. For the plan, ask for A on Monday, December 28, and fall back to B if there is no answer by Thursday, December 31. Not offered: an automatic job that switches settings back, or moving to a service the controls don't reach, because both work around them.
+**Jose's computer can't reach the database.** It reaches Azure from changing addresses (four in a few minutes on December 26), and a perimeter lets a person in only by address. The web app is not affected. His account holds the data role, but local runs can't show or change records.
 
 ## Still open
 

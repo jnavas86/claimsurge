@@ -3,6 +3,7 @@
 # Only this computer can reach it. Press Ctrl+C to stop.
 # The claims system is the one in Azure, set up by `azd up`. It is reached without a key, as the account
 # that ran `azd up` (`azd auth login`). Without that setup, everything else still runs.
+# With the network security perimeter, your computer also has to be listed by its address (see README).
 #
 # Run in PowerShell from the repository folder:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
