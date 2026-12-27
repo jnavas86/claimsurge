@@ -8,6 +8,24 @@ PRICES = {
 }
 
 
+def usage_log(model: str, usage: dict) -> dict:
+    """A run's tokens and cost, as the log records them."""
+    return {
+        "input_tokens": usage.get("input_token_count") or 0,
+        "cached_input_tokens": usage.get("cache_read_input_token_count") or 0,
+        "output_tokens": usage.get("output_token_count") or 0,
+        "reasoning_tokens": usage.get("reasoning_output_token_count") or 0,
+        "cost_usd": cost_usd(model, usage),
+    }
+
+
+def total_usage(calls: list[dict]) -> dict:
+    """The token counts of several model calls, added up."""
+    keys = ("input_token_count", "cache_read_input_token_count", "cache_creation_input_token_count",
+            "output_token_count", "reasoning_output_token_count")
+    return {key: sum(call.get(key) or 0 for call in calls) for key in keys}
+
+
 def cost_usd(model: str, usage: dict) -> float:
     """The cost of one run, from the token counts Agent Framework reports."""
     price = PRICES[model]

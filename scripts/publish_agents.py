@@ -12,7 +12,8 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 from azure.ai.projects import AIProjectClient  # noqa: E402
 
-from app.agents import evidence, publish  # noqa: E402
+from app.agents import publish  # noqa: E402
+from app.agents.team import AGENTS  # noqa: E402
 from app.settings import azure_credential  # noqa: E402
 
 
@@ -26,5 +27,6 @@ def azd_env() -> dict[str, str]:
 
 env = azd_env()
 project = AIProjectClient(endpoint=env["FOUNDRY_PROJECT_ENDPOINT"], credential=azure_credential(env))
-version, created = publish.publish(project, evidence.NAME, evidence.definition(env["FOUNDRY_MODEL"]))
-print(f"{evidence.NAME}: version {version} {'published' if created else 'already matches the code'}")
+for agent in AGENTS:
+    version, created = publish.publish(project, agent.NAME, agent.definition(env["FOUNDRY_MODEL"]))
+    print(f"{agent.NAME}: version {version} {'published' if created else 'already matches the code'}")
