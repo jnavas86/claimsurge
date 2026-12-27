@@ -9,7 +9,8 @@
 #   7. The model replies to a call from inside the web app, without a key.
 #   8. The app on the web app shows the screens only to signed-in visitors, and refuses local mode there.
 #   9. The database is serverless and its key sign-in is turned off.
-#  10. The claims system is read and written from this computer and from the web app, without a key.
+#  10. The claims system and the working store pass the store checks from this computer and from the web app,
+#      without a key. The same checks run in memory in scripts\check.ps1. They remove what they write.
 #
 # Run after `azd up`, in PowerShell from the repository folder:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\check-azure.ps1
@@ -127,18 +128,18 @@ Check 'Database is serverless, with key sign-in off' {
     'only Microsoft Entra sign-in works, and there is no hourly charge'
 }
 
-Check 'Claims system from this computer, without a key' {
+Check 'Claims system and working store from this computer, without a key' {
     $python = Join-Path (Split-Path $PSScriptRoot -Parent) '.venv\Scripts\python.exe'
     if (-not (Test-Path $python)) { throw 'run scripts\check.ps1 first, to make .venv' }
     $env:COSMOS_ENDPOINT = $azd.COSMOS_ENDPOINT
     $env:AZURE_TENANT_ID = $azd.AZURE_TENANT_ID
-    try { $result = "$(& $python (Join-Path $PSScriptRoot 'check_claims_system.py'))" }
+    try { $result = "$(& $python (Join-Path $PSScriptRoot 'check_stores.py'))" }
     finally { Remove-Item Env:\COSMOS_ENDPOINT, Env:\AZURE_TENANT_ID }
     if ($result -notmatch '^OK') { throw $result }
     $result.Substring(3)
 }
 
-Check 'Claims system from the web app, without a key' { Invoke-InWebApp 'check_claims_system.py' }
+Check 'Claims system and working store from the web app, without a key' { Invoke-InWebApp 'check_stores.py' }
 
 Check 'Model replies to this computer, without a key' {
     $token = Invoke-Az account get-access-token --scope https://ai.azure.com/.default --query accessToken --output tsv

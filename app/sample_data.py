@@ -1,17 +1,29 @@
-"""The made-up starting data from data\\, and putting the claims system back to it."""
+"""The made-up starting data from data\\, and putting the claims system and the working store back to it."""
 
 import json
 import logging
+from functools import cache
 from pathlib import Path
 
 from app.connector import ClaimsSystem
+from app.store.working_store import WorkingStore
 
-# Only this file of data\ is uploaded with the app (.webappignore). The app never reads the benchmark answers.
-POLICIES = Path(__file__).parents[1] / "data" / "policies.json"
+# The files of data\ uploaded with the app are these, storm.json and the aerial pictures (.webappignore).
+# The app never reads the benchmark answers.
+DATA = Path(__file__).parents[1] / "data"
+POLICIES = DATA / "policies.json"
+SAMPLE_CLAIMS = DATA / "benchmark-claims.json"  # the claims as the app sees them, without the answers
 
 
 def policies() -> list[dict]:
     return json.loads(POLICIES.read_text(encoding="utf-8"))["policies"]
+
+
+@cache
+def claim_numbers() -> dict[str, str]:
+    """The 20 sample claims' own numbers, by policy."""
+    claims = json.loads(SAMPLE_CLAIMS.read_text(encoding="utf-8"))["claims"]
+    return {claim["policy_id"]: claim["claim_id"] for claim in claims}
 
 
 def load(claims: ClaimsSystem) -> None:
@@ -26,7 +38,10 @@ def load_at_startup(claims: ClaimsSystem) -> None:
         logging.getLogger(__name__).exception("Couldn't load the sample policies into the claims system.")
 
 
-def restore(claims: ClaimsSystem) -> None:
-    """The starting state: the sample policies, and no claims yet."""
-    claims.clear_claims()
-    load(claims)
+def restore(claims: ClaimsSystem | None, store: WorkingStore | None) -> None:
+    """The starting state: the sample policies, no claims and no cases."""
+    if claims is not None:
+        claims.clear_claims()
+        load(claims)
+    if store is not None:
+        store.clear()

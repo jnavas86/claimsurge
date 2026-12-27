@@ -9,14 +9,18 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import sample_data
-from app.api import claims_system, demo
-from app.connector import ClaimsSystem, connect
+from app.api import cases, claims_system, demo
+from app.connector import ClaimsSystem, connect, in_memory
 from app.settings import local_mode
+from app.store import working_store
+from app.store.working_store import WorkingStore
 
 SCREENS = Path(__file__).parent / "static"  # built from web/ by `npm run build`
 
 
-def create_app(local: bool, screens: Path = SCREENS, claims: ClaimsSystem | None = None) -> FastAPI:
+def create_app(
+    local: bool, screens: Path = SCREENS, claims: ClaimsSystem | None = None, store: WorkingStore | None = None
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         if claims is not None:
@@ -25,6 +29,7 @@ def create_app(local: bool, screens: Path = SCREENS, claims: ClaimsSystem | None
 
     app = FastAPI(title="ClaimSurge", openapi_url=None, lifespan=lifespan)
     app.state.claims = claims
+    app.state.store = store
 
     if not local:
 
@@ -37,6 +42,7 @@ def create_app(local: bool, screens: Path = SCREENS, claims: ClaimsSystem | None
 
     app.include_router(demo.router, prefix="/api")
     app.include_router(claims_system.router, prefix="/api")
+    app.include_router(cases.router, prefix="/api")
 
     @app.get("/claims-system")
     def claims_system_screen() -> FileResponse:
@@ -46,4 +52,11 @@ def create_app(local: bool, screens: Path = SCREENS, claims: ClaimsSystem | None
     return app
 
 
-app = create_app(local_mode(), claims=connect())
+def build_app() -> FastAPI:
+    """The app as it runs: made-up data in memory on your own machine, the databases on the hosted copy."""
+    if local_mode():
+        return create_app(True, claims=in_memory(), store=working_store.in_memory())
+    return create_app(False, claims=connect(), store=working_store.connect())
+
+
+app = build_app()

@@ -107,7 +107,7 @@ Version one has fourteen capabilities. Each has acceptance criteria: a test that
 
 ### 1. Cases are opened before anyone calls
 
-- **Given** the policy list and a storm path, **when** the storm is loaded, **then** a case exists for every policy inside the path, with its policy details and before-and-after images attached.
+- **Given** the policy list and a storm path, **when** the storm is loaded, **then** a case exists for every policy inside the path, with its policy details attached, and its before-and-after images where they have been received.
 - **Given** a policy outside the path, **when** the storm is loaded, **then** no case is opened for it.
 
 ### 2. The policyholder confirms on a phone

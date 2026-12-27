@@ -60,5 +60,17 @@ resource workingStore 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-0
   properties: { resource: { id: 'working-store' } }
 }
 
+// The partition key matches PARTITION_FIELDS in app/store/working_store.py.
+resource cases 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15' = {
+  parent: workingStore
+  name: 'cases'
+  properties: {
+    resource: {
+      id: 'cases'
+      partitionKey: { paths: ['/id'], kind: 'Hash' }
+    }
+  }
+}
+
 output name string = account.name
 output endpoint string = account.properties.documentEndpoint

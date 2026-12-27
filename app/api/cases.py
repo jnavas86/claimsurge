@@ -1,0 +1,92 @@
+"""The storm and the cases it opens, for the supervisor's and the adjuster's screens."""
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+
+from app import cases, storm
+from app.api.claims_system import claims_system
+from app.connector import ClaimsSystem, imagery
+from app.store.working_store import WorkingStore
+
+router = APIRouter()
+
+# A picture's address carries its version, so a browser can keep it for a year without asking again.
+PICTURE_CACHE = "private, max-age=31536000, immutable"
+
+
+def working_store(request: Request) -> WorkingStore:
+    store = request.app.state.store
+    if store is None:
+        raise HTTPException(503, "The working store isn't set up here. Run azd up first.")
+    return store
+
+
+def _status(claims: ClaimsSystem, store: WorkingStore) -> dict:
+    path = storm.load()
+    return {
+        "name": path["name"],
+        "landfall": path["landfall"],
+        "category": path["category_at_landfall"],
+        "homes_in_path": len(cases.homes_in_path(claims, path)),
+        "cases": len(store.cases()),
+    }
+
+
+def _case(store: WorkingStore, case_id: str) -> dict:
+    case = store.case(case_id)
+    if case is None:
+        raise HTTPException(404, f"There is no case {case_id}.")
+    return case
+
+
+@router.get("/storm")
+def storm_status(
+    claims: ClaimsSystem = Depends(claims_system), store: WorkingStore = Depends(working_store)
+) -> dict:
+    return _status(claims, store)
+
+
+@router.post("/storm")
+def load_storm(
+    claims: ClaimsSystem = Depends(claims_system), store: WorkingStore = Depends(working_store)
+) -> dict:
+    """Opens a case for every home in the storm's path. Writes to the working store only."""
+    cases.open_cases(claims, store)
+    return _status(claims, store)
+
+
+@router.get("/cases")
+def case_list(store: WorkingStore = Depends(working_store)) -> list[dict]:
+    """One line for each case. A case's details and pictures are read when it is opened."""
+    return [
+        {
+            "case_id": case["case_id"],
+            "holder": case["policy"]["holder"],
+            "address": case["policy"]["address"],
+            "town": case["policy"]["town"],
+            "storm": case["storm"],
+            "imagery": bool(case["pictures"]),
+        }
+        for case in store.cases()
+    ]
+
+
+@router.get("/cases/{case_id}")
+def one_case(case_id: str, store: WorkingStore = Depends(working_store)) -> dict:
+    case = _case(store, case_id)
+    address = f"/api/cases/{case_id}/pictures"
+    pictures = [
+        {**picture, "url": f"{address}/{picture['name']}?v={imagery.version(case['policy_id'], picture['name'])}"}
+        for picture in case["pictures"]
+    ]
+    return {**case, "pictures": pictures}
+
+
+@router.get("/cases/{case_id}/pictures/{name}")
+def case_picture(case_id: str, name: str, width: int, store: WorkingStore = Depends(working_store)) -> Response:
+    case = _case(store, case_id)
+    jpeg = None
+    if name in {picture["name"] for picture in case["pictures"]}:
+        jpeg = imagery.picture(case["policy_id"], name, width)
+    if jpeg is None:
+        raise HTTPException(404, "There is no such picture.")
+    return Response(jpeg, media_type="image/jpeg", headers={"Cache-Control": PICTURE_CACHE})
