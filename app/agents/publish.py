@@ -4,6 +4,8 @@ The app uses only a version that matches its own code exactly, so a change made 
 from another copy of the code, doesn't reach it (decisions.md).
 """
 
+from agent_framework.foundry import FoundryAgent
+from azure.ai.projects import AIProjectClient
 from azure.core.exceptions import ResourceNotFoundError
 
 
@@ -17,6 +19,24 @@ def published_version(project, name: str, wanted) -> str | None:
     except ResourceNotFoundError:  # the agent doesn't exist yet
         return None
     return None
+
+
+def connect(project_endpoint: str, name: str, wanted, credential, **options) -> tuple[str, FoundryAgent]:
+    """The version of the agent that matches `wanted`, ready to run. Raises when Foundry has none."""
+    project = AIProjectClient(endpoint=project_endpoint, credential=credential)
+    version = published_version(project, name, wanted)
+    if version is None:
+        raise RuntimeError(f"Foundry has no {name} matching this code. Run: azd hooks run predeploy")
+    agent = FoundryAgent(
+        project_endpoint=project_endpoint,
+        agent_name=name,
+        agent_version=version,
+        credential=credential,
+        default_options={"store": False},  # the claim isn't kept on the service after the answer
+        timeout=120,
+        **options,
+    )
+    return version, agent
 
 
 def publish(project, name: str, wanted) -> tuple[str, bool]:

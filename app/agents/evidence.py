@@ -10,8 +10,6 @@ import time
 from dataclasses import dataclass
 
 from agent_framework import Content, Message
-from agent_framework.foundry import FoundryAgent
-from azure.ai.projects import AIProjectClient
 from azure.ai.projects.models import (
     PromptAgentDefinition,
     PromptAgentDefinitionTextOptions,
@@ -20,7 +18,7 @@ from azure.ai.projects.models import (
 )
 
 from app.agents import publish
-from app.agents.cost import cost_usd
+from app.agents.cost import usage_log
 from app.checklist import CONDITIONS, part_of
 from app.claim_file import ClaimFile
 from app.findings import Findings
@@ -122,11 +120,7 @@ class Reading:
             "agent_version": self.agent_version,
             "model": self.model,
             "seconds": self.seconds,
-            "input_tokens": self.usage.get("input_token_count") or 0,
-            "cached_input_tokens": self.usage.get("cache_read_input_token_count") or 0,
-            "output_tokens": self.usage.get("output_token_count") or 0,
-            "reasoning_tokens": self.usage.get("reasoning_output_token_count") or 0,
-            "cost_usd": cost_usd(self.model, self.usage),
+            **usage_log(self.model, self.usage),
             "outcome": f"No answer: {self.error}" if self.error else "Answered",
             "findings": self.findings.model_dump() if self.findings else None,
         }
@@ -141,19 +135,7 @@ class EvidenceAgent:
         self._version = None
 
     def _connect(self):
-        project = AIProjectClient(endpoint=self.project_endpoint, credential=self.credential)
-        version = publish.published_version(project, NAME, definition(self.model))
-        if version is None:
-            raise RuntimeError("Foundry has no evidence agent matching this code. Run: azd hooks run predeploy")
-        agent = FoundryAgent(
-            project_endpoint=self.project_endpoint,
-            agent_name=NAME,
-            agent_version=version,
-            credential=self.credential,
-            default_options={"store": False},  # the claim isn't kept on the service after the answer
-            timeout=120,
-        )
-        return version, agent
+        return publish.connect(self.project_endpoint, NAME, definition(self.model), self.credential)
 
     async def read(self, claim: ClaimFile) -> Reading:
         start = time.perf_counter()

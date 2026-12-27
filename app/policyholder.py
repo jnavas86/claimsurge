@@ -112,3 +112,15 @@ def _from_assistant(at: str, paragraphs: list[str]) -> dict:
         "reach": f"To reach a person, call {PHONE}.",
         "phone": PHONE,
     }
+
+
+def request(case: dict, at: str, ask: str, asks_for: str) -> dict:
+    """The case with a new message from the assistant asking for something. Nothing is sent."""
+    about = "claim" if status(case) == "filed" else "case"
+    message = _from_assistant(at, [
+        f"Hi {case['policy']['holder'].split()[0]}, this is the ClaimSurge AI assistant. I’m writing about your "
+        f"{about} {case['case_id']}, because something is still needed before an adjuster, a person, can decide.",
+        ask,
+        _adjuster(),
+    ])
+    return {**case, "messages": [*case["messages"], {**message, "asks_for": asks_for, "link": case["case_id"]}]}
