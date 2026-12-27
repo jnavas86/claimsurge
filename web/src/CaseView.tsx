@@ -6,9 +6,9 @@ import { DecisionPanel } from './DecisionPanel';
 import { EvidenceRecords } from './EvidenceRecords';
 import { EvidenceStatus, UrgencyLabel } from './labels';
 import { useLinkStyles } from './links';
+import { LoadFailure } from './LoadFailure';
 import { usePageStyles } from './pageStyles';
 import type { Target } from './sources';
-import { ScreenError } from './states';
 import { color, PHONE } from './theme';
 import { useLoad } from './useLoad';
 import { WhatMustBeTrue } from './WhatMustBeTrue';
@@ -45,7 +45,7 @@ export function CaseView({ caseId }: { caseId: string }) {
   const styles = useStyles();
   const page = usePageStyles();
   const link = useLinkStyles();
-  const { data: found, failed, retry } = useLoad(() => getCase(caseId), caseId);
+  const { data: found, failed, error, retry } = useLoad(() => getCase(caseId), caseId);
   const [open, setOpen] = useState<Target[]>([]);
 
   /** A source link: opens the record it names, and takes you there. */
@@ -69,7 +69,7 @@ export function CaseView({ caseId }: { caseId: string }) {
             {found && <Heading found={found} />}
           </div>
           {failed ? (
-            <ScreenError message={`Case ${caseId} couldn’t be read.`} onRetry={retry} />
+            <LoadFailure error={error} message={`Case ${caseId} couldn’t be read.`} onRetry={retry} />
           ) : !found ? (
             <Loading />
           ) : (

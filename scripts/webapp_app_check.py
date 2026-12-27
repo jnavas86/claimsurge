@@ -14,6 +14,7 @@ from pathlib import Path
 
 APP = "http://127.0.0.1:8000"
 SIGNED_IN = {"x-ms-client-principal-id": "check-azure"}
+AS_POLICYHOLDER = {**SIGNED_IN, "x-claimsurge-person": "policyholder"}  # only she sees her phone view
 DATA_FILES = {"policies.json", "storm.json", "benchmark-claims.json", "estimates.json", "price-list.json",
               "advance-schedule.json"}  # besides the pictures
 PICTURES = ("images/CS-*/aerial_*.jpg", "images/CS-*/photo_*.jpg")
@@ -72,11 +73,13 @@ try:
     assert get("/api/roles", SIGNED_IN)[0] == 200, "the roles don't load"
     status, storm = get("/api/storm", SIGNED_IN)
     assert status == 200 and '"homes_in_path":129' in storm, f"the storm doesn't read (status {status})"
-    status, _ = get("/api/policyholder", SIGNED_IN)
+    status, _ = get("/api/policyholder", AS_POLICYHOLDER)
     assert status == 200, f"the policyholder's view doesn't read (status {status})"
     status, control = get("/api/demo/sample-answers", SIGNED_IN)
     assert status == 200 and '"connected":true' in control, f"the demo control has no evidence agent (status {status})"
-    photo = urllib.request.Request(APP + "/api/policyholder/photos/photo_living-room-ceiling?width=344", headers=SIGNED_IN)
+    photo = urllib.request.Request(
+        APP + "/api/policyholder/photos/photo_living-room-ceiling?width=344", headers=AS_POLICYHOLDER
+    )
     with urllib.request.urlopen(photo, timeout=30) as reply:
         assert reply.headers["Content-Type"] == "image/jpeg", "a sample photo doesn't load"
     extra = extra_data_files()

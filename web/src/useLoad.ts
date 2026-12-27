@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 /** Reads from the app when the screen opens, on retry, and when `refresh` changes, keeping what's on screen. */
 export function useLoad<T>(load: () => Promise<T>, key = '', refresh: string | number = '') {
-  const [state, setState] = useState<{ key: string; data?: T; failed?: boolean }>({ key });
+  const [state, setState] = useState<{ key: string; data?: T; failed?: boolean; error?: unknown }>({ key });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -12,7 +12,7 @@ export function useLoad<T>(load: () => Promise<T>, key = '', refresh: string | n
     setState((old) => (shown(old) ? old : { key }));
     load().then(
       (data) => !stopped && setState({ key, data }),
-      () => !stopped && setState((old) => (shown(old) ? old : { key, failed: true })),
+      (error) => !stopped && setState((old) => (shown(old) ? old : { key, failed: true, error })),
     );
     return () => {
       stopped = true;
@@ -24,6 +24,7 @@ export function useLoad<T>(load: () => Promise<T>, key = '', refresh: string | n
   return {
     data: current.data,
     failed: current.failed,
+    error: current.error,
     setData: (data: T) => setState({ key, data }),
     retry: () => setAttempt((count) => count + 1),
   };

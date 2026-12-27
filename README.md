@@ -18,6 +18,7 @@
 > A coordinator agent chooses each claim's next step and asks a specialist. Every step is logged with whether a rule or an agent decided it, why and its cost, and no agent has a tool that approves, denies, reduces or pays. Two sample claims took under 20 seconds and $0.001 each ([both logs side by side](docs/evaluation/coordinator.md); `python -m tests.model.work_claims CS-2026-00435 CS-2026-00440` re-runs them). No screen starts it yet.
 > The adjuster's decision view shows what there is to decide and where its amount comes from, the checklist, each piece of evidence with its source, and what the agents did. It has no decision buttons yet. On the hosted copy a claim's log holds only the evidence agent's read so far.
 > The insurer's claims system is a stand-in in Azure Cosmos DB, without keys, reached only through one connector. Its records are listed at `/claims-system`.
+> The desk adjuster opens only the claims assigned to her, for 30 days, and every open and refusal is logged. To see a refusal, end the address with `#CS-2026-01001`, a case that isn't hers.
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
 
@@ -50,6 +51,10 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 **The adjuster decides from a prepared package.** A claim opens on what there is to decide and where its amount comes from, then what must be true, each piece of evidence with a link to its source, and what the agents did. Only the adjuster decides; the buttons come next.
 
 ![The decision view: a living-expense advance ready to decide, its checklist with sources, and the agents' log](docs/screenshots/task-14a/desktop-decision-view.jpg)
+
+**Adjusters see only their claims, for a limited time.** The list holds only the adjuster's own claims. Opening any other, or one whose assignment has ended, is refused. Every open and refusal is logged with who and when. The demo's rules apply to the made-up person you choose to act as.
+
+![A refused claim: CS-2026-01001 isn't assigned to Dana Whitfield, so it can't be opened](docs/screenshots/task-15/desktop-case-refused.png)
 
 <!-- One line per capability, added as each task is merged, each with one screenshot. -->
 

@@ -16,6 +16,7 @@ import sys
 import threading
 import time
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -23,7 +24,7 @@ import pytest
 import uvicorn
 from playwright.sync_api import expect, sync_playwright
 
-from app import sample_data
+from app import access, sample_data
 from app.agents.evidence import Reading
 from app.api import demo
 from app.connector import APPROVED
@@ -119,11 +120,19 @@ def agent():
 
 
 @pytest.fixture
-def insurer(agent):
+def clock():
+    """The app's clock in `insurer`, which a test can move `ahead` of the real one."""
+    return SimpleNamespace(ahead=timedelta())
+
+
+@pytest.fixture
+def insurer(agent, clock):
     """The app in local mode, so a test can write into its claims system and see what it served."""
     claims, _ = fake_claims_system()
     sample_data.load(claims)
-    app = create_app(True, claims=claims, store=working_store.in_memory())
+    app = create_app(
+        True, claims=claims, store=working_store.in_memory(), now=lambda: datetime.now(timezone.utc) + clock.ahead
+    )
     app.dependency_overrides[demo.evidence_agent] = lambda: agent.reader
     served = []
 
@@ -369,7 +378,7 @@ def test_no_damage_closes_the_case_and_files_nothing(page, insurer, size):
     shot(page, size, "policyholder-closed")
 
     switch_to(page, "Desk adjuster")
-    expect(page.get_by_text("128 cases are open for Hurricane Calista. 1 closed with no damage.")).to_be_visible()
+    expect(page.get_by_text("19 cases are open for Hurricane Calista. 1 closed with no damage.")).to_be_visible()
     row = page.get_by_role("listitem").first
     expect(row).to_contain_text("Closed, no damage reported")
     assert page.evaluate(DESIGN_PROBLEMS) == []
@@ -428,11 +437,11 @@ def test_the_supervisor_loads_the_storm_and_the_adjuster_opens_a_case(page, insu
     shot(page, size, "storm-loaded")
 
     page.get_by_role("button", name="Back to the adjuster’s queue").click()
-    expect(page.get_by_text("129 cases are open for Hurricane Calista.")).to_be_visible()
+    expect(page.get_by_text("20 cases are open for Hurricane Calista.")).to_be_visible()  # the adjuster's own
     rows = page.get_by_role("listitem")
-    expect(rows).to_have_count(129)
+    expect(rows).to_have_count(20)
     assert page.evaluate(DESIGN_PROBLEMS) == []
-    shot(page, size, "cases", full_page=False)  # the list is 129 rows long
+    shot(page, size, "cases", full_page=False)  # the list is 20 rows long
 
     rows.first.get_by_role("link").click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Marisol Vega")
@@ -447,16 +456,38 @@ def test_the_supervisor_loads_the_storm_and_the_adjuster_opens_a_case(page, insu
     pictures_shown(page)
     assert sum("/pictures/" in path for path in served) == 2, "a picture was fetched again"
 
-    page.get_by_role("link", name="← Your claims").click()
-    page.get_by_role("listitem").filter(has_text="Aerial imagery not received yet").first.get_by_role("link").click()
-    expect(page.get_by_text("Aerial imagery not received yet.", exact=True)).to_be_visible()
+    page.goto(f"{url}/#CS-2026-01001")  # a case that isn't the adjuster's
+    expect(page.get_by_role("alert")).to_have_text(
+        "CS-2026-01001 isn’t assigned to Dana Whitfield, so it can’t be opened."
+    )
     expect(page.locator("img")).to_have_count(0)
     assert page.evaluate(DESIGN_PROBLEMS) == []
-    shot(page, size, "case-no-imagery")
+    shot(page, size, "case-refused")
 
     page.get_by_role("button", name="Reset demo").click()
     expect(page.get_by_text("No storm is loaded yet.")).to_be_visible()
     assert claims.claims() == []
+
+
+def test_access_that_has_ended_says_so(page, insurer, clock, size):
+    url, _, _ = insurer
+    page.goto(url)
+    page.request.post(f"{url}/api/storm")
+    page.reload()
+    rows = page.get_by_role("listitem")
+    expect(rows).to_have_count(20)
+
+    clock.ahead = access.ASSIGNED_FOR  # past the end of the assignment, without waiting for it
+    rows.first.get_by_role("link").click()
+    expect(page.get_by_role("alert")).to_contain_text("Dana Whitfield’s access to CS-2026-00417 ended on")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "case-ended")
+
+    page.reload()
+    page.get_by_role("link", name="← Your claims").click()
+    expect(page.get_by_role("alert")).to_have_text("No claims are assigned to you now.")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "cases-ended")
 
 
 def test_storm_and_case_errors_with_a_way_out(page, insurer, size):

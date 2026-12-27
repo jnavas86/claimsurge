@@ -26,6 +26,7 @@ def stormed(tmp_path):
     claims, _ = fake_claims_system()
     store = working_store.in_memory()
     with TestClient(create_app(True, tmp_path, claims, store)) as client:
+        client.headers["x-claimsurge-person"] = "adjuster"  # as the screens say who is asking
         client.post("/api/storm")
         yield client, claims, store
 
@@ -55,7 +56,7 @@ def test_only_the_photos_the_policyholder_sent_are_served(stormed):
     client.post("/api/policyholder/answer", json=sent)
     [photo] = read(client, MARISOL)["photos"]
 
-    reply = client.get(f"{photo['url']}&width=344")
+    reply = client.get(f"{photo['url']}&width=344", headers={"x-claimsurge-person": ""})  # as an <img> asks
 
     assert reply.headers["cache-control"] == "private, max-age=31536000, immutable"
     assert Image.open(io.BytesIO(reply.content)).size == (344, 344)

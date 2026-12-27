@@ -5,9 +5,9 @@ import { CaseView } from './CaseView';
 import { money } from './format';
 import { evidenceColor, UrgencyLabel, WorkingDot } from './labels';
 import { useLinkStyles } from './links';
+import { LoadFailure } from './LoadFailure';
 import { usePageStyles } from './pageStyles';
 import { useSampleAnswers } from './sampleAnswers';
-import { ScreenError } from './states';
 import { color, PHONE } from './theme';
 import { useAddressHash } from './useAddressHash';
 import { useLoad } from './useLoad';
@@ -65,7 +65,7 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
   const page = usePageStyles();
   const run = useSampleAnswers();
   // Read again after each claim the demo control checks, so the queue fills while you watch.
-  const { data: cases, failed, retry } = useLoad(getCases, '', run.done);
+  const { data: cases, failed, error, retry } = useLoad(getCases, '', run.done);
   const caseId = useAddressHash();
   const listPosition = useRef(0);
   const closed = cases?.filter((line) => line.status === 'closed').length ?? 0;
@@ -85,7 +85,7 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
           <div className={page.main}>
             <h1 className={page.title}>Your claims</h1>
             {failed ? (
-              <ScreenError message="The cases couldn’t be read." onRetry={retry} />
+              <LoadFailure error={error} message="The cases couldn’t be read." onRetry={retry} />
             ) : !cases ? (
               <Skeleton aria-label="Loading">
                 {[1, 2, 3].map((block) => (

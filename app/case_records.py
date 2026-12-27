@@ -53,10 +53,14 @@ def _estimate(estimate: dict, deductible: float) -> dict:
 
 
 def _photo_links(case: dict) -> list[dict]:
-    """The photos the policyholder sent, each with its address."""
+    """The photos the policyholder sent, each with its address. Like the aerial pictures' (app/api/cases.py), it
+    says the adjuster is looking, since an <img> can't send a header."""
     address = f"/api/cases/{case['case_id']}/photos"
     return [
-        {**photo, "url": f"{address}/{photo['name']}?v={photos.version(case['policy_id'], photo['name'])}"}
+        {
+            **photo,
+            "url": f"{address}/{photo['name']}?v={photos.version(case['policy_id'], photo['name'])}&as=adjuster",
+        }
         for photo in (case.get("answer") or {}).get("photos", [])
     ]
 

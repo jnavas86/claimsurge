@@ -24,7 +24,7 @@ MARISOL, NOT_REACHED = "CS-2026-00417", "CS-2026-00433"
 def stormed(tmp_path):
     claims, _ = fake_claims_system()
     store = working_store.in_memory()
-    with TestClient(create_app(True, tmp_path, claims, store)) as client:
+    with TestClient(create_app(True, tmp_path, claims, store), headers={"x-claimsurge-person": "adjuster"}) as client:
         client.post("/api/storm")
         yield client, claims, store
 
@@ -99,7 +99,7 @@ def test_the_queue_puts_the_most_urgent_claims_ready_to_decide_first(stormed):
         ("CS-2026-00436", "unchecked", None),
         (NOT_REACHED, "no_claim", None),
     ]
-    assert len(queue) == 129 and {line["group"] for line in queue[6:]} == {"no_claim"}
+    assert len(queue) == 20 and {line["group"] for line in queue[6:]} == {"no_claim"}  # Dana's claims
     opened = client.get(f"/api/cases/{MARISOL}").json()
     assert (opened["urgency"], opened["evidence"]) == ("Unlivable", "Incomplete")
 
