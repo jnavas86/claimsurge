@@ -74,6 +74,8 @@ try:
     assert status == 200 and '"homes_in_path":129' in storm, f"the storm doesn't read (status {status})"
     status, _ = get("/api/policyholder", SIGNED_IN)
     assert status == 200, f"the policyholder's view doesn't read (status {status})"
+    status, control = get("/api/demo/sample-answers", SIGNED_IN)
+    assert status == 200 and '"connected":true' in control, f"the demo control has no evidence agent (status {status})"
     photo = urllib.request.Request(APP + "/api/policyholder/photos/photo_living-room-ceiling?width=344", headers=SIGNED_IN)
     with urllib.request.urlopen(photo, timeout=30) as reply:
         assert reply.headers["Content-Type"] == "image/jpeg", "a sample photo doesn't load"
@@ -81,6 +83,7 @@ try:
     assert not extra, f"data files that shouldn't be on the web app: {extra[:5]}"
     refusal = start_in_local_mode()
     assert refusal.returncode and "refuses to start" in refusal.stderr, f"local mode was not refused: {refusal.stderr[-300:]}"
-    print("OK screens load compressed, for signed-in visitors only; local mode is refused; only the app's data is here")
+    print("OK screens load compressed, for signed-in visitors only; local mode is refused; only the app's data is here; "
+          "the demo control has its agent")
 except Exception as error:
     print(f"ERROR {error}")
