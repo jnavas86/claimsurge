@@ -13,25 +13,44 @@ const useStyles = makeStyles({
     borderBottom: `1px solid ${color.hairline}`,
     [PHONE]: { paddingLeft: '24px', paddingRight: '24px' },
   },
-  brand: { display: 'flex', alignItems: 'center', gap: '10px' },
+  // Takes the free space, so the link and controls stay at the right. On a phone the note wraps under the name.
+  brand: { display: 'flex', flexWrap: 'wrap', flex: '1 1 0', alignItems: 'center', columnGap: '16px' },
+  product: { display: 'flex', alignItems: 'center', gap: '10px' },
   name: { fontSize: '17px', fontWeight: 600, letterSpacing: '-0.01em' },
-  madeUp: { fontSize: '12px', color: color.gray, marginLeft: '6px' },
+  madeUp: { fontSize: '12px', color: color.gray },
   controls: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '20px', fontSize: '13px', color: color.gray },
 });
 
-export function TopBar({ children }: { children: ReactNode }) {
+export function TopBar({
+  children,
+  link,
+  name = 'ClaimSurge',
+  note = 'Demo with made-up data',
+  mark = true,
+}: {
+  children?: ReactNode;
+  link?: ReactNode; // a way to the other system, kept on the first line
+  name?: string;
+  note?: string;
+  mark?: boolean; // the ClaimSurge mark, left off the stand-in insurer system
+}) {
   const styles = useStyles();
   return (
     <header className={styles.bar}>
       <div className={styles.brand}>
-        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-          <circle cx="11" cy="11" r="10" fill={color.ink} />
-          <path d="M6 13c2.2-.6 3-4.5 5-4.5s2.8 3.9 5 4.5" fill="none" stroke={color.white} strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-        <span className={styles.name}>ClaimSurge</span>
-        <span className={styles.madeUp}>Demo with made-up data</span>
+        <div className={styles.product}>
+          {mark && (
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+              <circle cx="11" cy="11" r="10" fill={color.ink} />
+              <path d="M6 13c2.2-.6 3-4.5 5-4.5s2.8 3.9 5 4.5" fill="none" stroke={color.white} strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          )}
+          <span className={styles.name}>{name}</span>
+        </div>
+        <span className={styles.madeUp}>{note}</span>
       </div>
-      <div className={styles.controls}>{children}</div>
+      {link}
+      {children && <div className={styles.controls}>{children}</div>}
     </header>
   );
 }

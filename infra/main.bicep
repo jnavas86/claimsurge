@@ -24,7 +24,7 @@ param budgetAmount int = 50
 // The empty default matters: without it azd asks for the value before the hook has run.
 param budgetStartDate string = ''
 
-@description('Your own account, which gets access to call the model. azd fills this in.')
+@description('Your own account, which gets access to call the model and to the data. azd fills this in.')
 param principalId string
 
 @description('User when a person runs azd, ServicePrincipal in a pipeline. azd fills this in.')
@@ -37,6 +37,16 @@ param modelVersion string = '2026-09-22'
 @description('Model rate limit, in thousands of tokens per minute.')
 param modelCapacity int = 50
 
+@description('Web app plan. F1 is free, with daily limits and no Always On. B1 costs about $12.40 a month and stays on.')
+@allowed(['F1', 'B1'])
+param appServicePlanSku string = 'F1'
+
+@description('"true" puts the database inside a network security perimeter (preview for Cosmos DB), for subscriptions whose policy switches its public network access off.')
+param useNetworkSecurityPerimeter string = 'false'
+
+@description('With the perimeter: your computer\'s public IP address, so local mode can reach the database. Keep it out of the repository.')
+param allowedClientIp string = ''
+
 @description('Other model deployments. For the image model, capacity is requests a minute.')
 param extraModels array = [
   // Makes the made-up pictures (tasks 3a and 6).
@@ -47,6 +57,8 @@ var tags = {
   'azd-env-name': environmentName
 }
 var resourceToken = toLower(uniqueString(subscription().id, environmentName, location))
+// Text, because azd passes settings from its environment as text.
+var usePerimeter = toLower(useNetworkSecurityPerimeter) == 'true'
 
 resource rg 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   name: resourceGroupName
@@ -69,6 +81,30 @@ module foundry './core/ai/foundry.bicep' = {
   }
 }
 
+// The stand-in claims system and the working store.
+module database './core/data/cosmos.bicep' = {
+  name: 'cosmos'
+  scope: rg
+  params: {
+    name: 'cosmos-claimsurge-${resourceToken}'
+    location: location
+    tags: tags
+    securedByPerimeter: usePerimeter
+  }
+}
+
+module databasePerimeter './core/security/network-perimeter.bicep' = if (usePerimeter) {
+  name: 'network-perimeter'
+  scope: rg
+  params: {
+    name: 'nsp-claimsurge-${resourceToken}'
+    location: location
+    tags: tags
+    accountName: database.outputs.name
+    allowedClientIp: allowedClientIp
+  }
+}
+
 module appServicePlan './core/host/appserviceplan.bicep' = {
   name: 'appserviceplan'
   scope: rg
@@ -77,7 +113,7 @@ module appServicePlan './core/host/appserviceplan.bicep' = {
     location: location
     tags: tags
     sku: {
-      name: 'B1'
+      name: appServicePlanSku
     }
   }
 }
@@ -100,6 +136,7 @@ module web './core/host/appservice.bicep' = {
     location: location
     tags: union(tags, { 'azd-service-name': 'web' })
     appServicePlanId: appServicePlan.outputs.id
+    alwaysOn: appServicePlanSku != 'F1'  // the free plan doesn't allow it
     signInIdentityId: signInIdentity.outputs.id
     runtimeName: 'python'
     runtimeVersion: '3.12'
@@ -111,6 +148,8 @@ module web './core/host/appservice.bicep' = {
       // Read by Microsoft Agent Framework.
       FOUNDRY_PROJECT_ENDPOINT: foundry.outputs.projectEndpoint
       FOUNDRY_MODEL: foundry.outputs.modelDeploymentName
+      // Read by the connector. The app signs in to it with its own identity.
+      COSMOS_ENDPOINT: database.outputs.endpoint
       // Read by App Service sign-in: the identity it uses instead of a client secret.
       OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID: signInIdentity.outputs.clientId
     }
@@ -148,6 +187,15 @@ module modelAccess './core/security/foundry-access.bicep' = {
   }
 }
 
+module databaseAccess './core/security/cosmos-access.bicep' = {
+  name: 'cosmos-access'
+  scope: rg
+  params: {
+    accountName: database.outputs.name
+    principalIds: [web.outputs.identityPrincipalId, principalId]
+  }
+}
+
 module budget './core/cost/budget.bicep' = {
   name: 'budget'
   scope: rg
@@ -167,6 +215,12 @@ output AZURE_RESOURCE_GROUP string = rg.name
 output FOUNDRY_ACCOUNT_NAME string = foundry.outputs.name
 output FOUNDRY_PROJECT_ENDPOINT string = foundry.outputs.projectEndpoint
 output FOUNDRY_MODEL string = foundry.outputs.modelDeploymentName
+output COSMOS_ACCOUNT_NAME string = database.outputs.name
+output COSMOS_ENDPOINT string = database.outputs.endpoint
+// The settings chosen for this subscription, so `azd env refresh` brings them back.
+output APP_SERVICE_PLAN_SKU string = appServicePlanSku
+output USE_NETWORK_SECURITY_PERIMETER string = useNetworkSecurityPerimeter
+output CLAIMSURGE_ALLOWED_IP string = allowedClientIp
 output WEB_APP_NAME string = web.outputs.name
 output WEB_APP_URL string = web.outputs.uri
 output SIGN_IN_CLIENT_ID string = signIn.outputs.clientId

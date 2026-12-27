@@ -1,0 +1,178 @@
+"""Reads and writes the stand-in claims system: policies, claims, decisions and payment requests."""
+
+import os
+import uuid
+from collections.abc import Callable, Mapping
+from datetime import datetime, timezone
+from functools import cached_property
+
+from azure.cosmos import CosmosClient
+from azure.cosmos.exceptions import CosmosResourceExistsError, CosmosResourceNotFoundError
+from azure.identity import AzureDeveloperCliCredential, ManagedIdentityCredential
+
+DATABASE = "insurer-claims"
+APPROVED = "approved"  # the decision outcome that can be paid
+
+# Each container and the field Cosmos DB partitions it by. infra/core/data/cosmos.bicep creates them.
+PARTITION_FIELDS = {"policies": "id", "claims": "id", "decisions": "claim_id", "payment-requests": "claim_id"}
+# Cosmos DB adds these to every item.
+SYSTEM_FIELDS = ("_rid", "_self", "_etag", "_attachments", "_ts")
+
+
+class ClaimsSystemError(Exception):
+    """The claims system refused a write: something is missing, or it is done already."""
+
+
+def connect(env: Mapping[str, str] = os.environ) -> "ClaimsSystem | None":
+    """The claims system at COSMOS_ENDPOINT, or None when there is none. Signs in on first use, without a key."""
+    endpoint = env.get("COSMOS_ENDPOINT", "").strip()
+    if not endpoint:
+        return None
+
+    def open_database():
+        if env.get("WEBSITE_SITE_NAME"):  # on App Service: the web app's own identity
+            credential = ManagedIdentityCredential()
+        else:  # on your own machine: the account that ran `azd up`
+            credential = AzureDeveloperCliCredential(tenant_id=env.get("AZURE_TENANT_ID", ""))
+        return CosmosClient(endpoint, credential=credential).get_database_client(DATABASE)
+
+    return ClaimsSystem(open_database)
+
+
+class ClaimsSystem:
+    def __init__(self, open_database: Callable):
+        self._open_database = open_database
+
+    @cached_property
+    def _database(self):
+        return self._open_database()
+
+    # Reading
+
+    def policies(self) -> list[dict]:
+        return sorted(self._all("policies"), key=lambda policy: policy["policy_id"])
+
+    def policy(self, policy_id: str) -> dict | None:
+        return self._read("policies", policy_id, policy_id)
+
+    def claims(self) -> list[dict]:
+        """Every claim, oldest first, with its decisions and payment requests."""
+        claims = sorted(self._all("claims"), key=lambda claim: claim["filed_at"])
+        if not claims:
+            return []
+        decisions = sorted(self._all("decisions"), key=lambda decision: decision["decided_at"])
+        payments = sorted(self._all("payment-requests"), key=lambda payment: payment["requested_at"])
+        return [
+            {
+                **claim,
+                "decisions": [d for d in decisions if d["claim_id"] == claim["claim_id"]],
+                "payment_requests": [p for p in payments if p["claim_id"] == claim["claim_id"]],
+            }
+            for claim in claims
+        ]
+
+    # Writing
+
+    def file_claim(self, claim_id: str, *, policy_id: str, loss_date: str, description: str) -> dict:
+        if self.policy(policy_id) is None:
+            raise ClaimsSystemError(f"There is no policy {policy_id}.")
+        claim = {
+            "id": claim_id,
+            "claim_id": claim_id,
+            "policy_id": policy_id,
+            "loss_date": loss_date,
+            "description": description,
+            "filed_at": _now(),
+        }
+        return self._create("claims", claim, f"Claim {claim_id} is already on file.")
+
+    def record_decision(
+        self, claim_id: str, *, outcome: str, amount: float, adjuster: str, reason: str = "", documents: list[str] = ()
+    ) -> dict:
+        """What a named adjuster decided. No agent gets a tool that calls this."""
+        if not adjuster.strip():
+            raise ClaimsSystemError("A decision needs the name of the adjuster who made it.")
+        if self._read("claims", claim_id, claim_id) is None:
+            raise ClaimsSystemError(f"There is no claim {claim_id}.")
+        decision = {
+            "id": f"DEC-{uuid.uuid4().hex[:12]}",
+            "claim_id": claim_id,
+            "outcome": outcome,
+            "amount": amount,
+            "decided_by": adjuster.strip(),
+            "reason": reason,
+            "documents": list(documents),
+            "decided_at": _now(),
+        }
+        return self._create("decisions", decision, "That decision is already recorded.")
+
+    def request_payment(self, claim_id: str, decision_id: str) -> dict:
+        """Asks the claims system to pay the amount an adjuster approved, once for each approval."""
+        decision = self._read("decisions", decision_id, claim_id)
+        if decision is None or decision["outcome"] != APPROVED or not decision["amount"] > 0:
+            raise ClaimsSystemError("Only an amount that an adjuster approved can be paid.")
+        payment = {
+            "id": f"PAY-{decision_id}",  # one payment per approval: a second request is refused
+            "claim_id": claim_id,
+            "decision_id": decision_id,
+            "amount": decision["amount"],
+            "requested_by": decision["decided_by"],
+            "requested_at": _now(),
+        }
+        return self._create("payment-requests", payment, "That approval already has a payment request.")
+
+    # The demo's sample data and reset
+
+    def load_policies(self, policies: list[dict]) -> None:
+        """Puts the sample policies in place, writing only the ones that are missing or differ."""
+        stored = {policy["id"]: policy for policy in self._all("policies")}
+        container = self._container("policies")
+        for policy in policies:
+            item = {**policy, "id": policy["policy_id"]}
+            if stored.get(item["id"]) != item:
+                container.upsert_item(item)
+
+    def clear_claims(self) -> None:
+        """Removes every claim, decision and payment request. Policies stay."""
+        for name in ("payment-requests", "decisions", "claims"):
+            for item in self._all(name):
+                self._delete(name, item)
+
+    def remove_claim(self, claim_id: str) -> None:
+        """Removes one claim with its decisions and payment requests. For the setup check's own test claim."""
+        for name in ("payment-requests", "decisions", "claims"):
+            for item in self._all(name):
+                if item["claim_id"] == claim_id:
+                    self._delete(name, item)
+
+    # Cosmos DB
+
+    def _container(self, name: str):
+        return self._database.get_container_client(name)
+
+    def _all(self, name: str) -> list[dict]:
+        items = self._container(name).query_items("SELECT * FROM c", enable_cross_partition_query=True)
+        return [_clean(item) for item in items]
+
+    def _read(self, name: str, item_id: str, partition_key: str) -> dict | None:
+        try:
+            return _clean(self._container(name).read_item(item=item_id, partition_key=partition_key))
+        except CosmosResourceNotFoundError:
+            return None
+
+    def _create(self, name: str, item: dict, already_there: str) -> dict:
+        try:
+            return _clean(self._container(name).create_item(item))
+        except CosmosResourceExistsError as error:
+            raise ClaimsSystemError(already_there) from error
+
+    def _delete(self, name: str, item: dict) -> None:
+        self._container(name).delete_item(item=item["id"], partition_key=item[PARTITION_FIELDS[name]])
+
+
+def _clean(item: dict) -> dict:
+    return {key: value for key, value in item.items() if key not in SYSTEM_FIELDS}
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")

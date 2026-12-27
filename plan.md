@@ -14,11 +14,11 @@ One web app does the work, and everything lives in one resource group, in West U
 
 | Part | Azure service | Microsoft Learn source |
 | --- | --- | --- |
-| Web app | App Service, running Python | https://learn.microsoft.com/azure/app-service/quickstart-python |
+| Web app | App Service, running Python, on the free plan. B1 is a setup setting | https://learn.microsoft.com/azure/app-service/quickstart-python and https://learn.microsoft.com/azure/app-service/web-sites-monitor |
 | Sign-in | App Service built-in authentication with Microsoft Entra, with "assignment required" | https://learn.microsoft.com/azure/app-service/configure-authentication-provider-aad and https://learn.microsoft.com/entra/identity-platform/howto-restrict-your-app-to-a-set-of-users |
 | Agents | Microsoft Agent Framework for Python, with models in a Foundry project | https://learn.microsoft.com/agent-framework/integrations/by-component/model-providers/microsoft-foundry and https://learn.microsoft.com/agent-framework/integrations/by-component/agent-services/foundry |
 | Agents as a team | Agents-as-tools: the coordinator calls each specialist as a tool | https://learn.microsoft.com/agent-framework/journey/agents-as-tools |
-| Working store and stand-in claims system | Azure Cosmos DB, serverless, two separate databases | https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control |
+| Working store and stand-in claims system | Azure Cosmos DB, serverless, two separate databases, without keys. A network security perimeter (preview) where a policy closes public access | https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control and https://learn.microsoft.com/azure/cosmos-db/how-to-configure-nsp |
 | Image storage | Azure Blob Storage | Confirm on Learn in the task that adds it |
 | Monitoring | Application Insights, plus a budget on the resource group | https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets |
 | Setup script | Azure Developer CLI (`azd`) with Bicep | https://learn.microsoft.com/azure/developer/azure-developer-cli/azd-up-workflow and https://learn.microsoft.com/azure/foundry/how-to/create-resource-template |
@@ -31,6 +31,7 @@ These pages were found through Microsoft Learn on December 23, 2026 and read in 
 - One web app holds the screens, the program and the agents.
 - Python for the program, React for the screens. The built screens are served by the same web app.
 - No keys anywhere. The web app uses its own Azure identity. Jose's own account gets the same access, for running locally.
+- Two setup switches cover what subscriptions differ on: the web plan (free by default) and the network security perimeter around the database (off by default, on for the demo subscription).
 - An agent can only do what its tools allow. Each tool is a small function in the app. No tool approves, denies or pays.
 - The assistants answer by calling tools that read the claim's records. With nothing found, they say so.
 - The connector is one module. Nothing else may read or write the claims system. An automated check enforces it.
@@ -73,7 +74,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 5 | Set the look (in Claude) | Setup | Dec 26 | done |
 | 6 | Made-up data (in Claude, except images) | Setup | Dec 26 | done |
 | 7 | App skeleton | First | Dec 30 | done |
-| 8 | Stand-in claims system and the connector | First | Dec 30 | not started |
+| 8 | Stand-in claims system and the connector | First | Dec 30 | done |
 | 9 | Cases opened from the storm | First | Dec 30 | not started |
 | 10 | Policyholder phone view | First | Dec 30 | not started |
 | 11 | Checklist and the evidence agent | First | Dec 30 | not started |
@@ -188,13 +189,15 @@ Closed on December 25, 2026, without a separate session. Task 3a showed that edi
 - **Read:** spec capability 12, "Data" (last paragraph).
 - **Build:** add Cosmos DB to the setup script, with two databases. The stand-in claims system holds policies, claims, decisions and payment requests. The connector is the only module that reads or writes it. A plain list screen shows its records. Load the policies from `data/`.
 - **Done when:** policies can be read and a claim, a decision and a payment request written through the connector. A check fails if any other module touches the claims system. Both the web app and Jose's account work without a key.
+- **Gap accepted by Jose:** his computer can't reach the database, so only the web app reads and writes it (see `decisions.md`).
 - **Not in this task:** the working store's contents beyond what this needs.
 
 ### Task 9: Cases opened from the storm
 
 - **Read:** spec capability 1.
 - **Build:** loading the storm opens a case in the working store for every policy inside its path, with policy details and images attached.
-- **Done when:** both criteria of capability 1 pass. Nothing is written to the claims system.
+- **Local runs:** keep their made-up data in memory, so every screen works on a computer the database's perimeter can't let in. The in-memory store and the real database pass the same checks, written once: the fast checks run them in memory, and `check-azure.ps1` runs them against the real database on the hosted copy. Update the README's line on local runs.
+- **Done when:** both criteria of capability 1 pass. Nothing is written to the claims system. The same store checks pass in memory and on the hosted copy.
 - **Not in this task:** messages to policyholders.
 
 ### Task 10: Policyholder phone view
@@ -278,7 +281,8 @@ Closed on December 25, 2026, without a separate session. Task 3a showed that edi
 
 - **Read:** spec capability 4 (last criterion) and capability 11 (daily limit).
 - **Build:** claims prepared earlier by the same agents can be opened, labeled as prepared earlier. The app stops agents at its daily limit on model use and says why.
-- **Done when:** both pass.
+- **Monitoring:** an automatic check visits the hosted app every few minutes, well under 20, so it stays awake during the judging days, January 1 to 6. An Application Insights availability test is one way ([Learn](https://learn.microsoft.com/azure/app-service/web-sites-monitor)). Confirm that a visit without signing in counts, since sign-in sits in front of the app. Say what it costs in Azure before creating it.
+- **Done when:** both pass, and the check's cost against the free plan's daily limits (60 processor-minutes, 165 MB sent) is measured.
 
 ### Task 19: Final check of the hosted copy
 

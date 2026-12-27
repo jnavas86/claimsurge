@@ -1,7 +1,11 @@
-# What azd uploads to the web app: the app and its list of packages, nothing else (gitignore syntax).
+# What azd uploads to the web app: the app, its list of packages and the sample policies, nothing else
+# (gitignore syntax). The benchmark answers in data/ must never be uploaded.
 /*
 !/app/
 !/app/**
+!/data/
+/data/*
+!/data/policies.json
 !/requirements.txt
 __pycache__/
 *.pyc

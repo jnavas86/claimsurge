@@ -16,6 +16,15 @@
     },
     "budgetStartDate": {
       "value": "${BUDGET_START_DATE}"
+    },
+    "appServicePlanSku": {
+      "value": "${APP_SERVICE_PLAN_SKU=F1}"
+    },
+    "useNetworkSecurityPerimeter": {
+      "value": "${USE_NETWORK_SECURITY_PERIMETER=false}"
+    },
+    "allowedClientIp": {
+      "value": "${CLAIMSURGE_ALLOWED_IP=}"
     }
   }
 }

@@ -10,6 +10,10 @@ export const color = {
   blue: '#3B5BFD',
   blueHover: '#2A45D6', // link hover, from the approved markup
   outline: '#D4D4D8',
+  // Status dots only, always next to a word.
+  green: '#12A150',
+  amber: '#F5A524',
+  red: '#E5484D',
 } as const;
 
 const font = "'DM Sans', system-ui, sans-serif";

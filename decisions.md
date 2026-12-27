@@ -74,6 +74,36 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-26 | The water behind most made-up homes is left as it is, as a known limit | Jose's choice |
 | 2026-12-26 | The picture reader judges the dwelling only and reports other structures (fences, sheds, screens) separately | Jose's choice. `gpt-6-luna` counted a fallen fence as damage to the house |
 | 2026-12-26 | The wind-or-flood question is settled by a rule from the policy and storm data, not from pictures | Jose's choice. Most made-up homes show water nearby although only one is waterfront |
+| 2026-12-26 | The subscription's cost control that moves the web app to the free plan is left as it is. Nothing in this project changes, disables or works around it | Jose's instruction. The control belongs to the subscription, not to this project. See the open risk below |
+| 2026-12-26 | The stand-in claims system is the Cosmos DB database `insurer-claims`, with containers for policies, claims, decisions and payment requests. ClaimSurge's `working-store` database has no containers until task 9 adds them | Records stay apart, as in an insurer's own system |
+| 2026-12-26 | The connector refuses a decision without an adjuster's name, and a payment request unless an adjuster approved that amount, once per approval | Payment follows only a named adjuster's action, even if a later caller gets it wrong |
+| 2026-12-26 | The policies in `data/policies.json` load when the app starts and on reset. That is the only file of `data/` uploaded to the web app | The benchmark answers must never reach the app. Checked with `azd package` |
+| 2026-12-26 | The app signs in to Cosmos DB with its managed identity on App Service, and as the `azd auth login` account on your own machine | No keys. azd's account is the one given the data role |
+| 2026-12-26 | The claims system's screen is `/claims-system`, and it re-reads claims every 5 seconds | Records can be seen arriving (capability 12) |
+| 2026-12-26 | The check that only the connector touches the claims system reads the code: it fails if anything else imports the Cosmos DB library or names the claims database | Shown to fail with a planted violation |
+| 2026-12-26 | The database is reached through a network security perimeter, a setup-script switch that is off by default and on in Jose's local settings. Keys are off either way. No exemption is asked for or relied on, and no other design is tried | Jose's choice. A security policy on the subscription switches Cosmos DB's public access off and leaves databases in a perimeter alone. It worked on the first attempt. Off by default so other subscriptions aren't forced onto a [preview feature](https://learn.microsoft.com/azure/private-link/network-security-perimeter-concepts#onboarded-private-link-resources) |
+| 2026-12-26 | The hosted demo runs on the free plan, now the setup script's default, and B1 is a setting for other subscriptions. Replaces the December 24 choice of B1 | Jose's choice: a cost rule moves the app to the free plan every night, so setup no longer undoes it. Measured: 58 s for the first visit after the app sleeps, 0.6 of 60 processor-minutes used by the checks and one wake-up, 0.6 MB sent for a first view of the claims list |
+| 2026-12-26 | `azd env refresh` brings back the plan, perimeter and allowed-address settings, which setup saves as outputs. Run it before `azd up` in a new session | They live in `.azure/`, which a new session starts without. Tested by setting a wrong value and refreshing |
+| 2026-12-26 | Task 8 is approved with one gap: Jose's computer can't reach the database, because it comes from changing addresses. The web app can | Jose's choice |
+| 2026-12-26 | Local runs keep made-up data in memory, added in task 9. The in-memory store and the real database pass the same checks, written once: in memory in the fast checks, and against the real database on the hosted copy in `check-azure.ps1` | Jose's choice and condition. Every screen can then be tried on a computer the perimeter can't let in |
+| 2026-12-26 | During the judging days an automatic check visits the hosted app every few minutes so it stays awake, with its cost against the free plan's limits measured. It is in task 18, since the plan has no card named for monitoring | Jose's request. Without it, the first visit after 20 quiet minutes takes about a minute |
+
+## Open risks
+
+### The demo runs under two subscription rules (found 2026-12-26)
+
+Both belong to the subscription, not to this project. Neither is changed, disabled or worked around, and no exemption is relied on. Their internal names are left out because this repository is public.
+
+**The free plan.** A cost rule turned off Always On and moved the plan from B1 to Free (F1) at 06:39 UTC on December 25 and 06:38 UTC on December 26 (00:38 US Central). The hosted demo now runs on Free, so judges may see:
+
+- About a minute's wait on the first visit after 20 quiet minutes (58 s, one measurement). Task 18 adds a check that keeps the app awake during the judging days.
+- Error 403 on every visit until midnight UTC, if 60 CPU-minutes or 165 MB sent are passed in a day ([quotas](https://learn.microsoft.com/azure/app-service/web-sites-monitor), [limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits), [Always On](https://learn.microsoft.com/azure/app-service/configure-common)). A first view of the claims list sends 0.6 MB, so about 270 fit. Pictures and agents, still to come, will use more, so measure again as they land.
+
+Microsoft offers the plan for development and testing only.
+
+**The database is behind a preview feature.** The perimeter is [in preview for Cosmos DB](https://learn.microsoft.com/azure/private-link/network-security-perimeter-concepts#onboarded-private-link-resources), with no service guarantee. If it stops working, stop and tell Jose.
+
+**Jose's computer can't reach the database.** It reaches Azure from changing addresses (four in a few minutes on December 26), and a perimeter lets a person in only by address. The web app is not affected. His account holds the data role, but local runs can't show or change records until task 9 keeps their data in memory.
 
 ## Still open
 

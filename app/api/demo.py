@@ -1,6 +1,8 @@
 """Demo controls: the roles you can switch between, and reset."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
+
+from app import sample_data
 
 router = APIRouter()
 
@@ -19,8 +21,7 @@ def roles() -> list[dict[str, str]]:
 
 
 @router.post("/reset", status_code=204)
-def reset() -> None:
-    """Puts the sample data back to its starting state.
-
-    Nothing is stored yet. Each task that stores data restores it here.
-    """
+def reset(request: Request) -> None:
+    """Puts the sample data back to its starting state. Each task that stores data restores it here."""
+    if request.app.state.claims is not None:
+        sample_data.restore(request.app.state.claims)
