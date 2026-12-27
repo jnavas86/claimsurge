@@ -10,4 +10,10 @@ export const moment = (time: string) =>
     .toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
     .replace(/\s(?=[AP]M$)/, '\u00a0');
 
+/** As on a phone: the time alone for today's messages, the day and time for older ones. */
+export const messageTime = (time: string) =>
+  new Date(time).toDateString() === new Date().toDateString()
+    ? new Date(time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    : moment(time);
+
 export const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

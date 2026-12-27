@@ -10,7 +10,8 @@
 > A coordinator and two specialist agents, defined in Foundry, work one made-up claim in about 22 seconds, against a 60-second limit. [Throwaway test and results](scripts/spikes/task3b/).
 > Only invited people can open the hosted page: Microsoft sign-in with assignment required and no client secret. `scripts\invite-user.ps1` invites a person and assigns them.
 > The app runs on your own computer and on the hosted copy: four demo roles, a reset button and one command for the checks.
-> The supervisor loads the storm, which opens a case for each of the 129 homes in its path. No claims are filed yet.
+> The supervisor loads the storm, which opens a case for each of the 129 homes in its path.
+> Each case gets a first message. The demo policyholder answers on a phone view: confirming damage files a claim in the claims system, and "no damage" closes the case.
 > The 20 sample claims have made-up, AI-generated pictures. [How they were made, what they cost and their limits](data/images/README.md).
 > The insurer's claims system is a stand-in in Azure Cosmos DB, without keys, reached only through one connector. Its records are listed at `/claims-system`.
 
@@ -33,6 +34,10 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 **Cases are opened before anyone calls.** The supervisor loads the storm, and a case opens for every home in its path, with its policy details, and its before-and-after aerial pictures where they have arrived. Nothing is written to the insurer's claims system.
 
 ![A case opened from the storm, with made-up aerial pictures of the home before and after](docs/screenshots/task-9/desktop-case.jpg)
+
+**The policyholder confirms on a phone.** Each home in the storm's path gets a message from an AI assistant that says why, names the responsible adjuster with a license number, links to the case and gives a number to reach a person. Confirming damage, with sample photos, files the claim in the insurer's claims system. "No damage" closes the case and writes nothing there. No real message is sent.
+
+<img src="docs/screenshots/task-10/phone-policyholder-thread.png" width="300" alt="The policyholder's messages on a phone: the first message, their answer with two photos, and what happens next">
 
 <!-- One line per capability, added as each task is merged, each with one screenshot. -->
 
@@ -90,7 +95,7 @@ The hosted copy runs on Azure's free web hosting plan, and its database is reach
 - **The first visit is slow.** After 20 quiet minutes the app goes to sleep. The next visitor waits about a minute before the sign-in page appears (58 seconds when measured). After that it answers at once.
 - **There are daily limits:** 60 minutes of processor time and 165 MB of data sent. Past either, every visit gets an error until midnight UTC ([quotas](https://learn.microsoft.com/azure/app-service/web-sites-monitor), [limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits)).
 - **Processor time is well inside the limit.** Waking the app takes about 25 seconds of it, and showing a claim a fraction of a second.
-- **Data is the tighter limit.** A first view of the claims list sends about 160 KB, a later one about 11 KB, and leaving it open about 0.5 MB an hour. A first visit that opens one case with pictures sends about 380 KB on a phone and 210 KB on a desktop. Each further case with pictures adds about 230 KB or 60 KB, and pictures already seen are not sent again. That is room for roughly 400 to 800 first visits a day.
+- **Data is the tighter limit.** A first view of the claims list sends about 160 KB, a later one about 11 KB, and leaving it open about 0.5 MB an hour. A first visit that opens one case with pictures sends about 380 KB on a phone and 210 KB on a desktop. Each further case with pictures adds about 230 KB or 60 KB, and pictures already seen are not sent again. That is room for roughly 400 to 800 first visits a day. A policyholder's first visit, with its pictures and sample photos, sends about 600 KB on a sharp phone screen, room for about 270 a day.
 
 Deploying into a subscription without those rules: `azd env set APP_SERVICE_PLAN_SKU B1` gives a paid plan that stays awake, and the preview feature stays off unless you set `USE_NETWORK_SECURITY_PERIMETER` to `true`.
 
@@ -102,6 +107,7 @@ This is a demo. These are simulated or left for later:
 
 - All data is made up, including the images, which are AI-generated. It does not prove accuracy on real storm damage.
 - Only the 20 sample homes have pictures. The other 109 cases say "Aerial imagery not received yet".
+- One made-up policyholder, Marisol Vega, can answer. She picks from sample photos; uploading your own isn't built.
 - The insurer's claims system, payments, the imagery source, drone flights and site visits are stand-ins.
 - Microsoft 365 controls (Entra access packages, Teams, DLP) are documented, not running.
 - Only Florida's rules are modeled.

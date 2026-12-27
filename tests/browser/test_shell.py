@@ -247,6 +247,127 @@ def test_a_claims_system_load_error_with_a_way_out(page, insurer, size):
     expect(page.get_by_role("listitem")).to_have_count(200)
 
 
+def switch_to(page, role):
+    role_button(page).click()
+    page.get_by_role("menuitemradio", name=re.compile(f"^{role}")).click()
+    expect(page.get_by_role("menu")).to_be_hidden()
+
+
+# The design's 44px for the choices too, which aren't buttons or links.
+SHORT_CHOICES = """() => [...document.querySelectorAll('.fui-Radio, .fui-Checkbox')]
+    .filter(choice => choice.getBoundingClientRect().height < 44).map(choice => choice.textContent)"""
+
+
+def open_my_home(page):
+    page.get_by_role("link", name="Check on your home").click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Your home")
+
+
+def test_the_policyholder_confirms_damage_on_their_phone(page, insurer, size):
+    url, claims, _ = insurer
+    page.goto(url)
+    page.request.post(f"{url}/api/storm")  # the supervisor's button is walked through above
+    switch_to(page, "Policyholder")
+
+    messages = page.get_by_role("list", name="Messages").get_by_role("listitem")
+    expect(messages).to_have_count(1)
+    for words in ("AI assistant", "I’m writing because", "Renee Okafor, Florida adjuster license DEMO-0001"):
+        expect(messages.first).to_contain_text(words)
+    call = messages.first.get_by_role("link", name="To reach a person, call (941) 555-0100.")
+    expect(call).to_have_attribute("href", "tel:+19415550100")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "policyholder-message")
+
+    open_my_home(page)
+    expect(page.get_by_text("pictures of your home taken from above, before and after the storm")).to_be_visible()
+    for address, shown in pictures_shown(page):
+        assert address.endswith("&width=344") and 150 <= shown <= 171, f"{address} fetched for {shown} shown"
+    page.get_by_role("radio", name="Yes, it’s damaged").check()
+    page.get_by_role("button", name="File my claim").click()
+    expect(page.get_by_role("alert")).to_have_text("Say whether you can live there, then file.")
+    page.get_by_role("radio", name="No, I can’t stay there").check()
+    page.get_by_role("checkbox", name="Roof from the back yard").check()
+    page.locator("label[for=photo_living-room-ceiling] img").click()  # tapping the photo picks it
+    expect(page.get_by_role("checkbox", name="Living room ceiling")).to_be_checked()
+    page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth)")
+    assert page.evaluate(DESIGN_PROBLEMS) == [] and page.evaluate(SHORT_CHOICES) == []
+    shot(page, size, "policyholder-form")
+
+    page.get_by_role("button", name="File my claim").click()
+    heading = page.get_by_role("heading", name="Your claim is filed")
+    expect(heading).to_be_focused()
+    expect(page.get_by_text("What happens next")).to_be_visible()
+    [claim] = claims.claims()
+    assert (claim["claim_id"], claim["policy_id"]) == ("CS-2026-00417", "HO-3 884120")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "policyholder-filed")
+
+    page.get_by_role("link", name="← Messages").click()
+    expect(messages).to_have_count(3)
+    expect(messages.nth(1)).to_contain_text("You, ")
+    expect(messages.nth(1)).to_contain_text("I added 2 photos.")
+    expect(messages.nth(1).get_by_role("img")).to_have_count(2)
+    expect(messages.nth(2)).to_contain_text("I filed claim CS-2026-00417 with your insurer")
+    expect(page.get_by_role("link", name="See your case")).to_be_visible()
+    page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth)")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "policyholder-thread")
+
+    switch_to(page, "Desk adjuster")
+    expect(page.get_by_role("listitem").first).to_contain_text("Claim filed")
+
+
+def test_no_damage_closes_the_case_and_files_nothing(page, insurer, size):
+    url, claims, _ = insurer
+    page.goto(url)
+    page.request.post(f"{url}/api/storm")
+    switch_to(page, "Policyholder")
+    open_my_home(page)
+    page.get_by_role("radio", name="No damage").check()
+    expect(page.get_by_text("No claim will be filed, and your case will close.")).to_be_visible()
+    pictures_shown(page)
+    assert page.evaluate(DESIGN_PROBLEMS) == [] and page.evaluate(SHORT_CHOICES) == []
+    shot(page, size, "policyholder-no-damage")
+
+    page.get_by_role("button", name="Close my case").click()
+    expect(page.get_by_role("heading", name="Your case is closed")).to_be_focused()
+    assert claims.claims() == []
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "policyholder-closed")
+
+    switch_to(page, "Desk adjuster")
+    expect(page.get_by_text("128 cases are open for Hurricane Calista. 1 closed with no damage.")).to_be_visible()
+    row = page.get_by_role("listitem").first
+    expect(row).to_contain_text("Closed, no damage reported")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "cases-closed", full_page=False)
+    row.get_by_role("link").click()
+    expect(page.get_by_text("Closed: the policyholder reported no damage. No claim was filed.")).to_be_visible()
+
+
+def test_policyholder_errors_with_a_way_out(page, insurer, size):
+    url, claims, _ = insurer
+    page.goto(url)
+    page.request.post(f"{url}/api/storm")
+    page.route("**/api/policyholder", lambda route: route.abort())
+    switch_to(page, "Policyholder")
+    expect(page.get_by_role("alert")).to_contain_text("Your messages couldn’t be read.")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    page.unroute("**/api/policyholder")
+    page.get_by_role("button", name="Try again").click()
+
+    open_my_home(page)
+    page.route("**/api/policyholder/answer", lambda route: route.abort())
+    page.get_by_role("radio", name="No damage").check()
+    page.get_by_role("button", name="Close my case").click()
+    expect(page.get_by_role("alert")).to_have_text("That didn’t send. Try again.")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    page.unroute("**/api/policyholder/answer")
+    page.get_by_role("button", name="Close my case").click()
+    expect(page.get_by_role("heading", name="Your case is closed")).to_be_visible()
+    assert claims.claims() == []
+
+
 def pictures_shown(page):
     """The two aerial pictures, once both have arrived: the address the browser asked for, and the width shown."""
     images = page.locator("figure img")

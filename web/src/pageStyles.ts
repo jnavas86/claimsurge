@@ -14,8 +14,8 @@ export const usePageStyles = makeStyles({
     padding: '48px 48px 72px',
     [PHONE]: { paddingLeft: '24px', paddingRight: '24px' },
   },
-  // The policyholder reads on a phone, so this view is one column at phone width.
-  phone: { maxWidth: '390px' },
+  // The policyholder reads on a phone, so this view is one column the width of a phone, with a phone's margins.
+  phone: { maxWidth: '390px', boxSizing: 'border-box', paddingLeft: '24px', paddingRight: '24px' },
   main: { flex: '999 1 600px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px' },
   side: { flex: '1 1 360px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' },
   title: { fontSize: '40px', fontWeight: 500, letterSpacing: '-0.025em', lineHeight: '1.1' },

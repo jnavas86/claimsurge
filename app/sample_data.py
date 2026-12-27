@@ -8,8 +8,8 @@ from pathlib import Path
 from app.connector import ClaimsSystem
 from app.store.working_store import WorkingStore
 
-# The files of data\ uploaded with the app are these, storm.json and the aerial pictures (.webappignore).
-# The app never reads the benchmark answers.
+# The files of data\ uploaded with the app are these, storm.json, the aerial pictures and the sample photos
+# (.webappignore). The app never reads the benchmark answers.
 DATA = Path(__file__).parents[1] / "data"
 POLICIES = DATA / "policies.json"
 SAMPLE_CLAIMS = DATA / "benchmark-claims.json"  # the claims as the app sees them, without the answers
@@ -20,10 +20,16 @@ def policies() -> list[dict]:
 
 
 @cache
+def sample_claims() -> dict[str, dict]:
+    """The 20 sample claims as the app sees them, by policy."""
+    claims = json.loads(SAMPLE_CLAIMS.read_text(encoding="utf-8"))["claims"]
+    return {claim["policy_id"]: claim for claim in claims}
+
+
+@cache
 def claim_numbers() -> dict[str, str]:
     """The 20 sample claims' own numbers, by policy."""
-    claims = json.loads(SAMPLE_CLAIMS.read_text(encoding="utf-8"))["claims"]
-    return {claim["policy_id"]: claim["claim_id"] for claim in claims}
+    return {policy_id: claim["claim_id"] for policy_id, claim in sample_claims().items()}
 
 
 def load(claims: ClaimsSystem) -> None:

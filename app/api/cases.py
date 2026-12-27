@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from app import cases, storm
+from app import cases, policyholder, storm
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem, imagery
 from app.store.working_store import WorkingStore
@@ -65,20 +65,25 @@ def case_list(store: WorkingStore = Depends(working_store)) -> list[dict]:
             "town": case["policy"]["town"],
             "storm": case["storm"],
             "imagery": bool(case["pictures"]),
+            "status": policyholder.status(case),
         }
         for case in store.cases()
+    ]
+
+
+def picture_links(case: dict) -> list[dict]:
+    """The case's pictures, each with its address."""
+    address = f"/api/cases/{case['case_id']}/pictures"
+    return [
+        {**picture, "url": f"{address}/{picture['name']}?v={imagery.version(case['policy_id'], picture['name'])}"}
+        for picture in case["pictures"]
     ]
 
 
 @router.get("/cases/{case_id}")
 def one_case(case_id: str, store: WorkingStore = Depends(working_store)) -> dict:
     case = _case(store, case_id)
-    address = f"/api/cases/{case_id}/pictures"
-    pictures = [
-        {**picture, "url": f"{address}/{picture['name']}?v={imagery.version(case['policy_id'], picture['name'])}"}
-        for picture in case["pictures"]
-    ]
-    return {**case, "pictures": pictures}
+    return {**case, "pictures": picture_links(case)}
 
 
 @router.get("/cases/{case_id}/pictures/{name}")
