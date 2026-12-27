@@ -1,0 +1,80 @@
+import { makeStyles, shorthands } from '@fluentui/react-components';
+import type { Case, Checklist, Condition, ConditionStatus } from './api';
+import { usePageStyles } from './pageStyles';
+import { SourceLink, sourceOf, type Target } from './sources';
+import { color, PHONE } from './theme';
+
+const STATUS: Record<ConditionStatus, { word: string; color: string }> = {
+  established: { word: 'Established', color: color.green },
+  unsure: { word: 'Unsure', color: color.amber },
+  missing: { word: 'Missing', color: color.red },
+};
+
+// design.md's row: a dot, a title, the status word at the right, and below the title each source's facts with
+// their link. On a phone the facts take the status's column too, so they keep the width.
+const useStyles = makeStyles({
+  list: { listStyleType: 'none', margin: 0, padding: 0, marginTop: '8px' },
+  row: {
+    display: 'grid',
+    gridTemplateColumns: '10px minmax(0, 1fr) auto',
+    gridTemplateAreas: '"dot title status" ". sources ."',
+    columnGap: '16px',
+    rowGap: '4px',
+    alignContent: 'start',
+    padding: '20px 0',
+    borderBottom: `1px solid ${color.hairline}`,
+    [PHONE]: { gridTemplateAreas: '"dot title status" ". sources sources"' },
+  },
+  dot: { gridArea: 'dot', width: '10px', height: '10px', marginTop: '7px', ...shorthands.borderRadius('999px') },
+  title: { gridArea: 'title', margin: 0, fontSize: '16px', fontWeight: 500 },
+  status: { gridArea: 'status', fontSize: '13px', color: color.gray },
+  // Each source's facts and its link are set apart from the next, so a link reads as belonging to the facts above.
+  sources: { gridArea: 'sources', display: 'flex', flexDirection: 'column', gap: '12px' },
+  source: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px' },
+  // Lines stay under about 80 characters, to read easily.
+  detail: { maxWidth: '72ch', fontSize: '14px', color: color.gray, overflowWrap: 'anywhere' },
+});
+
+/** The evidence of one condition, with each source's facts together above its link. */
+function bySource(evidence: Condition['evidence']) {
+  const groups: { source: string; details: string[] }[] = [];
+  for (const { source, detail } of evidence) {
+    const last = groups[groups.length - 1];
+    if (last?.source === source) last.details.push(detail);
+    else groups.push({ source, details: [detail] });
+  }
+  return groups;
+}
+
+export function WhatMustBeTrue({ found, list, onShow }: { found: Case; list: Checklist; onShow: (to: Target) => void }) {
+  const styles = useStyles();
+  const page = usePageStyles();
+  return (
+    <section aria-labelledby="must-title">
+      <h2 id="must-title" className={page.section}>
+        What must be true
+      </h2>
+      <ul className={styles.list}>
+        {list.conditions.map((condition) => (
+          <li key={condition.id} className={styles.row}>
+            <span className={styles.dot} style={{ backgroundColor: STATUS[condition.status].color }} aria-hidden="true" />
+            <h3 className={styles.title}>{condition.title}</h3>
+            <span className={styles.status}>{STATUS[condition.status].word}</span>
+            <div className={styles.sources}>
+              {bySource(condition.evidence).map((group, index) => (
+                <div key={index} className={styles.source}>
+                  {group.details.map((detail) => (
+                    <p key={detail} className={styles.detail}>
+                      {detail}
+                    </p>
+                  ))}
+                  <SourceLink source={sourceOf(group.source, found)} onShow={onShow} />
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

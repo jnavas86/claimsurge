@@ -11,10 +11,11 @@ import {
   Skeleton,
   SkeletonItem,
 } from '@fluentui/react-components';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Picture } from './api';
+import { Bubble } from './Bubble';
 import { useButtonStyles } from './buttons';
-import { day, messageTime } from './format';
+import { day } from './format';
 import { useLinkStyles } from './links';
 import { usePageStyles } from './pageStyles';
 import { getMyCase, sendAnswer, type Message, type MyCase, type NewAnswer } from './policyholderApi';
@@ -31,22 +32,6 @@ const useStyles = makeStyles({
   gray: { color: color.gray },
   numbers: { fontSize: '13px', color: color.gray },
   thread: { listStyleType: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '24px' },
-  item: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' },
-  ownItem: { alignItems: 'flex-end' },
-  when: { fontSize: '13px', color: color.gray },
-  // The design's messages: the assistant's in soft gray at the left, yours in black at the right.
-  bubble: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: '10px',
-    maxWidth: '300px',
-    padding: '14px 16px',
-    fontSize: '14px',
-    ...shorthands.borderRadius('20px'),
-  },
-  theirs: { backgroundColor: color.soft },
-  own: { backgroundColor: color.ink, color: color.white },
   // The call link stays 44px tall to tap, without adding space around its one line of text.
   callInMessage: { marginTop: '-8px', marginBottom: '-10px' },
   // The design's outline button, for the action the assistant offers.
@@ -166,7 +151,12 @@ function Thread({ mine }: { mine: MyCase }) {
   return (
     <ol className={styles.thread} aria-label="Messages">
       {mine.messages.map((message, index) => (
-        <Bubble key={index} message={message}>
+        <Bubble
+          key={index}
+          message={message}
+          from={message.from === 'policyholder' ? 'You' : 'AI assistant'}
+          footer={<Reach message={message} className={styles.callInMessage} />}
+        >
           {message.link && (
             <a href={`#${message.link}`} className={styles.offer}>
               {mine.answer ? 'See your case' : 'Check on your home'}
@@ -176,25 +166,6 @@ function Thread({ mine }: { mine: MyCase }) {
         </Bubble>
       ))}
     </ol>
-  );
-}
-
-function Bubble({ message, children }: { message: Message; children?: ReactNode }) {
-  const styles = useStyles();
-  const own = message.from === 'policyholder';
-  return (
-    <li className={mergeClasses(styles.item, own && styles.ownItem)}>
-      <span className={styles.when}>
-        {own ? 'You' : 'AI assistant'}, {messageTime(message.at)}
-      </span>
-      <div className={mergeClasses(styles.bubble, own ? styles.own : styles.theirs)}>
-        {message.paragraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-        <Reach message={message} className={styles.callInMessage} />
-      </div>
-      {children}
-    </li>
   );
 }
 

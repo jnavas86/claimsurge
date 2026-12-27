@@ -5,6 +5,8 @@ Ordinary code decides every status and label, from the claim's records and from 
 the pictures and uploads (app/findings.py). Nothing here calls a model, approves or denies.
 """
 
+from datetime import date
+
 from app.claim_file import ClaimFile
 from app.findings import Findings
 
@@ -229,7 +231,8 @@ def _amount_is_right(claim: ClaimFile, findings, check, destroyed: bool, no_read
         return MISSING, [(ESTIMATE, "No repair estimate has been submitted.")]
 
     estimate = claim.estimate
-    evidence = [(ESTIMATE, f"{estimate['contractor']}, {money(estimate['total'])}, signed {estimate['signed_date']}.")]
+    signed = date.fromisoformat(estimate["signed_date"])
+    evidence = [(ESTIMATE, f"{estimate['contractor']}, {money(estimate['total'])}, signed {signed:%b} {signed.day}.")]
     evidence += [(PRICES, reason) for reason in check["well_above"].values()]
     evidence += [(PRICES, f"{code} isn't on the price list.") for code in check["unknown"]]
     if not check["well_above"] and not check["unknown"]:

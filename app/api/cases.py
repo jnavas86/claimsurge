@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from app import cases, claim_queue, storm
+from app import case_records, cases, claim_queue, photos, storm
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem, imagery
 from app.store.working_store import WorkingStore
@@ -72,9 +72,28 @@ def picture_links(case: dict) -> list[dict]:
 
 @router.get("/cases/{case_id}")
 def one_case(case_id: str, store: WorkingStore = Depends(working_store)) -> dict:
+    """The case with what the adjuster's decision view needs: its records, its agents' steps and its place."""
     case = _case(store, case_id)
     shown = claim_queue.line(case)
-    return {**case, "pictures": picture_links(case), "urgency": shown["urgency"], "evidence": shown["evidence"]}
+    return {
+        **case,
+        **case_records.records(case),
+        "pictures": picture_links(case),
+        "steps": case_records.steps(case),
+        **{key: shown[key] for key in ("status", "group", "urgency", "evidence")},
+    }
+
+
+@router.get("/cases/{case_id}/photos/{name}")
+def case_photo(case_id: str, name: str, width: int, store: WorkingStore = Depends(working_store)) -> Response:
+    """A photo the policyholder sent on this case."""
+    case = _case(store, case_id)
+    jpeg = None
+    if name in {photo["name"] for photo in (case.get("answer") or {}).get("photos", [])}:
+        jpeg = photos.picture(case["policy_id"], name, width)
+    if jpeg is None:
+        raise HTTPException(404, "There is no such photo.")
+    return Response(jpeg, media_type="image/jpeg", headers={"Cache-Control": PICTURE_CACHE})
 
 
 @router.get("/cases/{case_id}/pictures/{name}")
