@@ -49,6 +49,12 @@ const useStyles = makeStyles({
   square: { width: 'min(344px, 100%)', height: '344px', ...shorthands.borderRadius('16px') },
 });
 
+/** What the policyholder said, in one sentence. */
+function answered({ damaged, livable }: NonNullable<Case['answer']>) {
+  if (!damaged) return 'Closed: the policyholder reported no damage. No claim was filed.';
+  return `Claim filed: the policyholder confirmed damage${livable ? '' : ' and can’t live there'}.`;
+}
+
 export function CaseView({ caseId }: { caseId: string }) {
   const styles = useStyles();
   const page = usePageStyles();
@@ -70,6 +76,7 @@ export function CaseView({ caseId }: { caseId: string }) {
             <p className={styles.gray}>
               {found.policy.address}, {found.policy.town}, Florida
             </p>
+            {found.answer && <p>{answered(found.answer)}</p>}
           </>
         )}
       </div>

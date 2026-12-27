@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from app import sample_data, storm
+from app import policyholder, sample_data, storm
 from app.connector import ClaimsSystem, imagery
 from app.store.working_store import WorkingStore
 
@@ -38,7 +38,8 @@ def case_numbers(homes: list[dict]) -> dict[str, str]:
 
 
 def new_case(policy: dict, case_id: str, path: dict, opened_at: str) -> dict:
-    return {
+    """A case ready to store, with the first message to its policyholder."""
+    case = {
         "case_id": case_id,
         "policy_id": policy["policy_id"],
         "storm": path["name"],
@@ -47,3 +48,4 @@ def new_case(policy: dict, case_id: str, path: dict, opened_at: str) -> dict:
         "policy": {key: value for key, value in policy.items() if key not in NOT_COPIED},
         "pictures": imagery.pictures(policy["policy_id"]),
     }
+    return {**case, **policyholder.first_contact(case, path, opened_at)}

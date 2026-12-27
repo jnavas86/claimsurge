@@ -40,6 +40,7 @@ export type CaseLine = {
   town: string;
   storm: string;
   imagery: boolean;
+  status: 'open' | 'filed' | 'closed'; // filed or closed once the policyholder has answered
 };
 export type Picture = { name: 'aerial_before' | 'aerial_after'; taken: string; url: string };
 export type Case = {
@@ -48,9 +49,10 @@ export type Case = {
   km_from_storm_center: number;
   policy: Policy;
   pictures: Picture[];
+  answer?: { damaged: boolean; livable: boolean | null };
 };
 
-async function call(path: string, init?: RequestInit) {
+export async function call(path: string, init?: RequestInit) {
   const response = await fetch(`/api/${path}`, init);
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   return response;
