@@ -14,8 +14,9 @@
 > Each case gets a first message. The demo policyholder answers on a phone view: confirming damage files a claim in the claims system, and "no damage" closes the case.
 > Each claim carries an urgency and an evidence label, and the adjuster's queue puts the most urgent claims that are ready to decide first. A demo control plays the other sample policyholders' answers, marked as simulated. Both labels were right on 18 or 19 of the 20 made-up benchmark claims ([results, not a blind test](docs/evaluation/labels-benchmark.md)).
 > The 20 sample claims have made-up, AI-generated pictures. [How they were made, what they cost and their limits](data/images/README.md).
-> Each claim can get a checklist of five conditions with their evidence, and an amount with its source. Rules decide what they can, and one agent with no tools reads the pictures and uploads. On the 20 made-up benchmark claims, four conditions were right on all 20 and "the amount is right" on 18 or 19, after one picture and one expected answer were changed ([benchmark, not a blind test](docs/evaluation/checklist-benchmark.md); `python -m tests.model.score_checklist` re-runs it, about $0.01). No screen shows it yet.
+> Each claim can get a checklist of five conditions with their evidence, and an amount with its source. Rules decide what they can, and one agent with no tools reads the pictures and uploads. On the 20 made-up benchmark claims, four conditions were right on all 20 and "the amount is right" on 18 or 19, after one picture and one expected answer were changed ([benchmark, not a blind test](docs/evaluation/checklist-benchmark.md); `python -m tests.model.score_checklist` re-runs it, about $0.01).
 > A coordinator agent chooses each claim's next step and asks a specialist. Every step is logged with whether a rule or an agent decided it, why and its cost, and no agent has a tool that approves, denies, reduces or pays. Two sample claims took under 20 seconds and $0.001 each ([both logs side by side](docs/evaluation/coordinator.md); `python -m tests.model.work_claims CS-2026-00435 CS-2026-00440` re-runs them). No screen starts it yet.
+> The adjuster's decision view shows what there is to decide and where its amount comes from, the checklist, each piece of evidence with its source, and what the agents did. It has no decision buttons yet. On the hosted copy a claim's log holds only the evidence agent's read so far.
 > The insurer's claims system is a stand-in in Azure Cosmos DB, without keys, reached only through one connector. Its records are listed at `/claims-system`.
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
@@ -36,7 +37,7 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 
 **Cases are opened before anyone calls.** The supervisor loads the storm, and a case opens for every home in its path, with its policy details, and its before-and-after aerial pictures where they have arrived. Nothing is written to the insurer's claims system.
 
-![A case opened from the storm, with made-up aerial pictures of the home before and after](docs/screenshots/task-9/desktop-case.jpg)
+![A case opened from the storm, with made-up aerial pictures of the home before and after](docs/screenshots/task-14a/desktop-empty.jpg)
 
 **The policyholder confirms on a phone.** Each home in the storm's path gets a message from an AI assistant that says why, names the responsible adjuster with a license number, links to the case and gives a number to reach a person. Confirming damage, with sample photos, files the claim in the insurer's claims system. "No damage" closes the case and writes nothing there. No real message is sent.
 
@@ -45,6 +46,10 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 **Claims are routed by urgency and evidence.** Each claim is labeled Destroyed, Unlivable or Standard, and its evidence Complete or Incomplete. The adjuster's queue puts the most urgent claims that are ready to decide first, with what there is to decide. For the demo, the supervisor can play the other sample policyholders' answers, each marked as simulated, so the queue fills.
 
 ![The adjuster's queue: claims ready to decide, the most urgent first, each with its labels and amount](docs/screenshots/task-13/desktop-queue-top.png)
+
+**The adjuster decides from a prepared package.** A claim opens on what there is to decide and where its amount comes from, then what must be true, each piece of evidence with a link to its source, and what the agents did. Only the adjuster decides; the buttons come next.
+
+![The decision view: a living-expense advance ready to decide, its checklist with sources, and the agents' log](docs/screenshots/task-14a/desktop-decision-view.jpg)
 
 <!-- One line per capability, added as each task is merged, each with one screenshot. -->
 
@@ -104,7 +109,7 @@ The hosted copy runs on Azure's free web hosting plan, and its database is reach
 - **The first visit is slow.** After 20 quiet minutes the app goes to sleep. The next visitor waits about a minute before the sign-in page appears (58 seconds when measured). After that it answers at once.
 - **There are daily limits:** 60 minutes of processor time and 165 MB of data sent. Past either, every visit gets an error until midnight UTC ([quotas](https://learn.microsoft.com/azure/app-service/web-sites-monitor), [limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits)).
 - **Processor time is well inside the limit.** Waking the app takes about 25 seconds of it, and showing a claim a fraction of a second.
-- **Data is the tighter limit.** A first view of the claims list sends about 160 KB, a later one about 11 KB, and leaving it open about 0.5 MB an hour. A first visit that opens one case with pictures sends about 380 KB on a phone and 210 KB on a desktop. Each further case with pictures adds about 230 KB or 60 KB, and pictures already seen are not sent again. That is room for roughly 400 to 800 first visits a day. A policyholder's first visit, with its pictures and sample photos, sends about 600 KB on a sharp phone screen, room for about 270 a day.
+- **Data is the tighter limit.** A first view of the claims list sends about 175 KB, a later one about 11 KB, and leaving it open about 0.5 MB an hour. A first visit that opens one claim, with its pictures and photos, sends about 290 KB, on a phone or a desktop, and each further claim about 145 KB. Pictures already seen are not sent again. That is room for roughly 550 such first visits a day. A policyholder's first visit, with its pictures and sample photos, sends about 600 KB on a sharp phone screen, room for about 270 a day.
 
 Deploying into a subscription without those rules: `azd env set APP_SERVICE_PLAN_SKU B1` gives a paid plan that stays awake, and the preview feature stays off unless you set `USE_NETWORK_SECURITY_PERIMETER` to `true`.
 
