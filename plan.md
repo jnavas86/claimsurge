@@ -77,7 +77,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 8 | Stand-in claims system and the connector | First | Dec 30 | done |
 | 9 | Cases opened from the storm | First | Dec 30 | done |
 | 10 | Policyholder phone view | First | Dec 30 | done |
-| 11 | Checklist and the evidence agent | First | Dec 30 | not started |
+| 11 | Checklist and the evidence agent | First | Dec 30 | done |
 | 12a | Coordinator and the log | First | Dec 30 | not started |
 | 12b | Live progress on screen | First | Dec 30 | not started |
 | 12c | The photo request loop | First | Dec 30 | not started |
@@ -241,6 +241,7 @@ Closed on December 25, 2026, without a separate session. Task 3a showed that edi
 
 - **Read:** spec capability 5.
 - **Build:** each claim carries an urgency label and an evidence label. The adjuster's queue puts the most urgent ready claims first.
+- **Demo control (Jose, December 27):** the other 19 sample policyholders don't answer automatically. The supervisor's screen gets a control, labeled as a demo control, that plays their sample answers with their sample photos, so the queue fills. Each claim answered this way is marked as a simulated answer. Marisol is still answered by the viewer. In the sample data CS-2026-00433's policyholder hasn't been reached, so nothing is played for it.
 - **Done when:** the criteria of capability 5 pass, and at least 18 of the 20 benchmark claims carry their expected labels, with every miss listed.
 
 ### Task 14a: Decision view, read-only

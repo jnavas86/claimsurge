@@ -1,0 +1,77 @@
+"""Everything known about one claim, gathered for its checklist."""
+
+from dataclasses import dataclass, field
+
+from app import photos, sample_data, storm
+from app.connector import imagery
+
+
+@dataclass(frozen=True)
+class Picture:
+    name: str  # aerial_before, aerial_after, or the photo's own name
+    label: str  # how the evidence agent is told what it is
+    data: bytes  # JPEG, full size
+
+
+@dataclass(frozen=True)
+class ClaimFile:
+    claim_id: str
+    policy: dict
+    km_from_storm_center: float
+    storm: dict
+    price_list: dict  # by code
+    advances: dict
+    confirmed: bool = False
+    closed: bool = False  # the policyholder reported no damage
+    statement: str = ""
+    livable: bool | None = None  # the policyholder's own answer
+    estimate: dict | None = None
+    uploads: list[dict] = field(default_factory=list)
+    aerials: list[Picture] = field(default_factory=list)
+    photos: list[Picture] = field(default_factory=list)
+
+    def has_something_to_read(self) -> bool:
+        return bool(self.aerials or self.photos or self.uploads or self.statement)
+
+    def has_picture_after_the_storm(self) -> bool:
+        return bool(self.photos) or any(picture.name == "aerial_after" for picture in self.aerials)
+
+
+def claim_file(case: dict) -> ClaimFile:
+    """The case's pictures from above and, once its policyholder has confirmed damage, their answer and the claim's
+    documents. The statement, estimate and uploads are made-up sample data, since no screen collects them."""
+    answer = case.get("answer") or {}
+    confirmed = bool(answer.get("damaged"))
+    documents = sample_data.sample_claims().get(case["policy_id"], {}) if confirmed else {}
+    aerials = [
+        Picture(
+            picture["name"],
+            f"Picture from above, {picture['name'].removeprefix('aerial_')} the storm (taken {picture['taken']})",
+            imagery.original(case["policy_id"], picture["name"]),
+        )
+        for picture in case["pictures"]
+    ]
+    chosen = [
+        Picture(
+            photo["name"],
+            f"Photo from the policyholder named \"{photo['label']}\"",
+            photos.original(case["policy_id"], photo["name"]),
+        )
+        for photo in answer.get("photos", [])
+    ]
+    return ClaimFile(
+        claim_id=case["case_id"],
+        policy=case["policy"],
+        km_from_storm_center=case["km_from_storm_center"],
+        storm=storm.load(),
+        price_list=sample_data.price_list(),
+        advances=sample_data.advance_schedule(),
+        confirmed=confirmed,
+        closed=answer.get("damaged") is False,
+        livable=answer.get("livable"),
+        statement=documents.get("policyholder_statement", ""),
+        estimate=sample_data.estimate(documents["estimate_id"]) if documents.get("estimate_id") else None,
+        uploads=documents.get("uploads", []),
+        aerials=aerials,
+        photos=chosen,
+    )

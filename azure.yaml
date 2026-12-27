@@ -24,6 +24,21 @@ services:
           run: npm ci --prefix web --no-audit --no-fund && npm run build --prefix web
 
 hooks:
+  # Publishes the agents to Foundry from the code, before the app that uses them is deployed.
+  predeploy:
+    windows:
+      shell: pwsh
+      run: |
+        if (-not (Test-Path .venv\Scripts\python.exe)) { py -V:3.12 -m venv .venv }
+        .venv\Scripts\python.exe -m pip install --quiet --disable-pip-version-check -r requirements.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        .venv\Scripts\python.exe scripts\publish_agents.py
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    posix:
+      shell: sh
+      run: |
+        [ -x .venv/bin/python ] || python3 -m venv .venv
+        .venv/bin/python -m pip install --quiet --disable-pip-version-check -r requirements.txt && .venv/bin/python scripts/publish_agents.py
   # Sets the budget's start date once, so that running `azd up` again changes nothing.
   preprovision:
     windows:

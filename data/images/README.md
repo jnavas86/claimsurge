@@ -2,7 +2,7 @@
 
 **Every picture in this folder is made up and AI-generated (`gpt-image-2.5-sunburst`). None shows a real home, person, storm or claim.** Each JPEG also carries that statement in its file comment.
 
-62 pictures for the 20 benchmark claims, made on December 25, 2026, with five redone on December 26. All are 1024 by 1024 JPEGs under 300 KB.
+62 pictures for the 20 benchmark claims, made on December 25, 2026, with five redone on December 26 and two on December 27. All are 1024 by 1024 JPEGs under 300 KB.
 
 ## The pictures
 
@@ -45,9 +45,9 @@ One folder per claim. All files listed are made up and AI-generated.
 
 | What | Cost |
 | --- | --- |
-| 69 pictures (62 kept and 7 replaced) | $1.53 |
-| 69 readings by `gpt-6-luna` | $0.02 |
-| **Total, against a $5 limit** | **$1.55** |
+| 71 pictures (62 kept and 9 replaced) | $1.58 |
+| 72 readings by `gpt-6-luna` | $0.02 |
+| **Total, against a $5 limit** | **$1.61** |
 
 ## Can `gpt-6-luna` read the planted level?
 
@@ -63,6 +63,8 @@ Medium reasoning effort, the same instructions as task 3a, each aerial pair read
 The 00432 and 00434 homes were redone with most walls down, and each was read three more times. All 6 readings were right: destroyed, confidence 0.96 to 0.99. The other 18 claims were not read again. The only miss left is CS-2026-00439.
 
 The new readings do not show that the reader got better. The pictures got easier: the first aerials left most walls standing, so these two claims no longer test a borderline "destroyed" home.
+
+**December 27:** the two 00439 pictures that show the back yard were redone to add the torn pool screen (task 11). Read three more times, the home is still read as minor (0.88 to 0.92): the reader counts the fence and the screen, so the count stays 57 of 60. The task 11 evidence agent is told to judge the house only.
 
 ### Original misses, kept on record
 
@@ -82,6 +84,7 @@ Nothing was regenerated during the first run. Jose then asked for the 00432 and 
 
 - **Water behind most homes, left as it is.** Many aerials put a canal or the sea next to the home, although `data/policies.json` marks only CS-2026-00434 as waterfront. The wind-or-flood question must be settled from the policy and storm data, never from these pictures.
 - **CS-2026-00432 back yard photo** was remade from the new "after" aerial and matches its damage, but it looks taken from the same side as the front photo, not from the back yard.
+- **CS-2026-00439 from above** shows two of the three fallen fence sections; the back fence photo shows all three.
 - **Redone photos.** The first seawall redo still showed the middle of the roof standing, so it took a second try with firmer wording.
 - **Indoor photos** are tied to the home only by what shows through a window, so "the same home" cannot really be checked.
 - **Clean pictures.** Sharp, well lit, and each edited from its "before". They say nothing about accuracy on real storm damage.
@@ -96,6 +99,7 @@ Nothing was regenerated during the first run. Jose then asked for the 00432 and 
 | 2026-12-26 | The 00432 and 00434 "after" aerials, the 00432 front photo and the 00434 seawall photo are redone. The original misses stay on record | Jose's choice: the homes must be unmistakably destroyed, with most walls down |
 | 2026-12-26 | The water behind the homes is left as it is, as a known limit | Jose's choice |
 | 2026-12-26 | The 00432 back yard photo is redone from the new "after" aerial | Jose's choice: the old one showed more walls standing |
+| 2026-12-27 | CS-2026-00439's aerial "after" and back fence photo are redone to show the torn pool screen | Jose's choice: the policyholder reports it and the estimate charges for it, but every picture showed it intact |
 
 The 00417 photo was renamed, not remade, so its prompts in `generation-log.json` still say "Roof from the street". The design screenshots in `docs/design` were not re-captured.
 

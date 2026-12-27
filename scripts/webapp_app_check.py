@@ -14,7 +14,8 @@ from pathlib import Path
 
 APP = "http://127.0.0.1:8000"
 SIGNED_IN = {"x-ms-client-principal-id": "check-azure"}
-DATA_FILES = {"policies.json", "storm.json", "benchmark-claims.json"}  # besides the pictures
+DATA_FILES = {"policies.json", "storm.json", "benchmark-claims.json", "estimates.json", "price-list.json",
+              "advance-schedule.json"}  # besides the pictures
 PICTURES = ("images/CS-*/aerial_*.jpg", "images/CS-*/photo_*.jpg")
 
 

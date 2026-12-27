@@ -8,15 +8,19 @@ from pathlib import Path
 from app.connector import ClaimsSystem
 from app.store.working_store import WorkingStore
 
-# The files of data\ uploaded with the app are these, storm.json, the aerial pictures and the sample photos
-# (.webappignore). The app never reads the benchmark answers.
+# The files of data\ uploaded with the app are these, storm.json, the pictures and sample photos, and the estimate,
+# price and advance files (.webappignore). The app never reads the benchmark answers.
 DATA = Path(__file__).parents[1] / "data"
 POLICIES = DATA / "policies.json"
 SAMPLE_CLAIMS = DATA / "benchmark-claims.json"  # the claims as the app sees them, without the answers
 
 
 def policies() -> list[dict]:
-    return json.loads(POLICIES.read_text(encoding="utf-8"))["policies"]
+    return _read(POLICIES.name)["policies"]
+
+
+def _read(name: str) -> dict:
+    return json.loads((DATA / name).read_text(encoding="utf-8"))
 
 
 @cache
@@ -30,6 +34,21 @@ def sample_claims() -> dict[str, dict]:
 def claim_numbers() -> dict[str, str]:
     """The 20 sample claims' own numbers, by policy."""
     return {policy_id: claim["claim_id"] for policy_id, claim in sample_claims().items()}
+
+
+@cache
+def estimate(estimate_id: str) -> dict:
+    return next(e for e in _read("estimates.json")["estimates"] if e["estimate_id"] == estimate_id)
+
+
+@cache
+def price_list() -> dict[str, dict]:
+    return {item["code"]: item for item in _read("price-list.json")["items"]}
+
+
+@cache
+def advance_schedule() -> dict:
+    return _read("advance-schedule.json")
 
 
 def load(claims: ClaimsSystem) -> None:

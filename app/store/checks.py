@@ -63,6 +63,13 @@ def check_working_store(store: WorkingStore, claims: ClaimsSystem) -> str:
             expect(names == wanted, f"{case['case_id']} has pictures {sorted(names)}")
         first = next(case for case in opened if case["pictures"])
         expect(store.case(first["case_id"]) == first, "a case didn't read back as it was stored")
+        # A case is saved again with its checklist and log, then put back as it was.
+        changed = {**first, "agent_log": ["setup check"]}
+        store.save_case(changed)
+        try:
+            expect(store.case(first["case_id"]) == changed, "a change to a case didn't save")
+        finally:
+            store.save_case(first)
         expect(
             all(imagery.picture(first["policy_id"], name, imagery.WIDTHS[0]) for name in imagery.AERIALS),
             f"the pictures of {first['case_id']} can't be made",

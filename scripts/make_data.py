@@ -313,7 +313,8 @@ p = make_policy(9, km=7.9, side=-1, coverage_a=420000, household=5)
 e = [line("EX-FENC", 48), line("EX-SCRN", 6), line("GN-DUMP", 1)]
 add_claim(9, p, "Standard", "Complete", "full", "none",
           "The fence is down along the back and the pool screen is torn.", True, [E, E, E, E, E],
-          est=e, contractor=CONTRACTORS[3], photos=[photo("Back fence", "Three fence sections flat on the ground")],
+          est=e, contractor=CONTRACTORS[3],
+          photos=[photo("Back fence", "Three fence sections flat on the ground, with the torn pool screen behind them")],
           amount=std_amount(e, p), amount_source="Submitted estimate is below the hurricane deductible",
           notes="The damage is real and covered, and the amount owed is zero because it is below the deductible. A person explains this.")
 
@@ -383,13 +384,16 @@ for n, km, side, sqft, hh, urg in ring_specs:
                           "next_action": "Hold the estimate for SIU review and request an independent estimate."},
               notes="Looks acceptable alone. Compared with the other three, the estimate is the same to the line for homes of very different sizes.")
 
-# 19. Standard, large and clean
+# 19. Standard, an estimate line that nothing else mentions. The key was changed on December 27, 2026, after the
+# first benchmark results: only the estimate mentions siding, so "unsure" is the correct outcome (decisions.md).
 p = make_policy(19, km=3.4, side=-1, coverage_a=465000, household=4, roof_sqft=2800)
 e = roof_estimate(2800, 0.75) + [line("EX-SIDE", 140)]
-add_claim(19, p, "Standard", "Complete", "full", "major",
-          "Big sections of roof are gone but we tarped it and the inside stayed dry. We're staying.", True, [E, E, E, E, E],
+add_claim(19, p, "Standard", "Incomplete", "none", "major",
+          "Big sections of roof are gone but we tarped it and the inside stayed dry. We're staying.", True, [E, E, U, E, E],
           est=e, contractor=CONTRACTORS[0], photos=[photo("Roof with tarp", "Tarp over most of the rear slope")],
-          amount=std_amount(e, p), amount_source="Submitted estimate checked against the price list, less the hurricane deductible")
+          next_action="Ask the contractor what siding the estimate charges for, or ask the policyholder for a photo of it.",
+          notes="Only the estimate mentions siding: the policyholder doesn't, and no picture shows it damaged. Changed "
+                "from established on December 27, 2026, after the first benchmark results.")
 
 # 20. Unlivable, advance above the batch limit
 p = make_policy(20, km=1.9, side=-1, coverage_a=380000, household=6, roof_sqft=2400)
@@ -487,9 +491,11 @@ dump("estimates.json", {"note": NOTE, "estimates": estimates})
 dump("price-list.json", {"note": NOTE, "over_price_rule": "A line is 'well above' when its unit price is more than 25% over the high.",
                          "items": [{"code": c, "description": d, "unit": u, "low": lo, "high": hi} for c, d, u, lo, hi in PRICES]})
 dump("advance-schedule.json", {"note": NOTE, "batch_approval_limit": BATCH_LIMIT, "tiers": ADVANCE})
-# A fence is a separate structure: the dwelling's level stays "none", but the aerial must show what the photo shows.
+# A fence and a pool screen are separate structures: the dwelling's level stays "none", but the aerial must show the
+# damage the policyholder reports to both. The pool screen was added on December 27, 2026.
 next(b for b in briefs if b["claim_id"] == "CS-2026-00439")["aerial_brief"] = (
-    "Roof and house intact. Three back fence sections flat on the ground. No other debris.")
+    "Roof and house intact. Three back fence sections flat on the ground. The screen of the pool enclosure is torn "
+    "open: several screen panels are ripped and hang loose from the frame. No other debris.")
 dump("image-briefs.json", {"note": NOTE + " What each made-up image must show, for creating the images in task 6.", "claims": briefs})
 dump("test-questions.json", {"note": NOTE, "pass_mark": "At least 27 of 30 handled as expected", "questions": Q})
 

@@ -11,6 +11,7 @@
 #   9. The database is serverless and its key sign-in is turned off.
 #  10. The claims system and the working store pass the store checks from this computer and from the web app,
 #      without a key. The same checks run in memory in scripts\check.ps1. They remove what they write.
+#  11. The evidence agent fills a sample claim's checklist from inside the web app, without a key (about $0.001).
 #
 # Run after `azd up`, in PowerShell from the repository folder:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\check-azure.ps1
@@ -153,6 +154,8 @@ Check 'Model replies to this computer, without a key' {
 Check 'Model replies to the web app, without a key' { Invoke-InWebApp 'webapp_model_check.py' }
 
 Check 'The app runs on the web app' { Invoke-InWebApp 'webapp_app_check.py' }
+
+Check 'The evidence agent fills a checklist from the web app, without a key' { Invoke-InWebApp 'check_checklist.py' }
 
 if ($script:failed) {
     Write-Output "$($script:failed) check(s) failed."

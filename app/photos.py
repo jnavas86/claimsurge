@@ -22,6 +22,11 @@ def picture(policy_id: str, name: str, width: int) -> bytes | None:
     return imagery.resized(_file(policy_id, name), width) if known else None
 
 
+def original(policy_id: str, name: str) -> bytes:
+    """One photo at full size, for the evidence agent to read."""
+    return _file(policy_id, name).read_bytes()
+
+
 def version(policy_id: str, name: str) -> str:
     return imagery.digest(_file(policy_id, name))
 

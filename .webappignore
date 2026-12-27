@@ -8,6 +8,9 @@
 !/data/policies.json
 !/data/storm.json
 !/data/benchmark-claims.json
+!/data/estimates.json
+!/data/price-list.json
+!/data/advance-schedule.json
 !/data/images/
 /data/images/*
 !/data/images/CS-*/
