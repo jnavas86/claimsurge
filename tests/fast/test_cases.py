@@ -13,13 +13,14 @@ from app.store import checks, working_store
 from tests.fake_cosmos import fake_claims_system
 
 MARISOL = "HO-3 884120"  # made up, as in the approved design
+DANA = {"x-claimsurge-person": "adjuster"}  # the desk adjuster, who is assigned the sample claims
 
 
 @pytest.fixture
 def demo(tmp_path):
     claims, database = fake_claims_system()
     store = working_store.in_memory()
-    with TestClient(create_app(True, tmp_path, claims, store)) as client:
+    with TestClient(create_app(True, tmp_path, claims, store), headers=DANA) as client:
         yield client, database, store
 
 
@@ -70,14 +71,15 @@ def test_pictures_are_sent_at_the_screen_size_and_kept_by_the_browser(demo):
 
 
 def test_a_home_without_imagery_has_no_pictures(demo):
-    client, *_ = demo
+    client, _, store = demo
     client.post("/api/storm")
-    listed = client.get("/api/cases").json()
-    assert {line["storm"] for line in listed} == {"Hurricane Calista"}
-    without = next(line for line in listed if not line["imagery"])
-    case = client.get(f"/api/cases/{without['case_id']}").json()
-    assert case["pictures"] == []
-    assert client.get(f"/api/cases/{case['case_id']}/pictures/aerial_before?width=344").status_code == 404
+    assert {line["storm"] for line in client.get("/api/cases").json()} == {"Hurricane Calista"}
+    assert sum(not case["pictures"] for case in store.cases()) == 109
+    # None of Dana's claims lacks imagery, so take Marisol's away.
+    case = store.case("CS-2026-00417")
+    store.save_case({**case, "pictures": []})
+    assert client.get("/api/cases/CS-2026-00417").json()["pictures"] == []
+    assert client.get("/api/cases/CS-2026-00417/pictures/aerial_before?width=344").status_code == 404
     assert client.get("/api/cases/CS-2026-99999").status_code == 404
 
 
@@ -85,7 +87,9 @@ def test_the_in_memory_stores_pass_the_store_checks():
     claims, store = in_memory(), working_store.in_memory()
     checks.check_claims_system(claims)
     checks.check_working_store(store, claims)
+    checks.check_access_log(store)
     assert store.cases() == [] and claims.claims() == [], "the checks left records behind"
+    assert store.access_log() == [], "the checks left records behind"
 
 
 def test_the_store_check_leaves_cases_that_were_there_before(demo):

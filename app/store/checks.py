@@ -84,6 +84,26 @@ def check_working_store(store: WorkingStore, claims: ClaimsSystem) -> str:
     return f"{len(opened)} cases for {path['name']}, {pictured} with pictures; the claims system was not written to"
 
 
+def check_access_log(store: WorkingStore) -> str:
+    """Capability 7: the access log takes an entry and gives it back. It removes what it adds."""
+    case_id = f"SETUP-CHECK-{uuid.uuid4().hex[:8]}"
+    entry = {
+        "case_id": case_id,
+        "at": "2026-10-08T12:00:00+00:00",
+        "who": "Setup check",
+        "role": "setup check",
+        "outcome": "opened",
+        "reason": None,
+    }
+    try:
+        store.log_access(entry)
+        [logged] = [each for each in store.access_log() if each["case_id"] == case_id]
+        expect(logged == {**entry, "id": logged["id"]}, "an access log entry didn't read back as it was stored")
+    finally:
+        store.remove_access_log(case_id)
+    return "the access log took an entry and gave it back"
+
+
 def check_policyholder_answers(store: WorkingStore, claims: ClaimsSystem) -> str:
     """Capability 2: confirming damage files a claim through the connector, and "no damage" writes nothing to the
     claims system. It opens cases of its own, for a home outside the storm's path, and removes them and the claim."""

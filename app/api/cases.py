@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from app import cases, claim_queue, storm
+from app import access, cases, claim_queue, storm
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem, imagery
 from app.store.working_store import WorkingStore
@@ -18,6 +18,36 @@ def working_store(request: Request) -> WorkingStore:
     if store is None:
         raise HTTPException(503, "The working store isn't set up here. Run azd up first.")
     return store
+
+
+def acting_as(request: Request) -> dict | None:
+    """The made-up person the viewer is acting as: a header on the screens' requests. A picture's address says it with
+    `as`, since an <img> can't send a header. Only reading takes that form, so another website can't make up a change
+    with a link or a form."""
+    in_address = request.query_params.get("as") if request.method == "GET" else None
+    return access.person(request.headers.get("x-claimsurge-person") or in_address)
+
+
+def admit(request: Request, case: dict, via: str) -> None:
+    """Lets the person acting see the case, or refuses and says why. Each open of the case or the phone view is logged,
+    and so is every refusal. Pictures and photos are part of that open."""
+    who, now = acting_as(request), request.app.state.now()
+    refused = access.refusal(case, who, now, via)
+    if refused or via != "file":
+        access.record(working_store(request), case["case_id"], who, now, refused)
+    if refused:
+        raise HTTPException(403, refused)
+
+
+def only_who_may_open(request: Request) -> None:
+    """Checks every address with a case number in it. main.py puts this on the whole app, so none is missed."""
+    case_id = request.path_params.get("case_id")
+    if case_id is None:
+        return
+    case = working_store(request).case(case_id)
+    if case is None:
+        return  # the address's own code answers that there is no such case
+    admit(request, case, "case" if request.url.path.endswith(f"/cases/{case_id}") else "file")
 
 
 def _status(claims: ClaimsSystem, store: WorkingStore) -> dict:
@@ -55,17 +85,25 @@ def load_storm(
 
 
 @router.get("/cases")
-def case_list(store: WorkingStore = Depends(working_store)) -> list[dict]:
-    """One line for each case, in the adjuster's queue order. A case's details and pictures are read when it is
-    opened."""
-    return claim_queue.lines(store.cases())
+def case_list(request: Request, store: WorkingStore = Depends(working_store)) -> list[dict]:
+    """One line for each claim assigned to the person acting, in the adjuster's queue order. No one else's is listed.
+    A case's details and pictures are read when it is opened."""
+    who, now = acting_as(request), request.app.state.now()
+    every = store.cases()
+    theirs = [case for case in every if access.refusal(case, who, now) is None]
+    if every and not theirs:
+        raise HTTPException(403, "No claims are assigned to you now.")
+    return claim_queue.lines(theirs)
 
 
-def picture_links(case: dict) -> list[dict]:
-    """The case's pictures, each with its address."""
+def picture_links(case: dict, person: str = "adjuster") -> list[dict]:
+    """The case's pictures, each with its address. The address says who is looking, since an <img> can't."""
     address = f"/api/cases/{case['case_id']}/pictures"
     return [
-        {**picture, "url": f"{address}/{picture['name']}?v={imagery.version(case['policy_id'], picture['name'])}"}
+        {
+            **picture,
+            "url": f"{address}/{picture['name']}?v={imagery.version(case['policy_id'], picture['name'])}&as={person}",
+        }
         for picture in case["pictures"]
     ]
 

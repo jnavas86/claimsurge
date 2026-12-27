@@ -3,8 +3,8 @@ import { getCase, type Case, type Picture } from './api';
 import { capitalized, day, money } from './format';
 import { EvidenceStatus, UrgencyLabel } from './labels';
 import { useLinkStyles } from './links';
+import { LoadFailure } from './LoadFailure';
 import { usePageStyles } from './pageStyles';
-import { ScreenError } from './states';
 import { color, PHONE } from './theme';
 import { useLoad } from './useLoad';
 
@@ -61,7 +61,7 @@ export function CaseView({ caseId }: { caseId: string }) {
   const styles = useStyles();
   const page = usePageStyles();
   const link = useLinkStyles();
-  const { data: found, failed, retry } = useLoad(() => getCase(caseId), caseId);
+  const { data: found, failed, error, retry } = useLoad(() => getCase(caseId), caseId);
 
   return (
     <div className={mergeClasses(page.main, styles.column)} aria-busy={!found && !failed}>
@@ -85,7 +85,7 @@ export function CaseView({ caseId }: { caseId: string }) {
         )}
       </div>
       {failed ? (
-        <ScreenError message={`Case ${caseId} couldn’t be read.`} onRetry={retry} />
+        <LoadFailure error={error} message={`Case ${caseId} couldn’t be read.`} onRetry={retry} />
       ) : !found ? (
         <Skeleton aria-label="Loading">
           <SkeletonItem className={styles.title} />

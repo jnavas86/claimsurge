@@ -17,6 +17,7 @@
 > Each claim can get a checklist of five conditions with their evidence, and an amount with its source. Rules decide what they can, and one agent with no tools reads the pictures and uploads. On the 20 made-up benchmark claims, four conditions were right on all 20 and "the amount is right" on 18 or 19, after one picture and one expected answer were changed ([benchmark, not a blind test](docs/evaluation/checklist-benchmark.md); `python -m tests.model.score_checklist` re-runs it, about $0.01). No screen shows it yet.
 > A coordinator agent chooses each claim's next step and asks a specialist. Every step is logged with whether a rule or an agent decided it, why and its cost, and no agent has a tool that approves, denies, reduces or pays. Two sample claims took under 20 seconds and $0.001 each ([both logs side by side](docs/evaluation/coordinator.md); `python -m tests.model.work_claims CS-2026-00435 CS-2026-00440` re-runs them). No screen starts it yet.
 > The insurer's claims system is a stand-in in Azure Cosmos DB, without keys, reached only through one connector. Its records are listed at `/claims-system`.
+> The desk adjuster opens only the claims assigned to her, for 30 days, and every open and refusal is logged. To see a refusal, end the address with `#CS-2026-01001`, a case that isn't hers.
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
 
@@ -45,6 +46,10 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 **Claims are routed by urgency and evidence.** Each claim is labeled Destroyed, Unlivable or Standard, and its evidence Complete or Incomplete. The adjuster's queue puts the most urgent claims that are ready to decide first, with what there is to decide. For the demo, the supervisor can play the other sample policyholders' answers, each marked as simulated, so the queue fills.
 
 ![The adjuster's queue: claims ready to decide, the most urgent first, each with its labels and amount](docs/screenshots/task-13/desktop-queue-top.png)
+
+**Adjusters see only their claims, for a limited time.** The list holds only the adjuster's own claims. Opening any other, or one whose assignment has ended, is refused. Every open and refusal is logged with who and when. The demo's rules apply to the made-up person you choose to act as.
+
+![A refused claim: CS-2026-01001 isn't assigned to Dana Whitfield, so it can't be opened](docs/screenshots/task-15/desktop-case-refused.png)
 
 <!-- One line per capability, added as each task is merged, each with one screenshot. -->
 

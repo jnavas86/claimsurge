@@ -13,13 +13,15 @@ from tests.fake_cosmos import fake_claims_system
 
 CASE = "CS-2026-00417"  # Marisol Vega's, the demo's policyholder
 PHOTOS = ["photo_roof-from-the-back-yard", "photo_living-room-ceiling"]
+MARISOL = {"x-claimsurge-person": "policyholder"}
+DANA = {"x-claimsurge-person": "adjuster"}
 
 
 @pytest.fixture
 def demo(tmp_path):
     claims, database = fake_claims_system()
     store = working_store.in_memory()
-    with TestClient(create_app(True, tmp_path, claims, store)) as client:
+    with TestClient(create_app(True, tmp_path, claims, store), headers=MARISOL) as client:
         yield client, claims, database, store
 
 
@@ -95,8 +97,8 @@ def test_confirming_damage_files_the_claim_and_says_what_happens_next(stormed):
     assert_from_the_assistant(next_steps)
     assert f"filed claim {CASE}" in text(next_steps) and "Next," in text(next_steps)
 
-    listed = {line["case_id"]: line["status"] for line in client.get("/api/cases").json()}
-    assert listed[CASE] == "filed" and list(listed.values()).count("open") == 128
+    listed = {line["case_id"]: line["status"] for line in client.get("/api/cases", headers=DANA).json()}
+    assert listed[CASE] == "filed" and list(listed.values()).count("open") == 19
     assert client.post("/api/policyholder/answer", json={"damaged": False}).status_code == 409
     assert len(claims.claims()) == 1
 
