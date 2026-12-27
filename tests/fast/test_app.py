@@ -32,3 +32,15 @@ def test_outside_local_mode_every_request_needs_sign_in(screens, method, path):
     client = TestClient(create_app(local_mode({}), screens))
     assert client.request(method, path).status_code == 401
     assert client.request(method, path, headers=SIGNED_IN).status_code in (200, 204)
+
+
+def test_the_screens_script_is_sent_compressed(screens):
+    script = b"const words = 'made up';\n" * 5000
+    (screens / "assets").mkdir()
+    (screens / "assets" / "index.js").write_bytes(script)
+    client = TestClient(create_app(False, screens))  # hosted, with the sign-in check in front
+
+    reply = client.get("/assets/index.js", headers={**SIGNED_IN, "Accept-Encoding": "gzip"})
+
+    assert reply.headers["content-encoding"] == "gzip"
+    assert reply.content == script

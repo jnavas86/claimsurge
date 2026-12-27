@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -39,6 +40,10 @@ def create_app(
             if not request.headers.get("x-ms-client-principal-id"):
                 return PlainTextResponse("Sign in to use ClaimSurge.", status_code=401)
             return await call_next(request)
+
+    # Sends the screens' script and the data compressed, for the free plan's data limit. It leaves JPEG pictures
+    # as they are. Level 6 makes the script as small as the highest level does, in less processor time.
+    app.add_middleware(GZipMiddleware, compresslevel=6)
 
     app.include_router(demo.router, prefix="/api")
     app.include_router(claims_system.router, prefix="/api")

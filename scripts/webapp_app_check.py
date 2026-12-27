@@ -64,6 +64,9 @@ try:
     assert status == 200 and "<title>ClaimSurge</title>" in page, f"signed in, no screens (status {status})"
     script = re.search(r'src="(/assets/[^"]+\.js)"', page)
     assert script and get(script[1], SIGNED_IN)[0] == 200, "the screens' script doesn't load"
+    request = urllib.request.Request(APP + script[1], headers={**SIGNED_IN, "Accept-Encoding": "gzip"})
+    with urllib.request.urlopen(request, timeout=30) as reply:
+        assert reply.headers["Content-Encoding"] == "gzip", "the screens' script isn't sent compressed"
     assert get("/api/roles", SIGNED_IN)[0] == 200, "the roles don't load"
     status, storm = get("/api/storm", SIGNED_IN)
     assert status == 200 and '"homes_in_path":129' in storm, f"the storm doesn't read (status {status})"
@@ -71,6 +74,6 @@ try:
     assert not extra, f"data files that shouldn't be on the web app: {extra[:5]}"
     refusal = start_in_local_mode()
     assert refusal.returncode and "refuses to start" in refusal.stderr, f"local mode was not refused: {refusal.stderr[-300:]}"
-    print("OK the screens load for signed-in visitors only, local mode is refused, and only the app's data is here")
+    print("OK screens load compressed, for signed-in visitors only; local mode is refused; only the app's data is here")
 except Exception as error:
     print(f"ERROR {error}")

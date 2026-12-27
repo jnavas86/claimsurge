@@ -95,6 +95,7 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-26 | The stand-in imagery source sits with the connector (`app/connector/imagery.py`), with made-up capture dates of September 2 and October 9 | The spec reaches every insurer system through the connector. The dates are the approved design's |
 | 2026-12-26 | Besides `policies.json`, the web app now gets `storm.json`, `benchmark-claims.json` (the sample claims as the app sees them) and the 40 aerial pictures. The answers, readings and prompts are never uploaded, and `check-azure.ps1` checks that on the web app | The storm, the sample claim numbers and the pictures are needed there. This replaces the "only file" part of the decision on `policies.json` |
 | 2026-12-26 | The store checks are in `app/store/checks.py`. `check.ps1` runs them in memory, and `check-azure.ps1` runs them on the real databases from inside the web app, where they remove what they add | The task asks for the checks to be written once |
+| 2026-12-26 | The app compresses what it sends (gzip, level 6), except the pictures, which are already compressed. A first visit that opens one case sends 383 KB on a phone and 209 KB on a desktop, down from 752 and 578 KB | Jose's choice: the free plan sends at most 165 MB a day. The screens' script goes from 499 KB to 148 KB, for about 35 ms of processor time |
 
 ## Open risks
 
@@ -105,7 +106,7 @@ Both belong to the subscription, not to this project. Neither is changed, disabl
 **The free plan.** A cost rule turned off Always On and moved the plan from B1 to Free (F1) at 06:39 UTC on December 25 and 06:38 UTC on December 26 (00:38 US Central). The hosted demo now runs on Free, so judges may see:
 
 - About a minute's wait on the first visit after 20 quiet minutes (58 s, one measurement). Task 18 adds a check that keeps the app awake during the judging days.
-- Error 403 on every visit until midnight UTC, if 60 CPU-minutes or 165 MB sent are passed in a day ([quotas](https://learn.microsoft.com/azure/app-service/web-sites-monitor), [limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits), [Always On](https://learn.microsoft.com/azure/app-service/configure-common)). A first view of the claims list sends 0.6 MB, so about 270 fit. Pictures and agents, still to come, will use more, so measure again as they land.
+- Error 403 on every visit until midnight UTC, if 60 CPU-minutes or 165 MB sent are passed in a day ([quotas](https://learn.microsoft.com/azure/app-service/web-sites-monitor), [limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits), [Always On](https://learn.microsoft.com/azure/app-service/configure-common)). A first view of the claims list sends about 160 KB, and a first visit that opens one case with pictures 210 to 380 KB, so at least 400 fit. Agents, still to come, will use more, so measure again as they land.
 
 Microsoft offers the plan for development and testing only.
 
