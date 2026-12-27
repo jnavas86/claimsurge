@@ -112,6 +112,7 @@ function ClaimRow({ claim, policy }: { claim: Claim; policy?: Policy }) {
       status={status}
       details={[
         `${claim.claim_id} on policy ${claim.policy_id}, loss on ${day(claim.loss_date)}, filed ${moment(claim.filed_at)}`,
+        ...(claim.description.startsWith('Simulated answer') ? ['Simulated answer, played by the demo control'] : []),
         ...claim.decisions.map(
           (d) => `${capitalized(d.outcome)} ${money(d.amount)} by ${d.decided_by}, ${moment(d.decided_at)}`,
         ),

@@ -7,6 +7,7 @@ Run:
 Screenshots go to test-results\\screenshots, or to the folder named in CLAIMSURGE_SCREENSHOTS.
 """
 
+import json
 import os
 import re
 import socket
@@ -16,13 +17,17 @@ import threading
 import time
 import urllib.request
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import uvicorn
 from playwright.sync_api import expect, sync_playwright
 
 from app import sample_data
+from app.agents.evidence import Reading
+from app.api import demo
 from app.connector import APPROVED
+from app.findings import Findings
 from app.main import create_app
 from app.store import working_store
 from tests.fake_cosmos import fake_claims_system
@@ -60,6 +65,7 @@ def url():
     env = {**os.environ, "CLAIMSURGE_LOCAL_MODE": "1"}
     env.pop("WEBSITE_SITE_NAME", None)
     env.pop("COSMOS_ENDPOINT", None)
+    env.pop("FOUNDRY_PROJECT_ENDPOINT", None)  # no model is ever called here
     server = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port), "--log-level", "warning"],
         cwd=ROOT,
@@ -86,12 +92,39 @@ def free_port():
         return free.getsockname()[1]
 
 
+class RecordedAgent:
+    """Answers as the evidence agent did in task 11's benchmark, so no model is called."""
+
+    def __init__(self):
+        results = json.loads((ROOT / "docs" / "evaluation" / "checklist-results.json").read_text(encoding="utf-8"))
+        self.claims = results["runs"][0]["claims"]
+
+    async def read(self, claim):
+        findings = Findings.model_validate(self.claims[claim.claim_id]["findings"])
+        usage = {"input_token_count": 3600, "output_token_count": 430}
+        return Reading(findings, "recorded", "gpt-6-luna", 0.1, usage)
+
+
+class SilentAgent:
+    """An evidence agent that never answers."""
+
+    async def read(self, claim):
+        return Reading(None, "recorded", "gpt-6-luna", 0.1, {}, "TimeoutError: made up")
+
+
 @pytest.fixture
-def insurer():
+def agent():
+    """The evidence agent the app in `insurer` calls. A test can put another in `.reader`, or None."""
+    return SimpleNamespace(reader=RecordedAgent())
+
+
+@pytest.fixture
+def insurer(agent):
     """The app in local mode, so a test can write into its claims system and see what it served."""
     claims, _ = fake_claims_system()
     sample_data.load(claims)
     app = create_app(True, claims=claims, store=working_store.in_memory())
+    app.dependency_overrides[demo.evidence_agent] = lambda: agent.reader
     served = []
 
     @app.middleware("http")
@@ -445,3 +478,140 @@ def test_storm_and_case_errors_with_a_way_out(page, insurer, size):
     page.unroute("**/api/storm")
     page.get_by_role("button", name="Load the storm").click()
     expect(page.get_by_text("cases opened")).to_be_visible()
+
+
+def demo_control(page):
+    return page.get_by_role("region", name="Demo control")
+
+
+def hold_step(page, number):
+    """Holds the demo control's `number`th step until the test lets it go. Returns the steps sent and the held."""
+    sent, held = [], []
+
+    def step(route):
+        if route.request.method != "POST":
+            return route.continue_()
+        sent.append(route)
+        if len(sent) == number:
+            held.append(route)
+        else:
+            route.continue_()
+
+    page.route("**/api/demo/sample-answers**", step)
+    return sent, held
+
+
+def shot_down_to(page, size, name, last):
+    """A screenshot from the top of the page to the bottom of `last`, without the long list below it."""
+    page.mouse.move(0, 0)
+    page.evaluate("document.fonts.ready.then(() => window.scrollTo(0, 0))")
+    end = last.bounding_box()
+    clip = {"x": 0, "y": 0, "width": SIZES[size][0], "height": end["y"] + end["height"] + 48}
+    page.screenshot(path=SHOTS / f"{size}-{name}.png", full_page=True, clip=clip)
+
+
+def test_the_demo_control_fills_the_queue(page, insurer, size):
+    url, claims, _ = insurer
+    page.goto(url)
+    page.request.post(f"{url}/api/storm")
+    photos = ["photo_roof-from-the-back-yard", "photo_living-room-ceiling"]
+    page.request.post(f"{url}/api/policyholder/answer", data={"damaged": True, "livable": False, "photos": photos})
+    switch_to(page, "Supervisor")
+    control = demo_control(page)
+    expect(control.get_by_role("button", name="Play the sample answers")).to_be_visible()
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "supervisor-demo-control")
+
+    _, held = hold_step(page, 3)
+    control.get_by_role("button", name="Play the sample answers").click()
+    expect(control.get_by_role("status")).to_contain_text("Claim 3 of 19.")
+    expect(control.get_by_role("button", name="Playing the sample answers…")).to_be_visible()
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "supervisor-demo-running")
+
+    switch_to(page, "Desk adjuster")  # the control carries on, and the queue fills
+    working = page.get_by_role("main").get_by_role("status")
+    expect(working).to_contain_text("2 of 19 done")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "queue-filling", full_page=False)
+    held[0].continue_()
+    expect(working).to_be_hidden(timeout=30000)
+
+    ready = page.get_by_role("region", name="Ready for your decision").get_by_role("listitem")
+    for words in ("Yuki Marsh", "Destroyed", "Evidence complete", "Policy limit: $290,000", "simulated answer"):
+        expect(ready.nth(0)).to_contain_text(words)
+    for words in ("Marisol Vega", "Unlivable", "Evidence incomplete", "Living-expense advance: $2,400"):
+        expect(ready.nth(1)).to_contain_text(words)
+    expect(ready.nth(1)).not_to_contain_text("simulated")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot_down_to(page, size, "queue", page.get_by_role("region", name="Not ready yet"))
+    shot(page, size, "queue-top", full_page=False)
+
+    ready.nth(0).get_by_role("link").click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Yuki Marsh")
+    for words in ("Destroyed", "Evidence complete", "Simulated answer, played by the demo control."):
+        expect(page.get_by_role("main")).to_contain_text(words)
+    pictures_shown(page)
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "case-labels", full_page=False)
+
+    switch_to(page, "Supervisor")
+    expect(control.get_by_role("status")).to_have_text("All the sample answers are in.")
+    expect(control).to_contain_text("19 claims checked, $")
+    expect(control).to_contain_text("1 sample policyholder hasn’t been reached")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "supervisor-demo-done")
+
+    filed = claims.claims()
+    assert len(filed) == 19 and sum(c["description"].startswith("Simulated answer") for c in filed) == 18
+    page.goto(f"{url}/claims-system")
+    expect(page.get_by_text("Simulated answer, played by the demo control").first).to_be_visible()
+
+
+def test_a_reset_stops_the_demo_control(page, insurer):
+    url, claims, _ = insurer
+    page.goto(url)
+    page.request.post(f"{url}/api/storm")
+    switch_to(page, "Supervisor")
+    control = demo_control(page)
+    sent, held = hold_step(page, 1)
+    control.get_by_role("button", name="Play the sample answers").click()
+    expect(control.get_by_role("status")).to_contain_text("Claim 1 of 18.")
+
+    page.get_by_role("button", name="Reset demo").click()
+    expect(page.get_by_role("status").filter(has_text="Demo reset.")).to_be_visible()
+    held[0].continue_()
+
+    expect(control).to_contain_text("Load the storm first.")
+    page.wait_for_timeout(1000)
+    assert len(sent) == 1 and claims.claims() == [], "it carried on after the reset"
+
+
+def test_the_demo_control_says_what_is_wrong(page, insurer, agent, size):
+    url, _, _ = insurer
+    page.goto(url)
+    page.request.post(f"{url}/api/storm")
+    agent.reader = None
+    switch_to(page, "Supervisor")
+    control = demo_control(page)
+    expect(control).to_contain_text("The evidence agent isn’t connected here")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "supervisor-demo-not-connected")
+
+    agent.reader = SilentAgent()
+    page.reload()
+    control.get_by_role("button", name="Play the sample answers").click()
+    expect(control.get_by_role("alert")).to_have_text("The evidence agent gave no answer for 3 claims. Try again.")
+    expect(control.get_by_role("button", name="Play the sample answers")).to_be_visible()
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "supervisor-demo-no-answer")
+
+    page.route("**/api/demo/sample-answers**", lambda route: route.abort())
+    control.get_by_role("button", name="Play the sample answers").click()
+    expect(control.get_by_role("alert")).to_have_text("That didn’t work. Try again.")
+    page.reload()
+    expect(control.get_by_role("alert")).to_contain_text("The demo control couldn’t be read.")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    page.unroute("**/api/demo/sample-answers**")
+    control.get_by_role("button", name="Try again").click()
+    expect(control.get_by_role("button", name="Play the sample answers")).to_be_visible()

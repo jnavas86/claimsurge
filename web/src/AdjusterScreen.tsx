@@ -2,26 +2,45 @@ import { createCustomFocusIndicatorStyle, makeStyles, mergeClasses, shorthands, 
 import { useEffect, useRef } from 'react';
 import { getCases, type CaseLine } from './api';
 import { CaseView } from './CaseView';
+import { money } from './format';
+import { evidenceColor, UrgencyLabel, WorkingDot } from './labels';
 import { useLinkStyles } from './links';
 import { usePageStyles } from './pageStyles';
+import { useSampleAnswers } from './sampleAnswers';
 import { ScreenError } from './states';
-import { color } from './theme';
+import { color, PHONE } from './theme';
 import { useAddressHash } from './useAddressHash';
 import { useLoad } from './useLoad';
 
+// The queue's parts, in the order the app sends them.
+const PARTS: { group: CaseLine['group']; title: string }[] = [
+  { group: 'ready', title: 'Ready for your decision' },
+  { group: 'not_ready', title: 'Not ready yet' },
+  { group: 'unchecked', title: 'Not checked yet' },
+  { group: 'no_claim', title: 'No claim filed' },
+];
+
 const useStyles = makeStyles({
   gray: { color: color.gray },
+  working: { display: 'flex', alignItems: 'center', gap: '10px', color: color.gray },
+  queue: { display: 'flex', flexDirection: 'column', gap: '56px', marginTop: '32px' },
+  heading: { display: 'flex', alignItems: 'baseline', gap: '12px' },
+  count: { fontSize: '13px', color: color.gray },
   list: { listStyleType: 'none', margin: 0, padding: 0, marginTop: '8px' },
-  // The design's row, as one link: a title, its detail lines and a hairline below.
+  // The design's row, as one link: a dot, a title, its detail lines, the status at the right and a hairline below.
+  // On a phone the status goes under the details, so the name keeps the width.
   row: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
+    display: 'grid',
+    gridTemplateColumns: '10px minmax(0, 1fr) auto',
+    gridTemplateAreas: '"dot title status" ". details details"',
+    columnGap: '16px',
+    rowGap: '4px',
     padding: '20px 0',
     borderBottom: `1px solid ${color.hairline}`,
     color: color.ink,
     textDecorationLine: 'none',
-    ':hover > span:first-child': { textDecorationLine: 'underline' },
+    ':hover > span:nth-child(2) > span:first-child': { textDecorationLine: 'underline' },
+    [PHONE]: { gridTemplateColumns: '10px minmax(0, 1fr)', gridTemplateAreas: '"dot title" ". details" ". status"' },
     ...createCustomFocusIndicatorStyle({
       outlineStyle: 'solid',
       outlineWidth: '2px',
@@ -30,8 +49,13 @@ const useStyles = makeStyles({
       ...shorthands.borderRadius('16px'),
     }),
   },
+  dot: { gridArea: 'dot', width: '10px', height: '10px', marginTop: '7px', ...shorthands.borderRadius('999px') },
+  title: { gridArea: 'title', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' },
+  status: { gridArea: 'status', fontSize: '13px', color: color.gray },
+  details: { gridArea: 'details', display: 'flex', flexDirection: 'column', gap: '4px' },
   name: { fontSize: '16px', fontWeight: 500 },
   detail: { fontSize: '14px', color: color.gray },
+  decide: { fontSize: '14px' },
   small: { fontSize: '13px', color: color.gray },
   block: { height: '64px', marginBottom: '16px', ...shorthands.borderRadius('16px') },
 });
@@ -39,10 +63,13 @@ const useStyles = makeStyles({
 export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => void }) {
   const styles = useStyles();
   const page = usePageStyles();
-  const { data: cases, failed, retry } = useLoad(getCases);
+  const run = useSampleAnswers();
+  // Read again after each claim the demo control checks, so the queue fills while you watch.
+  const { data: cases, failed, retry } = useLoad(getCases, '', run.done);
   const caseId = useAddressHash();
   const listPosition = useRef(0);
   const closed = cases?.filter((line) => line.status === 'closed').length ?? 0;
+  const claims = cases?.some((line) => line.group !== 'no_claim');
 
   // A case opens at its top, and going back returns to the same place in the list.
   useEffect(() => {
@@ -70,11 +97,20 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
                 {cases.length - closed} cases are open for {cases[0].storm}.
                 {closed > 0 && ` ${closed} closed with no damage.`}
               </p>
-              <ul className={styles.list} onClick={() => (listPosition.current = window.scrollY)}>
-                {cases.map((line) => (
-                  <Row key={line.case_id} line={line} />
+              {run.running && (
+                <p className={styles.working} role="status">
+                  <WorkingDot />
+                  The demo control is checking sample claims: {run.done} of {run.total} done.
+                </p>
+              )}
+              {!claims && (
+                <p className={styles.gray}>Claims will appear here once their policyholders confirm damage.</p>
+              )}
+              <div className={styles.queue} onClick={() => (listPosition.current = window.scrollY)}>
+                {PARTS.map(({ group, title }) => (
+                  <Part key={group} title={title} lines={cases.filter((line) => line.group === group)} />
                 ))}
-              </ul>
+              </div>
             </>
           ) : (
             <NoStorm onSwitch={onSwitch} />
@@ -102,23 +138,67 @@ function NoStorm({ onSwitch }: { onSwitch: (roleId: string) => void }) {
   );
 }
 
+function Part({ title, lines }: { title: string; lines: CaseLine[] }) {
+  const styles = useStyles();
+  const page = usePageStyles();
+  if (!lines.length) return null;
+  return (
+    <section aria-label={title}>
+      <div className={styles.heading}>
+        <h2 className={page.section}>{title}</h2>
+        <span className={styles.count}>{lines.length}</span>
+      </div>
+      <ul className={styles.list}>
+        {lines.map((line) => (
+          <Row key={line.case_id} line={line} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** What an adjuster can decide now, with its amount. Otherwise why there's nothing to decide yet. */
+function toDecide({ group, ready, amount, why_no_amount }: CaseLine) {
+  if (ready === 'adjuster_review') return 'A coverage question for you to decide';
+  if (group === 'ready' && amount !== null) {
+    if (ready === 'advance') return `Living-expense advance: ${money(amount)}`;
+    if (ready === 'policy_limit') return `Policy limit: ${money(amount)}`;
+    return amount ? `Repair: ${money(amount)}` : 'Repair: $0, below the deductible';
+  }
+  return why_no_amount;
+}
+
+/** The claim's or case's state, after its number. */
+function note({ group, status, imagery, simulated }: CaseLine) {
+  if (status === 'closed') return 'Closed, no damage reported';
+  if (group === 'no_claim') return imagery ? 'Aerial imagery received' : 'Aerial imagery not received yet';
+  return simulated ? 'Claim filed, simulated answer' : 'Claim filed';
+}
+
 function Row({ line }: { line: CaseLine }) {
   const styles = useStyles();
+  const decide = toDecide(line);
   return (
     <li>
       <a href={`#${line.case_id}`} className={styles.row}>
-        <span className={styles.name}>{line.holder}</span>
-        <span className={styles.detail}>
-          {line.address}, {line.town}
+        <span
+          className={styles.dot}
+          style={{ backgroundColor: line.evidence ? evidenceColor(line.evidence) : 'transparent' }}
+          aria-hidden="true"
+        />
+        <span className={styles.title}>
+          <span className={styles.name}>{line.holder}</span>
+          {line.urgency && <UrgencyLabel urgency={line.urgency} />}
         </span>
-        <span className={styles.small}>
-          {line.case_id} ·{' '}
-          {line.status === 'closed'
-            ? 'Closed, no damage reported'
-            : line.imagery
-              ? 'Aerial imagery received'
-              : 'Aerial imagery not received yet'}
-          {line.status === 'filed' && ' · Claim filed'}
+        {line.evidence && <span className={styles.status}>Evidence {line.evidence.toLowerCase()}</span>}
+        <span className={styles.details}>
+          <span className={styles.detail}>
+            {line.address}, {line.town}
+          </span>
+          {decide && <span className={line.group === 'ready' ? styles.decide : styles.detail}>{decide}</span>}
+          <span className={styles.small}>
+            {line.case_id} · {note(line)}
+          </span>
         </span>
       </a>
     </li>

@@ -26,6 +26,7 @@ export type Claim = {
   claim_id: string;
   policy_id: string;
   loss_date: string;
+  description: string;
   filed_at: string;
   decisions: Decision[];
   payment_requests: PaymentRequest[];
@@ -33,6 +34,8 @@ export type Claim = {
 
 // The storm and the cases it opens, from ClaimSurge's own working store.
 export type Storm = { name: string; landfall: string; category: number; homes_in_path: number; cases: number };
+export type Urgency = 'Destroyed' | 'Unlivable' | 'Standard';
+export type Evidence = 'Complete' | 'Incomplete';
 export type CaseLine = {
   case_id: string;
   holder: string;
@@ -41,6 +44,14 @@ export type CaseLine = {
   storm: string;
   imagery: boolean;
   status: 'open' | 'filed' | 'closed'; // filed or closed once the policyholder has answered
+  group: 'ready' | 'not_ready' | 'unchecked' | 'no_claim'; // the queue's part it belongs in
+  // Filled once a filed claim's checklist has been worked.
+  urgency: Urgency | null;
+  evidence: Evidence | null;
+  ready: 'policy_limit' | 'full' | 'advance' | 'adjuster_review' | 'none' | null;
+  amount: number | null;
+  why_no_amount: string | null;
+  simulated: boolean; // the answer was played by the supervisor's demo control
 };
 export type Picture = { name: 'aerial_before' | 'aerial_after'; taken: string; url: string };
 export type Case = {
@@ -49,8 +60,22 @@ export type Case = {
   km_from_storm_center: number;
   policy: Policy;
   pictures: Picture[];
-  answer?: { damaged: boolean; livable: boolean | null };
+  answer?: { damaged: boolean; livable: boolean | null; simulated?: boolean };
+  urgency: Urgency | null;
+  evidence: Evidence | null;
 };
+
+// The supervisor's demo control, which plays the sample policyholders' answers.
+export type SampleAnswers = {
+  connected: boolean; // the evidence agent can be called
+  cases: number;
+  to_play: number;
+  to_do: number; // claims still to answer for or check
+  checked: number;
+  not_reached: number;
+  cost_usd: number;
+};
+export type Worked = { claim: { case_id: string; holder: string; answered: boolean } | null };
 
 export async function call(path: string, init?: RequestInit) {
   const response = await fetch(`/api/${path}`, init);
@@ -76,3 +101,8 @@ export const getCase = async (caseId: string): Promise<Case> =>
 export const resetDemo = async () => {
   await call('reset', { method: 'POST' });
 };
+
+export const getSampleAnswers = async (): Promise<SampleAnswers> => (await call('demo/sample-answers')).json();
+
+export const workOnNextSampleAnswer = async (after: string): Promise<Worked> =>
+  (await call(`demo/sample-answers?after=${encodeURIComponent(after)}`, { method: 'POST' })).json();

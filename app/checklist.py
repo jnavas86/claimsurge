@@ -1,13 +1,17 @@
-"""The claim's checklist: five conditions, each with its evidence, and the amount with its source and working.
+"""The claim's checklist: five conditions, each with its evidence, the amount with its source and working, and
+the claim's urgency and evidence labels.
 
-Ordinary code decides every status, from the claim's records and from what the evidence agent saw in the
-pictures and uploads (app/findings.py). Nothing here calls a model, approves or denies.
+Ordinary code decides every status and label, from the claim's records and from what the evidence agent saw in
+the pictures and uploads (app/findings.py). Nothing here calls a model, approves or denies.
 """
 
 from app.claim_file import ClaimFile
 from app.findings import Findings
 
 ESTABLISHED, UNSURE, MISSING = "established", "unsure", "missing"
+# The two labels each claim carries (capability 5): urgency, most urgent first, and evidence.
+URGENCY = ("Destroyed", "Unlivable", "Standard")
+COMPLETE, INCOMPLETE = "Complete", "Incomplete"
 
 # What each status means. The checklist and the evidence agent's instructions use these words.
 CONDITIONS = {
@@ -115,11 +119,35 @@ def build(claim: ClaimFile, findings: Findings | None, no_reading: str = "Nothin
     }
     conditions = [_condition(name, *judged[name]) for name in CONDITIONS]
     statuses = {name: status for name, (status, _) in judged.items()}
+    recommendation = _recommendation(claim, findings, check, destroyed, statuses)
+    labels = _labels(claim, destroyed, statuses)
     return {
         "conditions": conditions,
         "lines_over_price_list": sorted(check["well_above"]) if check else [],
-        **_recommendation(claim, findings, check, destroyed, statuses),
+        **recommendation,
+        "labels": labels,
+        "ready_for_decision": _ready_for_decision(recommendation["recommended_amount"], destroyed, labels, statuses),
     }
+
+
+def _labels(claim: ClaimFile, destroyed: bool, statuses: dict) -> dict:
+    """Urgency: destroyed in the pictures, else can't be lived in by the policyholder's own answer, else standard.
+    Evidence is complete when nothing is left to gather: a coverage question is the adjuster's to settle."""
+    urgency = "Destroyed" if destroyed else "Unlivable" if claim.livable is False else "Standard"
+    complete = statuses["policy_covers_it"] != MISSING and all(
+        status == ESTABLISHED for name, status in statuses.items() if name != "policy_covers_it"
+    )
+    return {"urgency": urgency, "evidence": COMPLETE if complete else INCOMPLETE}
+
+
+def _ready_for_decision(amount: float | None, destroyed: bool, labels: dict, statuses: dict) -> str:
+    """What an adjuster can decide now: the amount for the damage ("policy_limit" or "full"), a living-expense
+    advance while the rest is open, a coverage question ("adjuster_review"), or nothing yet ("none")."""
+    if amount is not None:
+        if statuses["amount_is_right"] != ESTABLISHED:
+            return "advance"
+        return "policy_limit" if destroyed else "full"
+    return "adjuster_review" if labels["evidence"] == COMPLETE else "none"
 
 
 def _condition(name: str, status: str, evidence: list[tuple[str, str]]) -> dict:

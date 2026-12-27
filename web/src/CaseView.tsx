@@ -1,6 +1,7 @@
 import { makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@fluentui/react-components';
 import { getCase, type Case, type Picture } from './api';
 import { capitalized, day, money } from './format';
+import { EvidenceStatus, UrgencyLabel } from './labels';
 import { useLinkStyles } from './links';
 import { usePageStyles } from './pageStyles';
 import { ScreenError } from './states';
@@ -13,7 +14,7 @@ const useStyles = makeStyles({
   column: { gap: '56px' },
   back: { alignSelf: 'flex-start' },
   heading: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '10px' },
-  numbers: { fontSize: '13px', color: color.gray },
+  numbers: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', fontSize: '13px', color: color.gray },
   gray: { color: color.gray },
   section: { display: 'flex', flexDirection: 'column', gap: '20px' },
   // Before and after side by side, each shown at most 344 wide, and one above the other on a phone.
@@ -49,10 +50,11 @@ const useStyles = makeStyles({
   square: { width: 'min(344px, 100%)', height: '344px', ...shorthands.borderRadius('16px') },
 });
 
-/** What the policyholder said, in one sentence. */
-function answered({ damaged, livable }: NonNullable<Case['answer']>) {
+/** What the policyholder said, in one sentence, and whether the demo control played it. */
+function answered({ damaged, livable, simulated }: NonNullable<Case['answer']>) {
   if (!damaged) return 'Closed: the policyholder reported no damage. No claim was filed.';
-  return `Claim filed: the policyholder confirmed damage${livable ? '' : ' and can’t live there'}.`;
+  const said = `Claim filed: the policyholder confirmed damage${livable ? '' : ' and can’t live there'}.`;
+  return simulated ? `${said} Simulated answer, played by the demo control.` : said;
 }
 
 export function CaseView({ caseId }: { caseId: string }) {
@@ -70,6 +72,7 @@ export function CaseView({ caseId }: { caseId: string }) {
         {found && (
           <>
             <span className={styles.numbers}>
+              {found.urgency && <UrgencyLabel urgency={found.urgency} />}
               Case {found.case_id} · Policy {found.policy_id}
             </span>
             <h1 className={page.title}>{found.policy.holder}</h1>
@@ -77,6 +80,7 @@ export function CaseView({ caseId }: { caseId: string }) {
               {found.policy.address}, {found.policy.town}, Florida
             </p>
             {found.answer && <p>{answered(found.answer)}</p>}
+            {found.evidence && <EvidenceStatus evidence={found.evidence} />}
           </>
         )}
       </div>

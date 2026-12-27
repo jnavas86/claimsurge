@@ -81,7 +81,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 12a | Coordinator and the log | First | Dec 30 | waiting for approval |
 | 12b | Live progress on screen | First | Dec 30 | not started |
 | 12c | The photo request loop | First | Dec 30 | not started |
-| 13 | Labels and the queue | First | Dec 30 | not started |
+| 13 | Labels and the queue | First | Dec 30 | waiting for approval |
 | 14a | Decision view, read-only | First | Dec 30 | not started |
 | 14b | Decisions and write-back | First | Dec 30 | not started |
 | 15 | Access limited to assigned claims | First | Dec 30 | not started |

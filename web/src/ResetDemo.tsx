@@ -2,6 +2,7 @@ import { Button, makeStyles, mergeClasses } from '@fluentui/react-components';
 import { useEffect, useState } from 'react';
 import { resetDemo } from './api';
 import { useButtonStyles } from './buttons';
+import { forgetSampleAnswers } from './sampleAnswers';
 import { color } from './theme';
 
 const useStyles = makeStyles({
@@ -24,6 +25,7 @@ export function ResetDemo({ onReset }: { onReset: () => void }) {
 
   async function reset() {
     setResult(undefined);
+    forgetSampleAnswers(); // the demo control stops before the data it works on goes
     try {
       await resetDemo();
       onReset();
