@@ -6,13 +6,15 @@ import asyncio
 import pytest
 from fastapi.testclient import TestClient
 
-from app import sample_data
+from app import claim_run, sample_data
+from app.agents import team
 from app.api import demo as demo_api
 from app.checklist_run import fill_checklist
 from app.main import create_app
 from app.store import working_store
 from tests.fake_cosmos import fake_claims_system
 from tests.fast.test_checklist import ROOF_AND_INSIDE, Reader, findings
+from tests.fast.test_claim_run import EVIDENCE, Coordinator
 from tests.sample_answers import confirm
 
 MARISOL, NOT_REACHED = "CS-2026-00417", "CS-2026-00433"
@@ -164,6 +166,25 @@ def test_a_reset_while_the_agent_is_working_ends_the_run_quietly(stormed):
 
     assert next_claim(client) is None
     assert store.cases() == [] and claims.claims() == []
+
+
+def test_the_coordinator_doesnt_read_again_what_the_demo_control_read(stormed):
+    client, _, store = stormed
+    case_id = "CS-2026-00432"
+    use(client, Reader(findings("destroyed")))
+    assert next_claim(client, after=MARISOL)["case_id"] == case_id
+
+    class Watching(Coordinator):
+        async def run(self, briefing, implementations, calls):
+            self.labels = store.case(case_id)["checklist"]["labels"]  # as the coordinator's run starts
+            return await super().run(briefing, implementations, calls)
+
+    coordinator, again = Watching(EVIDENCE), Reader(findings("none"))
+    asyncio.run(claim_run.work_claim(case_id, store, team.Team(coordinator, again, None)))
+
+    assert again.files == [], "the coordinator read the claim again"
+    assert coordinator.labels == {"urgency": "Destroyed", "evidence": "Complete"}
+    assert store.case(case_id)["checklist"]["labels"] == coordinator.labels
 
 
 def test_without_the_evidence_agent_the_control_says_so_and_changes_nothing(stormed):

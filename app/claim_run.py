@@ -122,7 +122,7 @@ class _Run:
         step = self._numbered()
         entry = case["agent_log"][-1]
         answered = entry["findings"] is not None
-        entry.update(step, decided_by="agent", action="read_evidence", asked=ASK_EVIDENCE, inputs=_inputs(claim),
+        entry.update(step, decided_by="agent", action="read_evidence", asked=ASK_EVIDENCE, inputs=inputs_read(claim),
                      came_back=_summary(result) if answered else entry["outcome"])
         self.store.save_case(case)
         if not answered:
@@ -230,7 +230,7 @@ def _checklist_now(case: dict, claim: ClaimFile) -> dict:
     return checklist.build(claim, findings, NOT_READ_YET)
 
 
-def _inputs(claim: ClaimFile) -> dict:
+def inputs_read(claim: ClaimFile) -> dict:
     """What the evidence agent reads, to tell whether anything has arrived since it last did."""
     return {
         "pictures": [picture.name for picture in [*claim.aerials, *claim.photos]],
@@ -246,7 +246,7 @@ def _last_reading(case: dict) -> dict | None:
 
 def _read_already(case: dict, claim: ClaimFile) -> bool:
     reading = _last_reading(case)
-    return bool(reading) and reading.get("inputs") == _inputs(claim)
+    return bool(reading) and reading.get("inputs") == inputs_read(claim)
 
 
 def _waiting_for_reply(case: dict) -> bool:

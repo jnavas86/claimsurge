@@ -9,6 +9,7 @@ import asyncio
 
 from app import claim_queue, photos, policyholder, sample_data
 from app.checklist_run import fill_checklist
+from app.claim_file import claim_file
 from app.store.working_store import WorkingStore
 
 # Starts the description of every claim filed this way, in the insurer's claims system.
@@ -66,10 +67,18 @@ def play(claims, store: WorkingStore, case: dict) -> None:
 
 async def work_on(claims, store: WorkingStore, reader, case: dict) -> bool:
     """Plays the case's answer if it's still to play, then checks the claim. True when the evidence agent answered."""
+    from app.claim_run import inputs_read  # on first use: it loads Agent Framework, which slows the app's start
+
+    case_id = case["case_id"]
     if to_play(case):
         await asyncio.to_thread(play, claims, store, case)
-    await fill_checklist(case["case_id"], store, reader)
-    return claim_queue.checked(store.case(case["case_id"]))
+    claim = claim_file(store.case(case_id))
+    await fill_checklist(case_id, store, reader)
+    case = store.case(case_id)
+    # Recorded as the coordinator records it, so it doesn't pay to read the same things again.
+    case["agent_log"][-1]["inputs"] = inputs_read(claim)
+    store.save_case(case)
+    return claim_queue.checked(case)
 
 
 def summary(store: WorkingStore) -> dict:
