@@ -545,6 +545,7 @@ def test_the_demo_control_fills_the_queue(page, insurer, size):
     expect(ready.nth(1)).not_to_contain_text("simulated")
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot_down_to(page, size, "queue", page.get_by_role("region", name="Not ready yet"))
+    shot(page, size, "queue-top", full_page=False)
 
     ready.nth(0).get_by_role("link").click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Yuki Marsh")

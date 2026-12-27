@@ -12,6 +12,7 @@
 > The app runs on your own computer and on the hosted copy: four demo roles, a reset button and one command for the checks.
 > The supervisor loads the storm, which opens a case for each of the 129 homes in its path.
 > Each case gets a first message. The demo policyholder answers on a phone view: confirming damage files a claim in the claims system, and "no damage" closes the case.
+> Each claim carries an urgency and an evidence label, and the adjuster's queue puts the most urgent claims that are ready to decide first. A demo control plays the other sample policyholders' answers, marked as simulated. Both labels were right on 18 or 19 of the 20 made-up benchmark claims ([results, not a blind test](docs/evaluation/labels-benchmark.md)).
 > The 20 sample claims have made-up, AI-generated pictures. [How they were made, what they cost and their limits](data/images/README.md).
 > Each claim can get a checklist of five conditions with their evidence, and an amount with its source. Rules decide what they can, and one agent with no tools reads the pictures and uploads. On the 20 made-up benchmark claims, four conditions were right on all 20 and "the amount is right" on 18 or 19, after one picture and one expected answer were changed ([benchmark, not a blind test](docs/evaluation/checklist-benchmark.md); `python -m tests.model.score_checklist` re-runs it, about $0.01). No screen shows it yet.
 > A coordinator agent chooses each claim's next step and asks a specialist. Every step is logged with whether a rule or an agent decided it, why and its cost, and no agent has a tool that approves, denies, reduces or pays. Two sample claims took under 20 seconds and $0.001 each ([both logs side by side](docs/evaluation/coordinator.md); `python -m tests.model.work_claims CS-2026-00435 CS-2026-00440` re-runs them). No screen starts it yet.
@@ -40,6 +41,10 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 **The policyholder confirms on a phone.** Each home in the storm's path gets a message from an AI assistant that says why, names the responsible adjuster with a license number, links to the case and gives a number to reach a person. Confirming damage, with sample photos, files the claim in the insurer's claims system. "No damage" closes the case and writes nothing there. No real message is sent.
 
 <img src="docs/screenshots/task-10/phone-policyholder-thread.png" width="300" alt="The policyholder's messages on a phone: the first message, their answer with two photos, and what happens next">
+
+**Claims are routed by urgency and evidence.** Each claim is labeled Destroyed, Unlivable or Standard, and its evidence Complete or Incomplete. The adjuster's queue puts the most urgent claims that are ready to decide first, with what there is to decide. For the demo, the supervisor can play the other sample policyholders' answers, each marked as simulated, so the queue fills.
+
+![The adjuster's queue: claims ready to decide, the most urgent first, each with its labels and amount](docs/screenshots/task-13/desktop-queue-top.png)
 
 <!-- One line per capability, added as each task is merged, each with one screenshot. -->
 
@@ -74,6 +79,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 Then open http://localhost:8000. This is local mode: there is no sign-in, and only your computer can reach it. The hosted copy refuses to start in local mode.
 
 A local run keeps its made-up data in memory, so every screen works without Azure and nothing in Azure is read or written. Everything starts over when you stop it.
+
+The one exception is the supervisor's demo control, which needs the evidence agent. With Azure set up in this folder (`azd env refresh` and `azd auth login`), a local run connects to it, and playing all the sample answers costs about $0.01. Without Azure, the control says the agent isn't connected.
 
 The checks, in one command. They call no model and cost nothing:
 
@@ -110,6 +117,7 @@ This is a demo. These are simulated or left for later:
 - All data is made up, including the images, which are AI-generated. It does not prove accuracy on real storm damage.
 - Only the 20 sample homes have pictures. The other 109 cases say "Aerial imagery not received yet".
 - One made-up policyholder, Marisol Vega, can answer. She picks from sample photos; uploading your own isn't built.
+- The other sample policyholders' answers are played by a demo control on the supervisor's screen, and marked as simulated. One of them hasn't been reached, so nothing is played for that home.
 - The insurer's claims system, payments, the imagery source, drone flights and site visits are stand-ins.
 - Microsoft 365 controls (Entra access packages, Teams, DLP) are documented, not running.
 - Only Florida's rules are modeled.
