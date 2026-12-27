@@ -25,7 +25,7 @@ Written December 26, 2026.
 | Policyholder identity | The viewer picks a made-up policyholder from a menu | Policyholders sign in with Microsoft Entra External ID, after the insurer proves who they are |
 | Access to a claim | Limited per claim and in time inside the app (planned, task 15) | The same rule in the app, plus Microsoft 365 controls: access packages, a contained Teams space per surge adjuster, and DLP rules that stop claim data leaving |
 | Claims system and payments | Stand-ins in a separate database, reached only through the connector | The insurer's own systems, reached only through the same connector, behind an API gateway and over a private connection |
-| Pictures | 62 made-up, AI-generated pictures | An imagery provider under contract, and accuracy measured on the insurer's own claims |
+| Pictures | 62 made-up, AI-generated pictures for 20 of the 129 homes, kept with the web app | An imagery provider under contract, pictures kept in Azure Blob Storage, and accuracy measured on the insurer's own claims |
 | Model | `gpt-6-luna`, processed in any Microsoft region worldwide | The same model processed inside US data zones, with capacity planned for a surge and `gpt-6.1-terra` as the fallback |
 | Agents | Defined in Foundry, on a public network | Foundry Agent Service on the private network. This needs a new Foundry account: a private network cannot be added to an existing one |
 | Data protection | A serverless database with default backups | A database that grows by the hour, continuous backup, copies across zones, and records kept as long as regulators require |
