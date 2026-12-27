@@ -77,8 +77,20 @@ export type SampleAnswers = {
 };
 export type Worked = { claim: { case_id: string; holder: string; answered: boolean } | null };
 
+// Who you're acting as in this tab, sent with each request. The app applies its access rules to that person.
+let person = '';
+export const actAs = (roleId: string) => {
+  person = roleId;
+};
+
+/** The app said no. The message is its sentence saying why. */
+export class Refused extends Error {}
+
 export async function call(path: string, init?: RequestInit) {
-  const response = await fetch(`/api/${path}`, init);
+  const headers = new Headers(init?.headers);
+  headers.set('x-claimsurge-person', person);
+  const response = await fetch(`/api/${path}`, { ...init, headers });
+  if (response.status === 403) throw new Refused((await response.json()).detail);
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   return response;
 }

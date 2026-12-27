@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getRoles, type Role } from './api';
+import { actAs, getRoles, type Role } from './api';
 import { useLinkStyles } from './links';
 import { ResetDemo } from './ResetDemo';
 import { RoleScreen } from './RoleScreen';
@@ -22,6 +22,7 @@ export default function App() {
   }, []);
 
   const role = roles?.find((r) => r.id === roleId) ?? roles?.find((r) => r.id === FIRST_ROLE);
+  if (role) actAs(role.id); // before the screens below ask the app for anything
 
   function switchRole(id: string) {
     // Choosing the current role again changes nothing on screen, so an open case stays in the address.

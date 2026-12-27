@@ -1,9 +1,11 @@
 """The ClaimSurge web app: the API, and the built screens."""
 
+from collections.abc import Callable
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
@@ -19,18 +21,31 @@ from app.store.working_store import WorkingStore
 SCREENS = Path(__file__).parent / "static"  # built from web/ by `npm run build`
 
 
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
 def create_app(
-    local: bool, screens: Path = SCREENS, claims: ClaimsSystem | None = None, store: WorkingStore | None = None
+    local: bool,
+    screens: Path = SCREENS,
+    claims: ClaimsSystem | None = None,
+    store: WorkingStore | None = None,
+    now: Callable[[], datetime] = utc_now,
 ) -> FastAPI:
+    """`now` is the app's clock, which decides when an assignment has ended. A check sets its own, so it never waits."""
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         if claims is not None:
             await run_in_threadpool(sample_data.load_at_startup, claims)
         yield
 
-    app = FastAPI(title="ClaimSurge", openapi_url=None, lifespan=lifespan)
+    app = FastAPI(
+        title="ClaimSurge", openapi_url=None, lifespan=lifespan, dependencies=[Depends(cases.only_who_may_open)]
+    )
     app.state.claims = claims
     app.state.store = store
+    app.state.now = now
 
     if not local:
 

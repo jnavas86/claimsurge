@@ -7,6 +7,7 @@ from functools import cache
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app import demo_answers, sample_data
+from app.access import ROLES
 from app.api.cases import working_store
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem
@@ -16,14 +17,6 @@ from app.store.working_store import WorkingStore
 router = APIRouter()
 # The demo control works on one claim at a time, so no claim is answered or checked twice.
 one_at_a_time = asyncio.Lock()
-
-# The made-up person behind each role. The policyholder and adjuster match the approved design.
-ROLES = [
-    {"id": "policyholder", "role": "policyholder", "name": "Marisol Vega"},
-    {"id": "adjuster", "role": "desk adjuster", "name": "Dana Whitfield"},
-    {"id": "supervisor", "role": "supervisor", "name": "Renee Okafor"},
-    {"id": "siu", "role": "SIU investigator", "name": "Victor Lam"},
-]
 
 
 @router.get("/roles")
