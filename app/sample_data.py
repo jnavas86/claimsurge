@@ -8,8 +8,8 @@ from pathlib import Path
 from app.connector import ClaimsSystem
 from app.store.working_store import WorkingStore
 
-# The files of data\ uploaded with the app are these, storm.json, the pictures and the advance, price and
-# estimate files (.webappignore). The app never reads the benchmark answers.
+# The files of data\ uploaded with the app are these, storm.json, the pictures and sample photos, and the estimate,
+# price and advance files (.webappignore). The app never reads the benchmark answers.
 DATA = Path(__file__).parents[1] / "data"
 POLICIES = DATA / "policies.json"
 SAMPLE_CLAIMS = DATA / "benchmark-claims.json"  # the claims as the app sees them, without the answers
@@ -24,25 +24,16 @@ def _read(name: str) -> dict:
 
 
 @cache
-def _sample_claims() -> dict[str, dict]:
+def sample_claims() -> dict[str, dict]:
+    """The 20 sample claims as the app sees them, by policy."""
     claims = json.loads(SAMPLE_CLAIMS.read_text(encoding="utf-8"))["claims"]
-    return {claim["claim_id"]: claim for claim in claims}
+    return {claim["policy_id"]: claim for claim in claims}
 
 
 @cache
 def claim_numbers() -> dict[str, str]:
     """The 20 sample claims' own numbers, by policy."""
-    return {claim["policy_id"]: claim_id for claim_id, claim in _sample_claims().items()}
-
-
-def sample_claim(claim_id: str) -> dict | None:
-    """What the made-up policyholder sent for one of the 20 sample claims."""
-    return _sample_claims().get(claim_id)
-
-
-def photo(claim_id: str, name: str) -> bytes:
-    """A made-up sample photo, such as "Living room ceiling"."""
-    return (DATA / "images" / claim_id / f"photo_{name.lower().replace(' ', '-')}.jpg").read_bytes()
+    return {policy_id: claim["claim_id"] for policy_id, claim in sample_claims().items()}
 
 
 @cache

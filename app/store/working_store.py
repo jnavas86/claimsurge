@@ -52,8 +52,8 @@ class WorkingStore:
             return False
         return True
 
-    def update_case(self, case: dict) -> None:
-        """Saves a case that is already there, such as with its checklist and log."""
+    def save_case(self, case: dict) -> None:
+        """Stores a case's changes."""
         self._container.upsert_item({**case, "id": case["case_id"]})
 
     def remove_case(self, case_id: str) -> None:

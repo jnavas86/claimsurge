@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from app import sample_data, storm
+from app import photos, sample_data, storm
 from app.connector import imagery
 
 
@@ -22,6 +22,7 @@ class ClaimFile:
     price_list: dict  # by code
     advances: dict
     confirmed: bool = False
+    closed: bool = False  # the policyholder reported no damage
     statement: str = ""
     livable: bool | None = None  # the policyholder's own answer
     estimate: dict | None = None
@@ -36,13 +37,12 @@ class ClaimFile:
         return bool(self.photos) or any(picture.name == "aerial_after" for picture in self.aerials)
 
 
-def submission(case: dict) -> dict:
-    """What the policyholder sent for this case. For now it comes from the made-up sample claims."""
-    return sample_data.sample_claim(case["case_id"]) or {}
-
-
 def claim_file(case: dict) -> ClaimFile:
-    sent = submission(case)
+    """The case's pictures from above and, once its policyholder has confirmed damage, their answer and the claim's
+    documents. The statement, estimate and uploads are made-up sample data, since no screen collects them."""
+    answer = case.get("answer") or {}
+    confirmed = bool(answer.get("damaged"))
+    documents = sample_data.sample_claims().get(case["policy_id"], {}) if confirmed else {}
     aerials = [
         Picture(
             picture["name"],
@@ -51,9 +51,13 @@ def claim_file(case: dict) -> ClaimFile:
         )
         for picture in case["pictures"]
     ]
-    photos = [
-        Picture(name, f"Photo from the policyholder named \"{name}\"", sample_data.photo(case["case_id"], name))
-        for name in sent.get("photos", [])
+    chosen = [
+        Picture(
+            photo["name"],
+            f"Photo from the policyholder named \"{photo['label']}\"",
+            photos.original(case["policy_id"], photo["name"]),
+        )
+        for photo in answer.get("photos", [])
     ]
     return ClaimFile(
         claim_id=case["case_id"],
@@ -62,11 +66,12 @@ def claim_file(case: dict) -> ClaimFile:
         storm=storm.load(),
         price_list=sample_data.price_list(),
         advances=sample_data.advance_schedule(),
-        confirmed=bool(sent.get("policyholder_confirmed")),
-        statement=sent.get("policyholder_statement", ""),
-        livable=sent.get("says_home_is_livable"),
-        estimate=sample_data.estimate(sent["estimate_id"]) if sent.get("estimate_id") else None,
-        uploads=sent.get("uploads", []),
+        confirmed=confirmed,
+        closed=answer.get("damaged") is False,
+        livable=answer.get("livable"),
+        statement=documents.get("policyholder_statement", ""),
+        estimate=sample_data.estimate(documents["estimate_id"]) if documents.get("estimate_id") else None,
+        uploads=documents.get("uploads", []),
         aerials=aerials,
-        photos=photos,
+        photos=chosen,
     )

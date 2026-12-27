@@ -54,9 +54,9 @@ PARTS = {
 DWELLING = {"none": "no damage", "minor": "minor damage", "major": "major damage", "destroyed": "destroyed",
             "not_shown": "not shown after the storm"}
 
-POLICY, STORM, PICTURES, ESTIMATE, PRICES, SCHEDULE, POLICYHOLDER, FILES = (
-    "Policy record", "Storm data", "Pictures", "Repair estimate", "Price list", "Advance schedule",
-    "Policyholder", "Uploaded files and statement",
+POLICY, STORM, PICTURES, ESTIMATE, PRICES, THREAD, STATEMENT, FILES = (
+    "Policy record", "Storm data", "Pictures", "Repair estimate", "Price list", "Message thread",
+    "Policyholder's statement", "Uploaded files and statement",
 )
 
 
@@ -220,10 +220,15 @@ def _amount_is_right(claim: ClaimFile, findings, check, destroyed: bool, no_read
 
 
 def _policyholder_confirmed(claim: ClaimFile):
+    if claim.closed:
+        return MISSING, [(THREAD, "The policyholder said the home has no damage, so the case is closed.")]
     if not claim.confirmed:
-        return MISSING, [(POLICYHOLDER, "No confirmation has been received.")]
-    said = f" They wrote: \"{claim.statement}\"" if claim.statement else ""
-    return ESTABLISHED, [(POLICYHOLDER, f"Confirmed the damage.{said}")]
+        return MISSING, [(THREAD, "The policyholder hasn't confirmed damage yet.")]
+    home = "can" if claim.livable else "can't"
+    evidence = [(THREAD, f"Confirmed damage and said the home {home} be lived in.")]
+    if claim.statement:
+        evidence.append((STATEMENT, f"\"{claim.statement}\""))
+    return ESTABLISHED, evidence
 
 
 def _nothing_looks_wrong(findings: Findings | None, no_reading: str):
@@ -250,7 +255,7 @@ def _recommendation(claim: ClaimFile, findings, check, destroyed: bool, statuses
         return {"recommended_amount": value, "amount_source": source, "working": working, "why_no_amount": None}
 
     if statuses["policyholder_confirmed"] != ESTABLISHED:
-        return none("The policyholder hasn't confirmed yet.")
+        return none("The policyholder reported no damage." if claim.closed else "The policyholder hasn't confirmed yet.")
     if statuses["policy_covers_it"] != ESTABLISHED:
         return none("There is a coverage question for the adjuster.")
     if statuses["storm_caused_it"] != ESTABLISHED:

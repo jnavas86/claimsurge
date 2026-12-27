@@ -35,7 +35,10 @@ def check() -> str:
     claims, store = connect(), working_store.connect()
     if claims is None or store is None:
         raise RuntimeError("COSMOS_ENDPOINT is not set")
-    return f"{checks.check_claims_system(claims)}; {checks.check_working_store(store, claims)}"
+    return (
+        f"{checks.check_claims_system(claims)}; {checks.check_working_store(store, claims)}; "
+        f"{checks.check_policyholder_answers(store, claims)}"
+    )
 
 
 if os.environ.get("WEBSITE_SITE_NAME") and "--in-app" not in sys.argv:

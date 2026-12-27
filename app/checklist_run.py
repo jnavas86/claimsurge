@@ -36,6 +36,6 @@ async def fill_checklist(case_id: str, store: WorkingStore, reader) -> dict:
     case = store.case(case_id)  # read again, so nothing saved while the agent was working is lost
     case["checklist"] = result
     case["agent_log"] = [*case.get("agent_log", []), entry]
-    store.update_case(case)
+    store.save_case(case)
     log.info("Checklist for %s: %s, $%.6f", case_id, entry["outcome"], entry["cost_usd"])
     return result

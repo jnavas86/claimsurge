@@ -1,4 +1,4 @@
-"""Scores the checklist against the 20 benchmark claims with the real evidence agent. About $0.03 a run.
+"""Scores the checklist against the 20 benchmark claims with the real evidence agent. About $0.01 a run.
 
 Run from the repository root, after `azd up` (or `azd env refresh`) and `azd auth login`:
     .venv\\Scripts\\python.exe -m tests.model.score_checklist
@@ -27,6 +27,7 @@ from app.checklist_run import fill_checklist
 from app.connector import in_memory
 from app.settings import azure_credential
 from app.store import working_store
+from tests.sample_answers import confirm
 
 ROOT = Path(__file__).parents[2]
 EXPECTED = ROOT / "data" / "benchmark-expected.json"
@@ -47,6 +48,7 @@ async def run_once(claim_ids: list[str], agent: EvidenceAgent) -> dict[str, dict
     cases.open_cases(claims, store)
     results, next_start = {}, 0.0
     for claim_id in claim_ids:
+        confirm(claims, store, claim_id)
         await asyncio.sleep(max(0, next_start - time.monotonic()))
         start = time.monotonic()
         checklist = await fill_checklist(claim_id, store, agent)

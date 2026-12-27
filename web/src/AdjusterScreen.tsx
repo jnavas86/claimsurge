@@ -1,11 +1,12 @@
 import { createCustomFocusIndicatorStyle, makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@fluentui/react-components';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { getCases, type CaseLine } from './api';
 import { CaseView } from './CaseView';
 import { useLinkStyles } from './links';
 import { usePageStyles } from './pageStyles';
 import { ScreenError } from './states';
 import { color } from './theme';
+import { useAddressHash } from './useAddressHash';
 import { useLoad } from './useLoad';
 
 const useStyles = makeStyles({
@@ -35,23 +36,13 @@ const useStyles = makeStyles({
   block: { height: '64px', marginBottom: '16px', ...shorthands.borderRadius('16px') },
 });
 
-/** The case named after the # in the address, so the back button returns to the list. */
-function useCaseInAddress() {
-  const [caseId, setCaseId] = useState(() => window.location.hash.slice(1));
-  useEffect(() => {
-    const changed = () => setCaseId(window.location.hash.slice(1));
-    window.addEventListener('hashchange', changed);
-    return () => window.removeEventListener('hashchange', changed);
-  }, []);
-  return caseId;
-}
-
 export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => void }) {
   const styles = useStyles();
   const page = usePageStyles();
   const { data: cases, failed, retry } = useLoad(getCases);
-  const caseId = useCaseInAddress();
+  const caseId = useAddressHash();
   const listPosition = useRef(0);
+  const closed = cases?.filter((line) => line.status === 'closed').length ?? 0;
 
   // A case opens at its top, and going back returns to the same place in the list.
   useEffect(() => {
@@ -76,7 +67,8 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
           ) : cases.length ? (
             <>
               <p className={styles.gray}>
-                {cases.length} cases are open for {cases[0].storm}.
+                {cases.length - closed} cases are open for {cases[0].storm}.
+                {closed > 0 && ` ${closed} closed with no damage.`}
               </p>
               <ul className={styles.list} onClick={() => (listPosition.current = window.scrollY)}>
                 {cases.map((line) => (
@@ -120,7 +112,13 @@ function Row({ line }: { line: CaseLine }) {
           {line.address}, {line.town}
         </span>
         <span className={styles.small}>
-          {line.case_id} · {line.imagery ? 'Aerial imagery received' : 'Aerial imagery not received yet'}
+          {line.case_id} ·{' '}
+          {line.status === 'closed'
+            ? 'Closed, no damage reported'
+            : line.imagery
+              ? 'Aerial imagery received'
+              : 'Aerial imagery not received yet'}
+          {line.status === 'filed' && ' · Claim filed'}
         </span>
       </a>
     </li>

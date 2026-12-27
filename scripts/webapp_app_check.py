@@ -14,9 +14,9 @@ from pathlib import Path
 
 APP = "http://127.0.0.1:8000"
 SIGNED_IN = {"x-ms-client-principal-id": "check-azure"}
-# Besides the pictures.
 DATA_FILES = {"policies.json", "storm.json", "benchmark-claims.json", "estimates.json", "price-list.json",
-              "advance-schedule.json"}
+              "advance-schedule.json"}  # besides the pictures
+PICTURES = ("images/CS-*/aerial_*.jpg", "images/CS-*/photo_*.jpg")
 
 
 def get(path, headers=None):
@@ -55,8 +55,7 @@ def extra_data_files():
     return sorted(
         str(path.relative_to(data))
         for path in data.rglob("*")
-        if path.is_file() and path.name not in DATA_FILES
-        and not path.match("images/CS-*/aerial_*.jpg") and not path.match("images/CS-*/photo_*.jpg")
+        if path.is_file() and path.name not in DATA_FILES and not any(path.match(picture) for picture in PICTURES)
     )
 
 
@@ -73,6 +72,11 @@ try:
     assert get("/api/roles", SIGNED_IN)[0] == 200, "the roles don't load"
     status, storm = get("/api/storm", SIGNED_IN)
     assert status == 200 and '"homes_in_path":129' in storm, f"the storm doesn't read (status {status})"
+    status, _ = get("/api/policyholder", SIGNED_IN)
+    assert status == 200, f"the policyholder's view doesn't read (status {status})"
+    photo = urllib.request.Request(APP + "/api/policyholder/photos/photo_living-room-ceiling?width=344", headers=SIGNED_IN)
+    with urllib.request.urlopen(photo, timeout=30) as reply:
+        assert reply.headers["Content-Type"] == "image/jpeg", "a sample photo doesn't load"
     extra = extra_data_files()
     assert not extra, f"data files that shouldn't be on the web app: {extra[:5]}"
     refusal = start_in_local_mode()

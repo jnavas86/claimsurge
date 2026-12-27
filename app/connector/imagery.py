@@ -35,13 +35,13 @@ def original(policy_id: str, name: str) -> bytes | None:
 def picture(policy_id: str, name: str, width: int) -> bytes | None:
     """One picture as a JPEG of that width, or None when there is no such picture or width."""
     path = _file(policy_id, name)
-    return _resized(path, width) if path and width in WIDTHS else None
+    return resized(path, width) if path and width in WIDTHS else None
 
 
 def version(policy_id: str, name: str) -> str | None:
     """A short text that changes when the picture does, so a browser can keep each version for good."""
     path = _file(policy_id, name)
-    return _digest(path) if path else None
+    return digest(path) if path else None
 
 
 def _file(policy_id: str, name: str) -> Path | None:
@@ -53,12 +53,12 @@ def _file(policy_id: str, name: str) -> Path | None:
 
 
 @cache
-def _digest(path: Path) -> str:
+def digest(path: Path) -> str:
     return hashlib.sha256(bytes([QUALITY]) + path.read_bytes()).hexdigest()[:12]
 
 
 @lru_cache(maxsize=128)
-def _resized(path: Path, width: int) -> bytes:
+def resized(path: Path, width: int) -> bytes:
     with Image.open(path) as original:
         comment = original.info.get("comment", b"")
         height = round(original.height * width / original.width)

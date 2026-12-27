@@ -6,14 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from app import cases, checklist, sample_data
+from app import cases, checklist, policyholder, sample_data
 from app.agents.evidence import Reading
 from app.checklist_run import fill_checklist
 from app.connector import in_memory
 from app.findings import Dwelling, EstimatePart, Findings, LooksWrong, OtherStructure, Photo
 from app.store import working_store
+from tests.sample_answers import confirm
 
 APP = Path(__file__).parents[2] / "app"
+MARISOL = "CS-2026-00417"  # the demo policyholder's case
 ROOF_AND_INSIDE = {"roof": True, "inside the home": True}
 
 
@@ -30,19 +32,29 @@ def findings(damage="major", parts=None, photos=(), others=()):
 
 class Reader:
     def __init__(self, answer: Findings | None, error: str | None = None):
-        self.answer, self.error, self.asked = answer, error, []
+        self.answer, self.error, self.files = answer, error, []
 
     async def read(self, claim):
-        self.asked.append(claim.claim_id)
+        self.files.append(claim)
         usage = {"input_token_count": 1000, "output_token_count": 100}
         return Reading(self.answer, "1", "gpt-6-luna", 1.0, usage, self.error)
 
 
 @pytest.fixture
-def store():
+def unanswered():
+    """Cases opened from the storm, before any policyholder has answered."""
     claims, store = in_memory(), working_store.in_memory()
     sample_data.load(claims)
     cases.open_cases(claims, store)
+    return claims, store
+
+
+@pytest.fixture
+def store(unanswered):
+    """The same, after the made-up sample policyholders have answered."""
+    claims, store = unanswered
+    for claim in sample_data.sample_claims().values():
+        confirm(claims, store, claim["claim_id"])
     return store
 
 
@@ -162,9 +174,36 @@ def test_a_case_with_nothing_sent_and_no_pictures_needs_no_model_call(store):
 
     result = asyncio.run(fill_checklist(case_id, store, reader))
 
-    assert reader.asked == []
+    assert reader.files == []
     assert statuses(result)["storm_caused_it"] == statuses(result)["policyholder_confirmed"] == "missing"
     assert store.case(case_id)["agent_log"][-1]["cost_usd"] == 0
+
+
+def test_only_a_confirmed_claim_brings_the_chosen_photos_and_the_documents(unanswered):
+    claims, store = unanswered
+    reader = Reader(findings(parts=ROOF_AND_INSIDE))
+    asyncio.run(fill_checklist(MARISOL, store, reader))
+    chosen = [{"name": "photo_living-room-ceiling", "label": "Living room ceiling"}]
+    policyholder.answer(claims, store, store.case(MARISOL), damaged=True, livable=False, photos=chosen)
+
+    result = asyncio.run(fill_checklist(MARISOL, store, reader))
+
+    before, after = reader.files
+    assert (before.confirmed, before.estimate, before.photos) == (False, None, [])
+    assert [photo.name for photo in after.photos] == ["photo_living-room-ceiling"]
+    assert after.estimate["estimate_id"] == "EST-001"
+    assert "said the home can't be lived in" in evidence(result, "policyholder_confirmed")
+
+
+def test_a_no_damage_answer_is_not_a_confirmation(unanswered):
+    claims, store = unanswered
+    policyholder.answer(claims, store, store.case(MARISOL), damaged=False, livable=None, photos=[])
+
+    result = asyncio.run(fill_checklist(MARISOL, store, Reader(findings("none"))))
+
+    assert statuses(result)["policyholder_confirmed"] == "missing"
+    assert "no damage" in evidence(result, "policyholder_confirmed")
+    assert result["recommended_amount"] is None
 
 
 def test_the_app_never_names_the_benchmark_answers():

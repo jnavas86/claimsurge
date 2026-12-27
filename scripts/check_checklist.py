@@ -32,7 +32,7 @@ def run_in_web_app() -> None:
 
 def check() -> str:
     sys.path.append(str(Path(__file__).resolve().parents[1]))  # the repository, when run from scripts\
-    from app import cases, sample_data
+    from app import cases, photos, policyholder, sample_data
     from app.agents.evidence import EvidenceAgent
     from app.checklist_run import fill_checklist
     from app.connector import in_memory
@@ -42,6 +42,8 @@ def check() -> str:
     claims, store = in_memory(), working_store.in_memory()
     sample_data.load(claims)
     cases.open_cases(claims, store)
+    case = store.case(CLAIM)
+    policyholder.answer(claims, store, case, damaged=True, livable=False, photos=photos.sample_photos(case["policy_id"]))
     agent = EvidenceAgent(os.environ["FOUNDRY_PROJECT_ENDPOINT"], os.environ["FOUNDRY_MODEL"], azure_credential())
     result = asyncio.run(fill_checklist(CLAIM, store, agent))
     run = store.case(CLAIM)["agent_log"][-1]
