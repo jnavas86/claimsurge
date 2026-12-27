@@ -111,7 +111,7 @@ Microsoft offers the plan for development and testing only.
 
 **The database is behind a preview feature.** The perimeter is [in preview for Cosmos DB](https://learn.microsoft.com/azure/private-link/network-security-perimeter-concepts#onboarded-private-link-resources), with no service guarantee. If it stops working, stop and tell Jose.
 
-**Jose's computer can't reach the database.** It reaches Azure from changing addresses (four in a few minutes on December 26), and a perimeter lets a person in only by address. The web app is not affected. His account holds the data role, but local runs can't show or change records until task 9 keeps their data in memory.
+**Jose's computer can't reach the database.** It reaches Azure from changing addresses (four in a few minutes on December 26), and a perimeter lets a person in only by address. The web app is not affected. His account holds the data role, but the database can't be used from his computer, so local runs keep their data in memory (task 9).
 
 ## Still open
 
