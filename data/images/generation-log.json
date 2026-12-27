@@ -1630,5 +1630,54 @@
    }
   },
   "usd": 0.0307
+ },
+ {
+  "picture": "CS-2026-00439/aerial_after",
+  "made_from": [
+   "CS-2026-00439/aerial_before"
+  ],
+  "prompt": "This is the same house the day after a hurricane, photographed from exactly the same spot. Keep the camera angle, framing, house shape, walls, windows, colors, driveway, trees and lot as they are, changing only what is described. The sky is overcast and the ground is wet. Storm damage, none at all. The roof and walls are completely intact.: Roof and house intact. Three back fence sections flat on the ground. The screen of the pool enclosure is torn open: several screen panels are ripped and hang loose from the frame. No other debris. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 22.6,
+  "jpeg_quality": 85,
+  "bytes": 244096,
+  "usage": {
+   "input_tokens": 1174,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 150
+   },
+   "output_tokens": 439,
+   "total_tokens": 1613,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0221
+ },
+ {
+  "picture": "CS-2026-00439/photo_back-fence",
+  "made_from": [
+   "CS-2026-00439/aerial_before",
+   "CS-2026-00439/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Back fence' and shows: Three fence sections flat on the ground, with the torn pool screen behind them. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 21.3,
+  "jpeg_quality": 80,
+  "bytes": 266008,
+  "usage": {
+   "input_tokens": 2242,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 194
+   },
+   "output_tokens": 439,
+   "total_tokens": 2681,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0305
  }
 ]

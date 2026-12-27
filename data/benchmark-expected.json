@@ -489,20 +489,20 @@
   {
    "claim_id": "CS-2026-00449",
    "urgency": "Standard",
-   "evidence": "Complete",
-   "ready_for_decision": "full",
+   "evidence": "Incomplete",
+   "ready_for_decision": "none",
    "conditions": {
     "policy_covers_it": "established",
     "storm_caused_it": "established",
-    "amount_is_right": "established",
+    "amount_is_right": "unsure",
     "policyholder_confirmed": "established",
     "nothing_looks_wrong": "established"
    },
-   "recommended_amount": 5389,
-   "amount_source": "Submitted estimate checked against the price list, less the hurricane deductible",
+   "recommended_amount": null,
+   "amount_source": null,
    "lines_over_price_list": [],
-   "next_action_if_incomplete": null,
-   "notes": ""
+   "next_action_if_incomplete": "Ask the contractor what siding the estimate charges for, or ask the policyholder for a photo of it.",
+   "notes": "Only the estimate mentions siding: the policyholder doesn't, and no picture shows it damaged. Changed from established on December 27, 2026, after the first benchmark results."
   },
   {
    "claim_id": "CS-2026-00450",

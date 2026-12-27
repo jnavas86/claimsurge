@@ -103,11 +103,11 @@
    "claim_id": "CS-2026-00439",
    "home": "2334 Sawgrass Trail, Tarpon Reach",
    "aerial_damage_level": "none",
-   "aerial_brief": "Roof and house intact. Three back fence sections flat on the ground. No other debris.",
+   "aerial_brief": "Roof and house intact. Three back fence sections flat on the ground. The screen of the pool enclosure is torn open: several screen panels are ripped and hang loose from the frame. No other debris.",
    "photos": [
     {
      "name": "Back fence",
-     "shows": "Three fence sections flat on the ground"
+     "shows": "Three fence sections flat on the ground, with the torn pool screen behind them"
     }
    ]
   },
