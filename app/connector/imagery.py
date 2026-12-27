@@ -26,6 +26,12 @@ def pictures(policy_id: str) -> list[dict]:
     return [{"name": name, "taken": taken} for name, taken in AERIALS.items() if _file(policy_id, name)]
 
 
+def original(policy_id: str, name: str) -> bytes | None:
+    """One picture as the source sent it, for the evidence agent to read."""
+    path = _file(policy_id, name)
+    return path.read_bytes() if path else None
+
+
 def picture(policy_id: str, name: str, width: int) -> bytes | None:
     """One picture as a JPEG of that width, or None when there is no such picture or width."""
     path = _file(policy_id, name)

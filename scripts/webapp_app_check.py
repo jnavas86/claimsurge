@@ -14,7 +14,9 @@ from pathlib import Path
 
 APP = "http://127.0.0.1:8000"
 SIGNED_IN = {"x-ms-client-principal-id": "check-azure"}
-DATA_FILES = {"policies.json", "storm.json", "benchmark-claims.json"}  # besides the aerial pictures
+# Besides the pictures.
+DATA_FILES = {"policies.json", "storm.json", "benchmark-claims.json", "estimates.json", "price-list.json",
+              "advance-schedule.json"}
 
 
 def get(path, headers=None):
@@ -53,7 +55,8 @@ def extra_data_files():
     return sorted(
         str(path.relative_to(data))
         for path in data.rglob("*")
-        if path.is_file() and path.name not in DATA_FILES and not path.match("images/CS-*/aerial_*.jpg")
+        if path.is_file() and path.name not in DATA_FILES
+        and not path.match("images/CS-*/aerial_*.jpg") and not path.match("images/CS-*/photo_*.jpg")
     )
 
 

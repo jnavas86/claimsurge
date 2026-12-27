@@ -3,7 +3,8 @@
 from collections.abc import Callable, Mapping
 
 from azure.cosmos import CosmosClient
-from azure.identity import AzureDeveloperCliCredential, ManagedIdentityCredential
+
+from app.settings import azure_credential
 
 # Cosmos DB adds these to every item.
 SYSTEM_FIELDS = ("_rid", "_self", "_etag", "_attachments", "_ts")
@@ -16,11 +17,7 @@ def database_opener(env: Mapping[str, str], name: str) -> Callable | None:
         return None
 
     def open_database():
-        if env.get("WEBSITE_SITE_NAME"):  # on App Service: the web app's own identity
-            credential = ManagedIdentityCredential()
-        else:  # on your own machine: the account that ran `azd up`
-            credential = AzureDeveloperCliCredential(tenant_id=env.get("AZURE_TENANT_ID", ""))
-        return CosmosClient(endpoint, credential=credential).get_database_client(name)
+        return CosmosClient(endpoint, credential=azure_credential(env)).get_database_client(name)
 
     return open_database
 
