@@ -2,6 +2,7 @@ import { Button, makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } 
 import { useState } from 'react';
 import { getStorm, loadStorm } from './api';
 import { useButtonStyles } from './buttons';
+import { DemoControl } from './DemoControl';
 import { day } from './format';
 import { useLinkStyles } from './links';
 import { usePageStyles } from './pageStyles';
@@ -92,6 +93,7 @@ export function SupervisorScreen({ onSwitch }: { onSwitch: (roleId: string) => v
             {loadFailed && <p role="alert">The storm didn’t load. Try again.</p>}
           </section>
         )}
+        {storm && <DemoControl cases={storm.cases} />}
         <section className={styles.section}>
           <h2 className={page.section}>Requests to decide</h2>
           <p className={page.empty}>

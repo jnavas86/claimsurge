@@ -10,6 +10,9 @@ export const color = {
   blue: '#3B5BFD',
   blueHover: '#2A45D6', // link hover, from the approved markup
   outline: '#D4D4D8',
+  // The urgency chip, for Destroyed and Unlivable.
+  urgencyText: '#92400E',
+  urgencyFill: '#FEF3C7',
   // Status dots only, always next to a word.
   green: '#12A150',
   amber: '#F5A524',

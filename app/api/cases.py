@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from app import cases, policyholder, storm
+from app import cases, claim_queue, storm
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem, imagery
 from app.store.working_store import WorkingStore
@@ -56,19 +56,9 @@ def load_storm(
 
 @router.get("/cases")
 def case_list(store: WorkingStore = Depends(working_store)) -> list[dict]:
-    """One line for each case. A case's details and pictures are read when it is opened."""
-    return [
-        {
-            "case_id": case["case_id"],
-            "holder": case["policy"]["holder"],
-            "address": case["policy"]["address"],
-            "town": case["policy"]["town"],
-            "storm": case["storm"],
-            "imagery": bool(case["pictures"]),
-            "status": policyholder.status(case),
-        }
-        for case in store.cases()
-    ]
+    """One line for each case, in the adjuster's queue order. A case's details and pictures are read when it is
+    opened."""
+    return claim_queue.lines(store.cases())
 
 
 def picture_links(case: dict) -> list[dict]:
@@ -83,7 +73,8 @@ def picture_links(case: dict) -> list[dict]:
 @router.get("/cases/{case_id}")
 def one_case(case_id: str, store: WorkingStore = Depends(working_store)) -> dict:
     case = _case(store, case_id)
-    return {**case, "pictures": picture_links(case)}
+    shown = claim_queue.line(case)
+    return {**case, "pictures": picture_links(case), "urgency": shown["urgency"], "evidence": shown["evidence"]}
 
 
 @router.get("/cases/{case_id}/pictures/{name}")
