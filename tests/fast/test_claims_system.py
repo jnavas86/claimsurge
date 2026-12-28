@@ -9,6 +9,7 @@ from app.main import create_app
 from tests.fake_cosmos import fake_claims_system
 
 MARISOL = "HO-3 884120"  # made up, as in the approved design
+RENEE = {"x-claimsurge-person": "supervisor"}  # a change needs to say who is acting
 
 
 @pytest.fixture
@@ -82,7 +83,7 @@ def test_reset_brings_back_the_starting_state(claims, tmp_path):
     client = TestClient(create_app(True, tmp_path, claims))
     assert len(client.get("/api/claims-system/claims").json()) == 1
 
-    assert client.post("/api/reset").status_code == 204
+    assert client.post("/api/reset", headers=RENEE).status_code == 204
     assert client.get("/api/claims-system/claims").json() == []
     assert len(client.get("/api/claims-system/policies").json()) == 200
 
@@ -104,7 +105,7 @@ def test_the_app_still_starts_when_the_claims_system_cannot_be_reached(tmp_path)
 def test_without_a_claims_system_the_list_says_so_and_reset_still_works(tmp_path):
     client = TestClient(create_app(True, tmp_path, connect({})))
     assert client.get("/api/claims-system/policies").status_code == 503
-    assert client.post("/api/reset").status_code == 204
+    assert client.post("/api/reset", headers=RENEE).status_code == 204
 
 
 def test_the_claims_screen_needs_sign_in_and_is_served(tmp_path):

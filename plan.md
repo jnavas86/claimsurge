@@ -79,7 +79,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 10 | Policyholder phone view | First | Dec 30 | done |
 | 11 | Checklist and the evidence agent | First | Dec 30 | done |
 | 12a | Coordinator and the log | First | Dec 30 | done |
-| 12b | Live progress on screen | First | Dec 30 | waiting for approval |
+| 12b | Live progress on screen | First | Dec 30 | done |
 | 12c | The photo request loop | First | Dec 30 | done |
 | 13 | Labels and the queue | First | Dec 30 | done |
 | 14a | Decision view, read-only | First | Dec 30 | done |
@@ -87,7 +87,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 15 | Access limited to assigned claims | First | Dec 30 | done |
 | 16 | Adjuster assistant | First | Dec 30 | not started |
 | 17 | Results view | First | Dec 30 | done |
-| 18 | Demo safeguards | First | Dec 30 | not started |
+| 18 | Demo safeguards | First | Dec 30 | waiting for approval |
 | 19 | Final check of the hosted copy | Hosted | Jan 1 | not started |
 | 20 | Demo run by someone else | Hosted | Jan 1 | not started |
 | 21 | Policyholder assistant answers open questions | Second | Jan 3 | not started |

@@ -5,7 +5,7 @@ from functools import cache
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
-from app import access, case_records, cases, claim_queue, decisions, photos, storm
+from app import access, case_records, cases, claim_queue, decisions, photos, prepared, storm
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem, imagery
 from app.settings import azure_credential
@@ -53,6 +53,15 @@ def admit(request: Request, case: dict, via: str, *, opens: bool = True) -> None
         access.record(working_store(request), case["case_id"], who, now, refused)
     if refused:
         raise HTTPException(403, refused)
+
+
+def only_a_named_person_changes(request: Request) -> None:
+    """Refuses a change whose header doesn't say who is acting. main.py puts this on the whole app, so no button is
+    missed, a later task's included. Another website can't add the header, so it can't press a button for anyone."""
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return
+    if access.person(request.headers.get("x-claimsurge-person")) is None:
+        raise HTTPException(403, "Nothing was changed: the request didn’t say who is acting.")
 
 
 def only_who_may_open(request: Request) -> None:
@@ -105,13 +114,40 @@ def case_list(
     request: Request, claims: ClaimsSystem = Depends(claims_system), store: WorkingStore = Depends(working_store)
 ) -> list[dict]:
     """One line for each claim assigned to the person acting, in the adjuster's queue order. No one else's is listed.
-    A case's details and pictures are read when it is opened."""
+    A line says what work prepared earlier can still go on it. A case's details and pictures are read when it is
+    opened."""
     who, now = acting_as(request), request.app.state.now()
     every = store.cases()
     theirs = [case for case in every if access.refusal(case, who, now) is None]
     if every and not theirs:
         raise HTTPException(403, "No claims are assigned to you now.")
-    return claim_queue.lines(theirs, {claim["claim_id"]: claim for claim in claims.claims()})
+    records = {claim["claim_id"]: claim for claim in claims.claims()}
+    lines = claim_queue.lines(theirs, records)
+    by_id = {case["case_id"]: case for case in theirs}
+    for line in lines:
+        case_id = line["case_id"]
+        line["prepared_version"] = None
+        if not request.app.state.work.busy(case_id) and prepared.can_open(by_id[case_id], records.get(case_id)):
+            version = claim_queue.line(prepared.with_work(by_id[case_id]))
+            line["prepared_version"] = {key: version[key] for key in ("urgency", "waiting")}
+    return lines
+
+
+@router.post("/cases/{case_id}/prepared", status_code=204)
+def open_prepared(
+    case_id: str,
+    request: Request,
+    claims: ClaimsSystem = Depends(claims_system),
+    store: WorkingStore = Depends(working_store),
+) -> None:
+    """Puts the work the same agents did before the demo on the claim, for its adjuster."""
+    case = _case(store, case_id)
+    admit(request, case, "case", opens=False)  # the guard on every address would let in the policyholder's phone
+    if case.get("prepared_earlier"):
+        return
+    if request.app.state.work.busy(case_id) or not prepared.can_open(case, claims.claim(case_id)):
+        raise HTTPException(409, f"{case_id} has work of its own in this demo, so it keeps it.")
+    prepared.open_on(claims, store, case)
 
 
 def picture_links(case: dict, person: str = "adjuster") -> list[dict]:

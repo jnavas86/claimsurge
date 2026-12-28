@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { actAs, getRoles, type Role } from './api';
+import { LimitNotice } from './LimitNotice';
 import { useLinkStyles } from './links';
 import { ResetDemo } from './ResetDemo';
 import { ResultsScreen } from './ResultsScreen';
@@ -62,6 +63,7 @@ export default function App() {
         )}
         {role ? <RoleSwitcher roles={roles!} current={role} onSwitch={switchRole} /> : !failed && <LoadingPill />}
       </TopBar>
+      <LimitNotice />
       {role ? (
         <Screen key={`${role.id}-${resets}`} role={role} onSwitch={switchRole} />
       ) : failed ? (

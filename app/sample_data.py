@@ -9,7 +9,7 @@ from app.connector import ClaimsSystem
 from app.store.working_store import WorkingStore
 
 # The files of data\ uploaded with the app are these, storm.json, the pictures and sample photos, and the estimate,
-# price and advance files (.webappignore). The app never reads the benchmark answers.
+# price, advance and prepared-claims files (.webappignore). The app never reads the benchmark answers.
 DATA = Path(__file__).parents[1] / "data"
 POLICIES = DATA / "policies.json"
 SAMPLE_CLAIMS = DATA / "benchmark-claims.json"  # the claims as the app sees them, without the answers

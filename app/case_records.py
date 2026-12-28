@@ -96,7 +96,7 @@ def now_doing(case: dict) -> dict | None:
     stopped and only have to finish."""
     log = case.get("agent_log", [])
     last = (log[-1]["agent"], log[-1].get("action")) if log else None
-    if last == ("coordinator", "stop"):
+    if last in (("coordinator", "stop"), ("rules", "stop")):
         return None
     if last in (("coordinator", "ask_evidence_agent"), ("rules", "read_arrivals")):
         return {"who": AGENTS["evidence"], "what": f"Reading {_listed(inputs_read(case))}…"}

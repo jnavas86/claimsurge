@@ -59,14 +59,20 @@ function Controls({ data }: { data: SampleAnswers }) {
 
   return (
     <>
-      {(run.running || data.to_do > 0) && (
-        <Button
-          className={mergeClasses(button.pill, button.secondary)}
-          onClick={() => playSampleAnswers(data.to_do)}
-          disabledFocusable={run.running}
-        >
-          {run.running ? 'Playing the sample answers…' : data.to_play ? 'Play the sample answers' : `Check ${left}`}
-        </Button>
+      {data.limit_reached ? (
+        <p>
+          The agents have reached today’s limit on model use, so nothing more can be played until midnight UTC.
+        </p>
+      ) : (
+        (run.running || data.to_do > 0) && (
+          <Button
+            className={mergeClasses(button.pill, button.secondary)}
+            onClick={() => playSampleAnswers(data.to_do)}
+            disabledFocusable={run.running}
+          >
+            {run.running ? 'Playing the sample answers…' : data.to_play ? 'Play the sample answers' : `Check ${left}`}
+          </Button>
+        )
       )}
       {run.running ? (
         <p className={styles.working} role="status">
@@ -76,12 +82,12 @@ function Controls({ data }: { data: SampleAnswers }) {
       ) : (
         !data.to_do && <p role="status">All the sample answers are in.</p>
       )}
-      {!run.running && run.failed > 0 && (
+      {!run.running && !data.limit_reached && run.failed > 0 && (
         <p role="alert">
           The evidence agent gave no answer for {run.failed} {run.failed === 1 ? 'claim' : 'claims'}. Try again.
         </p>
       )}
-      {!run.running && run.error && <p role="alert">That didn’t work. Try again.</p>}
+      {!run.running && !data.limit_reached && run.error && <p role="alert">That didn’t work. Try again.</p>}
       {data.checked > 0 && (
         <p className={styles.note}>
           {data.checked} {data.checked === 1 ? 'claim' : 'claims'} checked, ${data.cost_usd.toFixed(3)} of model use.

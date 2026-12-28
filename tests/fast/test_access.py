@@ -8,9 +8,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import access, sample_data
+from app.agents import team
+from app.api.cases import agent_team
 from app.main import create_app
 from app.store import working_store
 from tests.fake_cosmos import fake_claims_system
+from tests.fast.test_claim_run import Assistant, Coordinator, Reader
 
 MARISOL = "CS-2026-00417"  # assigned to Dana, as all the sample claims are
 NOT_HERS = "CS-2026-01001"  # a home in the storm's path that isn't Dana's
@@ -21,6 +24,7 @@ def acting_as(role: str) -> dict:
 
 
 DANA = acting_as("adjuster")
+RENEE = acting_as("supervisor")
 
 
 class Clock:
@@ -38,7 +42,7 @@ def demo(tmp_path):
     claims, _ = fake_claims_system()
     store, clock = working_store.in_memory(), Clock()
     with TestClient(create_app(True, tmp_path, claims, store, now=clock)) as client:
-        client.post("/api/storm")
+        client.post("/api/storm", headers=RENEE)
         yield client, store, clock
 
 
@@ -144,6 +148,32 @@ def test_reset_starts_the_log_over(demo):
     client, store, _ = demo
     client.get(f"/api/cases/{MARISOL}", headers=DANA)
 
-    assert client.post("/api/reset").status_code == 204
+    assert client.post("/api/reset", headers=DANA).status_code == 204
 
     assert store.access_log() == []
+
+
+# Another website can make a signed-in browser send a request, but not one with the header (see
+# test_another_website_cant_make_up_a_decision in test_decisions.py), so no button works without it.
+
+
+@pytest.mark.parametrize("path, sent, pressed_by", [
+    ("/api/reset", None, "supervisor"),
+    ("/api/storm", None, "supervisor"),
+    ("/api/demo/sample-answers", None, "supervisor"),
+    ("/api/policyholder/answer", {"damaged": True, "livable": True}, "policyholder"),
+], ids=["reset demo", "load storm", "demo control", "policyholder's answer"])
+def test_a_button_pressed_without_the_header_is_refused_and_changes_nothing(demo, path, sent, pressed_by):
+    client, store, _ = demo
+    # Agents that would run if the demo control were let in, so only the header stands in the way.
+    client.app.dependency_overrides[agent_team] = lambda: team.Team(Coordinator(), Reader(*[None] * 99), Assistant())
+    claims = client.app.state.claims
+    before = store.cases(), claims.claims()
+
+    for headers in ({}, {"x-claimsurge-person": "made-up-person"}):
+        reply = client.post(path, json=sent, headers=headers)
+        assert (reply.status_code, reply.json()["detail"]) == (
+            403, "Nothing was changed: the request didn’t say who is acting.")
+
+    assert (store.cases(), claims.claims()) == before
+    assert client.post(path, json=sent, headers=acting_as(pressed_by)).is_success

@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 
-from app import demo_answers, sample_data
+from app import demo_answers, model_use, sample_data
 from app.access import ROLES
 from app.api.cases import agent_team, working_store
 from app.api.claims_system import claims_system
@@ -26,8 +26,12 @@ async def reset(request: Request) -> None:
 
 
 @router.get("/demo/sample-answers")
-def sample_answers(store: WorkingStore = Depends(working_store), team=Depends(agent_team)) -> dict:
-    return {"connected": team is not None, **demo_answers.summary(store)}
+def sample_answers(request: Request, store: WorkingStore = Depends(working_store), team=Depends(agent_team)) -> dict:
+    return {
+        "connected": team is not None,
+        "limit_reached": request.app.state.model_use.reached(),
+        **demo_answers.summary(store),
+    }
 
 
 @router.post("/demo/sample-answers")
@@ -42,4 +46,6 @@ async def next_sample_answer(
     claim, with `after` the last one it got, so it can show the progress. No claim left gives {"claim": null}."""
     if team is None:
         raise HTTPException(503, "The agents aren't connected here.")
+    if request.app.state.model_use.reached():
+        raise HTTPException(429, model_use.STOPPED)
     return {"claim": await request.app.state.control.next(claims, store, team, restart=not after)}

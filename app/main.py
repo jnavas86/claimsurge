@@ -1,5 +1,7 @@
 """The ClaimSurge web app: the API, and the built screens."""
 
+import logging
+import os
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -11,7 +13,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import demo_answers, sample_data
+from app import demo_answers, model_use, sample_data
 from app.api import cases, claims_system, demo, policyholder
 from app.api import decisions
 from app.api import results
@@ -22,6 +24,8 @@ from app.store.working_store import WorkingStore
 from app.work import Work
 
 SCREENS = Path(__file__).parent / "static"  # built from web/ by `npm run build`
+
+log = logging.getLogger(__name__)
 
 
 def utc_now() -> datetime:
@@ -44,13 +48,26 @@ def create_app(
         yield
 
     app = FastAPI(
-        title="ClaimSurge", openapi_url=None, lifespan=lifespan, dependencies=[Depends(cases.only_who_may_open)]
+        title="ClaimSurge", openapi_url=None, lifespan=lifespan,
+        # In this order, so a refusal on a claim's address is logged before the header rule answers.
+        dependencies=[Depends(cases.only_who_may_open), Depends(cases.only_a_named_person_changes)],
     )
     app.state.claims = claims
     app.state.store = store
     app.state.now = now
     app.state.work = Work()
     app.state.control = demo_answers.Control(app.state.work)
+    limit = float(os.environ.get(model_use.SETTING) or model_use.DAILY_LIMIT_USD)
+    app.state.model_use = model_use.ModelUse(store, now, limit)
+
+    @app.middleware("http")
+    async def keep_model_use(request: Request, call_next):
+        """Counts the model calls this request starts, and tells the screen when the agents have stopped."""
+        model_use.current.set(app.state.model_use)
+        response = await call_next(request)
+        if request.url.path.startswith("/api/") and _agents_stopped(app.state.model_use):
+            response.headers["x-claimsurge-model-limit"] = f"{app.state.model_use.limit_usd:.2f}"
+        return response
 
     if not local:
 
@@ -78,6 +95,14 @@ def create_app(
 
     app.mount("/", StaticFiles(directory=screens, html=True, check_dir=False), name="screens")
     return app
+
+
+def _agents_stopped(use: model_use.ModelUse) -> bool:
+    try:
+        return use.reached()
+    except Exception:  # the store can't be read: the screen goes without the notice, and no agent starts
+        log.exception("Couldn't read the day's model use.")
+        return False
 
 
 def build_app() -> FastAPI:

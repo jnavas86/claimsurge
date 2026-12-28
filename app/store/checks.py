@@ -99,6 +99,20 @@ def check_results(store: WorkingStore) -> str:
     return "the results store kept a timing and replaced it"
 
 
+def check_model_use(store: WorkingStore) -> str:
+    """Capability 11: a day's model use is kept, replaced as it grows, and given back. It removes what it adds, and
+    leaves today's alone."""
+    day = f"SETUP-CHECK-{uuid.uuid4().hex[:8]}"
+    try:
+        store.save_model_use(day, 0.1)
+        store.save_model_use(day, 0.25)
+        expect(store.model_use(day) == 0.25, "a day's model use didn't read back as saved")
+    finally:
+        store.remove_model_use(day)
+    expect(store.model_use(day) == 0, "the check's model use wasn't removed")
+    return "the store kept a day's model use"
+
+
 def check_access_log(store: WorkingStore) -> str:
     """Capability 7: the access log takes an entry and gives it back. It removes what it adds."""
     case_id = f"SETUP-CHECK-{uuid.uuid4().hex[:8]}"
