@@ -23,6 +23,8 @@ def checks(case: dict, amount: float) -> list[dict]:
         coverage = "wind is excluded"
     elif cause_is_unclear(policy):
         coverage = "wind and flood can't be told apart, and flood isn't covered"
+    elif amount > cover:
+        coverage = f"living expenses are covered up to {money(cover)} only"
     else:
         coverage = f"wind, with living expenses up to {money(cover)}"
     results = [

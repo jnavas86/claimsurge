@@ -57,7 +57,11 @@ def line(case: dict, record: dict | None = None) -> dict:
         "why_no_amount": result and result["why_no_amount"],
         "waiting": [{"kind": p["kind"], "amount": p["amount"]} for p in payments if p["state"] in ("waiting", "unpaid")],
         # An advance waiting for a decision, with the checks that say whether it can be approved in a batch.
-        "advance": advance and {"amount": advance["amount"], "checks": batch.checks(case, advance["amount"])},
+        "advance": advance and {
+            "amount": advance["amount"],
+            "source": advance["source"],
+            "checks": batch.checks(case, advance["amount"]),
+        },
         "approved": approved,
         "sent_back": reasons[-1] if reasons else None,
         "simulated": bool((case.get("answer") or {}).get("simulated")),
