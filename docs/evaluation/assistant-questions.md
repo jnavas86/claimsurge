@@ -56,12 +56,12 @@ Also seen, not counted:
 
 ## One conversation on the free plan
 
-Measured on December 28 with the real agents, the app on the build computer: three questions about CS-2026-00417, the last a request for a photo.
+Measured on December 28 inside the web app, after deploying, with the real agents and made-up data held in memory: three questions about CS-2026-00417, the last a request for a photo.
 
 | | Per conversation | Share of the free plan's day |
 | --- | --- | --- |
-| Data sent | 14 KB | 0.008% of 165 MB |
-| Processor time | 1.8 s | 0.05% of 60 minutes |
-| Model use | $0.0006 | not limited by the plan |
+| Data sent | 14 KB | 0.009% of 165 MB |
+| Processor time | 0.57 s | 0.02% of 60 minutes |
+| Model use | $0.0008 | not limited by the plan; counts toward the app's $0.50 a day |
 
-The free plan's shared processor is slower than the build computer's, so the hosted figure will be higher. The first question after a restart also loads the agent libraries, about 2.8 s of processor time, unless a claim's agents have loaded them already.
+Each answer took 4 to 6 seconds. The first question after the app restarts also loads the agent libraries, about 3 s of processor time, unless a claim's agents have loaded them already. On the build computer the same conversation took 1.8 s of processor time.
