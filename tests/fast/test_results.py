@@ -109,7 +109,7 @@ def test_reset_clears_the_times_and_the_test_cases(demo):
     decide(client, MARISOL, "advance", "change", 1800, "Ten days.", seconds=60)
     assert results(client)["timed"] and results(client)["corrections"]
 
-    client.post("/api/reset")
+    client.post("/api/reset", headers=DANA)
 
     shown = results(client)
     assert shown["timed"] == [] and shown["corrections"] == [] and shown["timed_minutes"] is None

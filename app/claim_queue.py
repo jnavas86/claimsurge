@@ -56,6 +56,7 @@ def line(case: dict, record: dict | None = None) -> dict:
         "approved": approved,
         "sent_back": reasons[-1] if reasons else None,
         "simulated": bool((case.get("answer") or {}).get("simulated")),
+        "prepared_earlier": case.get("prepared_earlier"),
     }
 
 

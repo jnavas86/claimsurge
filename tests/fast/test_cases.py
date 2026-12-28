@@ -89,6 +89,7 @@ def test_the_in_memory_stores_pass_the_store_checks():
     checks.check_working_store(store, claims)
     checks.check_access_log(store)
     checks.check_results(store)
+    checks.check_model_use(store)
     assert store.cases() == [] and claims.claims() == [], "the checks left records behind"
     assert store.access_log() == [] and store.results() == [], "the checks left records behind"
 
@@ -106,4 +107,4 @@ def test_a_local_run_keeps_its_data_in_memory(monkeypatch):
     monkeypatch.delenv("WEBSITE_SITE_NAME", raising=False)
     monkeypatch.setenv("COSMOS_ENDPOINT", "https://not-used.invalid")  # a local run never reads Azure
     with TestClient(main.build_app()) as client:
-        assert client.post("/api/storm").json()["cases"] == 129
+        assert client.post("/api/storm", headers=DANA).json()["cases"] == 129

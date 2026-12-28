@@ -1,8 +1,9 @@
-import { createCustomFocusIndicatorStyle, makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@fluentui/react-components';
+import { Button, createCustomFocusIndicatorStyle, makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@fluentui/react-components';
 import { useEffect, useRef, useState } from 'react';
-import { getCases, type CaseLine, type PaymentKind } from './api';
+import { getCases, openPrepared, type CaseLine, type PaymentKind, type Urgency } from './api';
+import { useButtonStyles } from './buttons';
 import { CaseView } from './CaseView';
-import { money } from './format';
+import { moment, money } from './format';
 import { evidenceColor, UrgencyLabel, WorkingDot } from './labels';
 import { useLinkStyles } from './links';
 import { LoadFailure } from './LoadFailure';
@@ -21,6 +22,7 @@ const PARTS: { group: CaseLine['group']; title: string }[] = [
   { group: 'decided', title: 'Decided' },
   { group: 'no_claim', title: 'No claim filed' },
 ];
+const URGENCY: Urgency[] = ['Destroyed', 'Unlivable', 'Standard'];
 
 const useStyles = makeStyles({
   gray: { color: color.gray },
@@ -60,19 +62,38 @@ const useStyles = makeStyles({
   decide: { fontSize: '14px' },
   small: { fontSize: '13px', color: color.gray },
   block: { height: '64px', marginBottom: '16px', ...shorthands.borderRadius('16px') },
+  // A line of its own above the claim: the decision view under it stays as it is.
+  note: { flexBasis: '100%', fontSize: '13px', color: color.gray },
+  prepared: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', marginTop: '48px' },
+  offers: { listStyleType: 'none', margin: 0, padding: 0, alignSelf: 'stretch' },
+  offer: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: '16px',
+    padding: '16px 0',
+    borderBottom: `1px solid ${color.hairline}`,
+  },
 });
 
 export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => void }) {
   const styles = useStyles();
   const page = usePageStyles();
   const run = useSampleAnswers();
-  const [decisions, setDecisions] = useState(0);
-  // Read again after each claim the demo control checks, so the queue fills while you watch, and after a decision.
-  const { data: cases, failed, error, retry } = useLoad(getCases, '', `${run.done}-${decisions}`);
+  const [changes, setChanges] = useState(0);
+  // Read again after each claim the demo control checks, so the queue fills while you watch, and after a decision
+  // or a claim prepared earlier is opened.
+  const { data: cases, failed, error, retry } = useLoad(getCases, '', `${run.done}-${changes}`);
   const caseId = useAddressHash();
   const listPosition = useRef(0);
   const closed = cases?.filter((line) => line.status === 'closed').length ?? 0;
   const claims = cases?.some((line) => line.group !== 'no_claim');
+  const open = cases?.find((line) => line.case_id === caseId);
+  // The most urgent first, as in the queue.
+  const offered = (cases?.filter((line) => line.prepared_version) ?? []).sort(
+    (a, b) => URGENCY.indexOf(a.prepared_version!.urgency!) - URGENCY.indexOf(b.prepared_version!.urgency!),
+  );
+  const changed = () => setChanges((count) => count + 1);
 
   // A case opens at its top, and going back returns to the same place in the list.
   useEffect(() => {
@@ -82,7 +103,14 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
   return (
     <main className={page.page} aria-busy={!caseId && !cases && !failed}>
       {caseId ? (
-        <CaseView key={caseId} caseId={caseId} onDecided={() => setDecisions((count) => count + 1)} />
+        <>
+          {open?.prepared_earlier && (
+            <p className={styles.note}>
+              Prepared earlier: the same agents worked this claim on {moment(open.prepared_earlier)}, before this demo.
+            </p>
+          )}
+          <CaseView key={caseId} caseId={caseId} onDecided={changed} />
+        </>
       ) : (
         <>
           <div className={page.main}>
@@ -123,10 +151,71 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
           <aside className={page.side}>
             <h2 className={page.section}>What the agents did</h2>
             <p className={page.empty}>Open a claim to see each step the agents take on it, as they take it.</p>
+            {offered.length > 0 && <Prepared lines={offered} onOpened={changed} />}
           </aside>
         </>
       )}
     </main>
+  );
+}
+
+/** Claims the same agents worked before the demo, for when a live run is slow or fails. */
+function Prepared({ lines, onOpened }: { lines: CaseLine[]; onOpened: () => void }) {
+  const styles = useStyles();
+  const page = usePageStyles();
+  const button = useButtonStyles();
+  const [opening, setOpening] = useState('');
+  const [failed, setFailed] = useState(false);
+
+  async function open(caseId: string) {
+    if (opening) return;
+    setOpening(caseId);
+    setFailed(false);
+    try {
+      await openPrepared(caseId);
+      window.location.hash = caseId;
+    } catch {
+      setFailed(true);
+    }
+    onOpened();
+    setOpening('');
+  }
+
+  return (
+    <section className={styles.prepared} aria-labelledby="prepared-title">
+      <h2 id="prepared-title" className={page.section}>
+        Claims prepared earlier
+      </h2>
+      <p className={styles.gray}>The same agents worked these before the demo. Open one if a live run is slow or fails.</p>
+      <ul className={styles.offers}>
+        {lines.map((line) => {
+          const { urgency, waiting } = line.prepared_version!;
+          return (
+            <li key={line.case_id} className={styles.offer}>
+              <span className={styles.details}>
+                <span className={styles.title}>
+                  <span className={styles.name}>{line.holder}</span>
+                  {urgency && <UrgencyLabel urgency={urgency} />}
+                </span>
+                <span className={styles.decide}>
+                  {toDecide({ group: 'ready', waiting, approved: [], sent_back: null, why_no_amount: null })}
+                </span>
+                <span className={styles.small}>{line.case_id}</span>
+              </span>
+              <Button
+                className={mergeClasses(button.pill, button.secondary)}
+                onClick={() => open(line.case_id)}
+                disabledFocusable={opening !== ''}
+                aria-label={`Open ${line.holder}’s prepared claim`}
+              >
+                {opening === line.case_id ? 'Opening…' : 'Open'}
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+      {failed && <p role="alert">That didn’t work. Try again.</p>}
+    </section>
   );
 }
 
@@ -170,7 +259,13 @@ const PAYMENT: Record<PaymentKind, string> = {
 };
 
 /** What an adjuster can decide now, with its amounts, or what was decided. Otherwise why there's nothing yet. */
-function toDecide({ group, waiting, approved, sent_back, why_no_amount }: CaseLine) {
+function toDecide({
+  group,
+  waiting,
+  approved,
+  sent_back,
+  why_no_amount,
+}: Pick<CaseLine, 'group' | 'waiting' | 'approved' | 'sent_back' | 'why_no_amount'>) {
   const paid = approved.map((p) => `${PAYMENT[p.kind].toLowerCase()} ${money(p.amount)}`).join(' and ');
   if (group === 'ready') {
     if (waiting.some((p) => p.kind === 'coverage')) return 'A coverage question for you to decide';
@@ -208,6 +303,7 @@ function Row({ line }: { line: CaseLine }) {
         <span className={styles.title}>
           <span className={styles.name}>{line.holder}</span>
           {line.urgency && <UrgencyLabel urgency={line.urgency} />}
+          {line.prepared_earlier && <span className={styles.small}>Prepared earlier</span>}
         </span>
         {line.evidence && <span className={styles.status}>Evidence {line.evidence.toLowerCase()}</span>}
         <span className={styles.details}>

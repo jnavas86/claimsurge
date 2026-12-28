@@ -1,12 +1,41 @@
 """Publishes an agent's definition to Foundry from the code, and finds the published version that matches it.
 
 The app uses only a version that matches its own code exactly, so a change made in the portal, or published
-from another copy of the code, doesn't reach it (decisions.md).
+from another copy of the code, doesn't reach it (decisions.md). Every agent connected here keeps to the daily limit
+on model use (app/model_use.py).
 """
 
+from agent_framework import chat_middleware
 from agent_framework.foundry import FoundryAgent
 from azure.ai.projects import AIProjectClient
 from azure.core.exceptions import ResourceNotFoundError
+
+from app import model_use
+from app.agents.cost import cost_usd
+
+
+def keep_to_the_limit(model: str):
+    """Around each of an agent's model calls: none starts once the day's limit is reached, and each is counted."""
+
+    @chat_middleware
+    async def limit(context, call_next):
+        use = model_use.current.get()
+        if use is None:
+            return await call_next()
+        if use.reached():
+            raise model_use.LimitReached()
+
+        def count(response):
+            use.add(cost_usd(model, response.usage_details or {}))
+            return response
+
+        if context.stream:  # a streamed reply's tokens are known only at its end
+            context.stream_result_hooks.append(count)
+            return await call_next()
+        await call_next()
+        count(context.result)
+
+    return limit
 
 
 def published_version(project, name: str, wanted) -> str | None:
@@ -33,6 +62,7 @@ def connect(project_endpoint: str, name: str, wanted, credential, **options) -> 
         agent_version=version,
         credential=credential,
         default_options={"store": False},  # the claim isn't kept on the service after the answer
+        middleware=[keep_to_the_limit(wanted.model)],
         timeout=120,
         **options,
     )

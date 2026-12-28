@@ -330,6 +330,16 @@ def switch_to(page, role):
     expect(page.get_by_role("menu")).to_be_hidden()
 
 
+def load_storm(page, url):
+    """The storm, loaded without walking through the supervisor's screen. A change has to say who is acting."""
+    page.request.post(f"{url}/api/storm", headers={"x-claimsurge-person": "supervisor"})
+
+
+def queue_rows(page):
+    """The rows of the adjuster's queue, not the claims prepared earlier offered beside it."""
+    return page.locator("main > div").get_by_role("listitem")
+
+
 # The design's 44px for the choices too, which aren't buttons or links.
 SHORT_CHOICES = """() => [...document.querySelectorAll('.fui-Radio, .fui-Checkbox')]
     .filter(choice => choice.getBoundingClientRect().height < 44).map(choice => choice.textContent)"""
@@ -343,7 +353,7 @@ def open_my_home(page):
 def test_the_policyholder_confirms_damage_on_their_phone(page, insurer, size):
     url, claims, _ = insurer
     page.goto(url)
-    page.request.post(f"{url}/api/storm")  # the supervisor's button is walked through above
+    load_storm(page, url)  # the supervisor's button is walked through above
     switch_to(page, "Policyholder")
 
     messages = page.get_by_role("list", name="Messages").get_by_role("listitem")
@@ -397,7 +407,7 @@ def test_the_policyholder_confirms_damage_on_their_phone(page, insurer, size):
 def test_no_damage_closes_the_case_and_files_nothing(page, insurer, size):
     url, claims, _ = insurer
     page.goto(url)
-    page.request.post(f"{url}/api/storm")
+    load_storm(page, url)
     switch_to(page, "Policyholder")
     open_my_home(page)
     page.get_by_role("radio", name="No damage").check()
@@ -425,7 +435,7 @@ def test_no_damage_closes_the_case_and_files_nothing(page, insurer, size):
 def test_policyholder_errors_with_a_way_out(page, insurer, size):
     url, claims, _ = insurer
     page.goto(url)
-    page.request.post(f"{url}/api/storm")
+    load_storm(page, url)
     page.route("**/api/policyholder", lambda route: route.abort())
     switch_to(page, "Policyholder")
     expect(page.get_by_role("alert")).to_contain_text("Your messages couldn’t be read.")
@@ -473,7 +483,7 @@ def test_the_supervisor_loads_the_storm_and_the_adjuster_opens_a_case(page, insu
 
     page.get_by_role("button", name="Back to the adjuster’s queue").click()
     expect(page.get_by_text("20 cases are open for Hurricane Calista.")).to_be_visible()  # the adjuster's own
-    rows = page.get_by_role("listitem")
+    rows = queue_rows(page)
     expect(rows).to_have_count(20)
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "cases", full_page=False)  # the list is 20 rows long
@@ -507,9 +517,9 @@ def test_the_supervisor_loads_the_storm_and_the_adjuster_opens_a_case(page, insu
 def test_access_that_has_ended_says_so(page, insurer, clock, size):
     url, _, _ = insurer
     page.goto(url)
-    page.request.post(f"{url}/api/storm")
+    load_storm(page, url)
     page.reload()
-    rows = page.get_by_role("listitem")
+    rows = queue_rows(page)
     expect(rows).to_have_count(20)
 
     clock.ahead = access.ASSIGNED_FOR  # past the end of the assignment, without waiting for it
@@ -593,7 +603,7 @@ def test_the_policyholder_sends_the_photos_asked_for_and_the_checklist_updates(p
     url, claims, _ = insurer
     agent.reader = SeesWindowPhotos()
     page.goto(url)
-    page.request.post(f"{url}/api/storm")
+    load_storm(page, url)
     role_button(page).click()
     page.get_by_role("menuitemradio", name=re.compile("^Policyholder Lucia Ibarra")).click()
     open_my_home(page)
@@ -658,7 +668,7 @@ def test_the_policyholder_sends_the_photos_asked_for_and_the_checklist_updates(p
 def test_the_demo_control_fills_the_queue(page, insurer, size):
     url, claims, _ = insurer
     page.goto(url)
-    page.request.post(f"{url}/api/storm")
+    load_storm(page, url)
     photos = ["photo_roof-from-the-back-yard", "photo_living-room-ceiling"]
     page.request.post(f"{url}/api/policyholder/answer", headers={"x-claimsurge-person": "policyholder"},
                       data={"damaged": True, "livable": False, "photos": photos})
@@ -717,7 +727,7 @@ def test_the_demo_control_fills_the_queue(page, insurer, size):
 def test_a_reset_stops_the_demo_control(page, insurer):
     url, claims, _ = insurer
     page.goto(url)
-    page.request.post(f"{url}/api/storm")
+    load_storm(page, url)
     switch_to(page, "Supervisor")
     control = demo_control(page)
     sent, held = hold_step(page, 1)
@@ -736,7 +746,7 @@ def test_a_reset_stops_the_demo_control(page, insurer):
 def test_the_demo_control_says_what_is_wrong(page, insurer, agent, size):
     url, _, _ = insurer
     page.goto(url)
-    page.request.post(f"{url}/api/storm")
+    load_storm(page, url)
     agent.reader = None
     switch_to(page, "Supervisor")
     control = demo_control(page)

@@ -16,7 +16,7 @@ APP = "http://127.0.0.1:8000"
 SIGNED_IN = {"x-ms-client-principal-id": "check-azure"}
 AS_POLICYHOLDER = {**SIGNED_IN, "x-claimsurge-person": "policyholder"}  # only she sees her phone view
 DATA_FILES = {"policies.json", "storm.json", "benchmark-claims.json", "estimates.json", "price-list.json",
-              "advance-schedule.json", "baseline-assumptions.json"}  # besides the pictures
+              "advance-schedule.json", "baseline-assumptions.json", "prepared-claims.json"}  # besides the pictures
 PICTURES = ("images/CS-*/aerial_*.jpg", "images/CS-*/photo_*.jpg")
 
 
@@ -84,6 +84,7 @@ try:
         assert reply.headers["Content-Type"] == "image/jpeg", "a sample photo doesn't load"
     extra = extra_data_files()
     assert not extra, f"data files that shouldn't be on the web app: {extra[:5]}"
+    assert (app_server()[2] / "data" / "prepared-claims.json").is_file(), "the claims prepared earlier aren't there"
     refusal = start_in_local_mode()
     assert refusal.returncode and "refuses to start" in refusal.stderr, f"local mode was not refused: {refusal.stderr[-300:]}"
     print("OK screens load compressed, for signed-in visitors only; local mode is refused; only the app's data is here; "

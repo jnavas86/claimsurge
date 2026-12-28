@@ -37,7 +37,7 @@ def demo(tmp_path):
     claims, _ = fake_claims_system()
     store, clock = working_store.in_memory(), Clock()
     with TestClient(create_app(True, tmp_path, claims, store, now=clock)) as client:
-        client.post("/api/storm")
+        client.post("/api/storm", headers=DANA)
         yield client, claims, store, clock
 
 

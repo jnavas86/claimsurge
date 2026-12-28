@@ -12,6 +12,7 @@
 !/data/price-list.json
 !/data/advance-schedule.json
 !/data/baseline-assumptions.json
+!/data/prepared-claims.json
 !/data/images/
 /data/images/*
 !/data/images/CS-*/
