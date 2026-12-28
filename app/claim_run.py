@@ -39,6 +39,13 @@ def specialist_calls(case: dict) -> int:
     return sum(entry["agent"] in SPECIALISTS for entry in case.get("agent_log", []))
 
 
+def askable(case: dict) -> bool:
+    """True when the rules would let the adjuster have the policyholder asked for something: the case isn't closed, no
+    message is unanswered, and a specialist call is left to read the reply."""
+    return (policyholder.status(case) != "closed" and not _waiting_for_reply(case)
+            and specialist_calls(case) < SPECIALIST_CALLS - 1)
+
+
 def read_already(case: dict) -> bool:
     """True when the evidence agent has read everything that has arrived on the case."""
     reading = _last_reading(case)

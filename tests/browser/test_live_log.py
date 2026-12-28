@@ -13,12 +13,12 @@ import pytest
 import uvicorn
 from playwright.sync_api import expect
 
-from app import cases, claim_run, sample_data
+from app import cases, sample_data
 from app.agents import team
 from app.api.cases import agent_team
 from app.main import create_app
 from app.store import working_store
-from tests.browser.test_decision_view import PANEL, Benchmarked, Clock, open_case, shot
+from tests.browser.test_decision_view import PANEL, Benchmarked, open_case, shot
 from tests.browser.test_shell import (  # noqa: F401 (the fixtures)
     DESIGN_PROBLEMS, SHOTS, ScriptedAssistant, ScriptedCoordinator, browser, demo_control, free_port, page, size,
     switch_to,
@@ -31,14 +31,13 @@ LUCIA = {"x-claimsurge-person": "policyholder-lucia"}
 
 
 @pytest.fixture
-def live(monkeypatch):
+def live():
     """The app in local mode with the storm loaded, on a free port, and made-up agents held at each model call."""
     claims, _ = fake_claims_system()
     sample_data.load(claims)
     store = working_store.in_memory()
     cases.open_cases(claims, store)
-    gate, clock = Gate(), Clock()
-    monkeypatch.setattr(claim_run, "_now", lambda: clock.now.isoformat(timespec="seconds"))
+    gate = Gate()
     agents = team.Team(held(gate, ScriptedCoordinator(), "run"), held(gate, Benchmarked(), "read"),
                        held(gate, ScriptedAssistant(), "write"))
     app = create_app(True, claims=claims, store=store)
@@ -51,7 +50,7 @@ def live(monkeypatch):
         if server.started:
             break
         time.sleep(0.1)
-    yield f"http://127.0.0.1:{port}", store, gate, clock
+    yield f"http://127.0.0.1:{port}", store, gate
     server.should_exit = True
     thread.join()
 
@@ -64,11 +63,12 @@ def shot_as_is(page, size, name):
 
 
 def test_each_step_appears_as_the_agents_take_it(page, live, size):
-    url, store, gate, clock = live
+    url, store, gate = live
     open_case(page, url, CASE)  # before anything has arrived
-    log = page.get_by_role("region", name="What the agents did")
+    log = page.get_by_role("region", name="Claim history")
     rows, now, panel = log.get_by_role("listitem"), log.get_by_role("status"), page.locator(PANEL)
-    expect(log).to_contain_text("Each step the agents take on this claim will appear here.")
+    expect(rows).to_have_count(1)
+    expect(rows.first).to_contain_text("Opened the case")
 
     page.request.post(f"{url}/api/policyholder/answer", headers=LUCIA,
                       data={"damaged": True, "livable": True, "photos": ["photo_roof"]})
@@ -76,23 +76,27 @@ def test_each_step_appears_as_the_agents_take_it(page, live, size):
 
     # The open screen notices the work by itself, and reads what arrived.
     expect(now).to_contain_text("Choosing the next step…", timeout=7000)
-    expect(rows).to_have_count(1)
-    expect(rows.first).to_contain_text("Decided by a rule")
-    expect(rows.first).to_contain_text("Why: The policyholder confirmed damage.")
+    expect(now).to_contain_text("Agent · now")
+    expect(rows).to_have_count(4)  # opened, her answer, the claim filed, then the rules' checklist
+    expect(rows.nth(1)).to_contain_text("Confirmed the home is damaged and can be lived in. Sent 1 photo: “Roof”.")
+    expect(rows.nth(2)).to_contain_text("Filed the claim in the claims system.")
+    expect(rows.nth(3)).to_contain_text("Rule ·")
+    expect(rows.nth(3)).to_contain_text("Why: The policyholder confirmed damage.")
     expect(panel).to_contain_text("The recommendation appears here when the agents finish.")
     expect(panel).to_contain_text("The agents are working on this claim.")
     expect(panel).not_to_contain_text("gave no answer")
 
-    clock.pass_(1.9)
     gate.release()
     gate.reached()  # the evidence agent is reading
     expect(now).to_contain_text("Evidence agent", timeout=3000)
     expect(now).to_contain_text("Reading 2 pictures from above, 1 photo, the statement and the estimate…")
-    expect(rows).to_have_count(2)
-    expect(rows.nth(1)).to_contain_text("Decided by an agent")
-    expect(rows.nth(1)).to_contain_text("Why: Something has arrived")
+    expect(rows).to_have_count(5)
+    expect(rows.nth(4)).to_contain_text("Agent ·")
+    expect(rows.nth(4)).to_contain_text("Why: Something has arrived")
 
-    dot = now.locator("[aria-hidden=true]")
+    # The step in progress has the pulsing dot in place of its mark's spark, still when motion is reduced.
+    expect(now.locator("svg")).to_have_count(0)
+    dot = now.locator("[aria-hidden=true] [aria-hidden=true]")
     expect(dot).to_have_css("animation-name", "none")  # this page asks for reduced motion
     page.emulate_media(reduced_motion="no-preference")
     expect(dot).not_to_have_css("animation-name", "none")
@@ -101,28 +105,26 @@ def test_each_step_appears_as_the_agents_take_it(page, live, size):
     see_steps = panel.get_by_role("button", name="See the steps below")
     page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth)")
     assert page.evaluate(DESIGN_PROBLEMS) == []
-    if size == "phone":  # the log sits below the claim
+    if size == "phone":  # the history sits below the claim
         shot(page, size, "mid-run", full_page=False)
         see_steps.click()
         expect(log.get_by_role("heading")).to_be_focused()
         shot_as_is(page, size, "mid-run-log")
-    else:  # the log sits beside the claim
+    else:  # the history sits beside the claim
         expect(see_steps).to_be_hidden()
-        shot(page, size, "mid-run", full_page=False)
+        shot(page, size, "mid-run")
 
-    clock.pass_(Benchmarked().claims[CASE]["seconds"])
     gate.release()
     gate.reached()  # the policyholder assistant is writing
     expect(now).to_contain_text("Writing a message to the policyholder…", timeout=3000)
-    expect(rows).to_have_count(4)
-    expect(rows.nth(2)).to_contain_text("Read 2 pictures from above")
-    expect(rows.nth(3)).to_contain_text("Asked the policyholder assistant for:")
+    expect(rows).to_have_count(7)
+    expect(rows.nth(5)).to_contain_text("Read 2 pictures from above")
+    expect(rows.nth(6)).to_contain_text("Asked the policyholder assistant for:")
 
-    clock.pass_(3.6)
     gate.release()
-    expect(rows).to_have_count(6, timeout=3000)
+    expect(rows).to_have_count(9, timeout=3000)
     expect(now).to_be_empty()
-    expect(rows.nth(5)).to_contain_text("Why: Waiting for the policyholder's photos of the windows.")
+    expect(rows.nth(8)).to_contain_text("Why: Waiting for the policyholder's photos of the windows.")
     expect(panel).to_contain_text("Not ready yet")
     expect(panel).not_to_contain_text("working on this claim")
     page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth)")

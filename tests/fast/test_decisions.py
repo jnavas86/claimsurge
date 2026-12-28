@@ -92,6 +92,10 @@ def test_an_approval_reaches_the_claims_system_with_its_documents_and_a_payment_
         assert each in documents
     assert states(client, MARISOL) == {"advance": (2400, "approved")}
     assert view(client, MARISOL)["decisions"][0]["payment_requested"]
+    # The history shows when the claim was filed and the payment requested, as the claims system recorded them.
+    shown, claim = view(client, MARISOL), on_file(client, MARISOL)
+    assert shown["filed_at"] == claim["filed_at"]
+    assert shown["decisions"][0]["payment_requested_at"] == claim["payment_requests"][0]["requested_at"]
     assert group(client, MARISOL) == "not_ready"  # her repair is still open
 
 

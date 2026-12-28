@@ -49,8 +49,8 @@ def look(page, size, name, last, one_black):
     shot_down_to(page, size, name, last)
 
 
-def decisions(page):
-    return page.get_by_role("region", name="Decisions")
+def history(page):
+    return page.get_by_role("region", name="Claim history")
 
 
 def test_approve(page, stormed, size):
@@ -68,16 +68,24 @@ def test_approve(page, stormed, size):
         "You approved the $2,400 living-expense advance. The payment is requested in the claims system.")
     expect(panel.get_by_role("heading", name="Repair payment")).to_be_focused()
     expect(panel).to_contain_text("$8,147")
-    expect(decisions(page).get_by_role("listitem")).to_contain_text("Living-expense advance, $2,400")
-    expect(decisions(page).get_by_role("listitem")).to_contain_text("Dana Whitfield")
+    decided = history(page).get_by_role("listitem").filter(has_text="Approved the")
+    expect(decided).to_contain_text("Approved the living-expense advance, $2,400.")
+    expect(decided).to_contain_text("Dana Whitfield")
+    expect(decided).to_contain_text("Adjuster ·")
+    written = history(page).get_by_role("listitem").filter(has_text="Wrote the decision")
+    expect(written).to_contain_text("Requested the $2,400 payment.")
+    expect(written.get_by_role("link")).to_have_attribute("href", "/claims-system")
+    # Her decision is the one row whose text stands out.
+    expect(decided.get_by_text("Approved the")).to_have_css("color", "rgb(17, 17, 20)")
+    expect(written.get_by_text("Wrote the decision")).to_have_css("color", "rgb(107, 111, 118)")
     assert [p["amount"] for p in claims.claim(OWEN)["payment_requests"]] == [2400]  # the advance alone
-    look(page, size, "approve-2-result", decisions(page), "Approve $8,147")
+    look(page, size, "approve-2-result", history(page), "Approve $8,147")
 
     panel.get_by_role("button", name="Approve $8,147").click()
     expect(panel).to_contain_text("Nothing left to decide")
-    expect(decisions(page).get_by_role("listitem")).to_have_count(2)
+    expect(decided).to_have_count(2)
     assert [p["amount"] for p in claims.claim(OWEN)["payment_requests"]] == [2400, 8147]
-    look(page, size, "approve-3-both-decided", decisions(page), None)
+    look(page, size, "approve-3-both-decided", history(page), None)
 
 
 def test_change_the_amount(page, stormed, size):
@@ -100,10 +108,10 @@ def test_change_the_amount(page, stormed, size):
 
     expect(page.get_by_role("status").filter(has_text="You approved")).to_contain_text("You approved $1,800")
     expect(panel).to_contain_text("The repair is still open")
-    expect(decisions(page)).to_contain_text("Living-expense advance, $1,800, changed from $2,400")
-    expect(decisions(page)).to_contain_text("“Ten days in a hotel, not fourteen.”")
+    expect(history(page)).to_contain_text("Changed the living-expense advance from $2,400 to $1,800 and approved it")
+    expect(history(page)).to_contain_text("“Ten days in a hotel, not fourteen.”")
     assert claims.claim(MARISOL)["payment_requests"][0]["amount"] == 1800
-    look(page, size, "change-2-result", decisions(page), None)
+    look(page, size, "change-2-result", history(page), None)
 
 
 def test_send_back(page, stormed, size):
@@ -122,9 +130,9 @@ def test_send_back(page, stormed, size):
 
     expect(page.get_by_role("status").filter(has_text="You sent back")).to_contain_text("the repair payment")
     expect(panel).to_contain_text("Sent back by Dana Whitfield: “Ask the roofer why every slope needs new shingles.”")
-    expect(decisions(page)).to_contain_text("Sent back")
+    expect(history(page)).to_contain_text("Sent back the repair payment")
     assert claims.claim(STANDARD)["payment_requests"] == []
-    look(page, size, "send-back-2-result", decisions(page), "Approve $14,781")
+    look(page, size, "send-back-2-result", history(page), "Approve $14,781")
 
 
 def test_a_refusal_is_explained_and_the_claim_read_again(page, stormed, size):
@@ -138,7 +146,7 @@ def test_a_refusal_is_explained_and_the_claim_read_again(page, stormed, size):
     page.locator(PANEL).get_by_role("button", name="Approve $2,400").click()
 
     expect(page.get_by_role("alert")).to_have_text("That payment is already approved.")
-    expect(decisions(page)).to_contain_text("Living-expense advance, $2,400")
+    expect(history(page)).to_contain_text("Approved the living-expense advance, $2,400.")
     assert len(claims.claim(MARISOL)["payment_requests"]) == 1
 
 

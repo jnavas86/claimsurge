@@ -15,12 +15,28 @@ import { moment } from './format';
 import { WorkingDot } from './labels';
 import { stoppedForToday } from './LimitNotice';
 import { useModelLimit } from './modelLimit';
+import { Mark } from './marks';
 import { usePageStyles } from './pageStyles';
 import { SourceLink, sourceOf, type Target } from './sources';
 import { color } from './theme';
 
 const useStyles = makeStyles({
-  section: { display: 'flex', flexDirection: 'column', gap: '16px' },
+  // design.md's one card for the whole assistant.
+  card: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+    padding: '24px',
+    backgroundColor: color.white,
+    ...shorthands.border('1px', 'solid', color.outline),
+    ...shorthands.borderRadius('20px'),
+  },
+  header: { display: 'flex', flexDirection: 'column', gap: '8px' },
+  name: { display: 'flex', alignItems: 'center', gap: '12px' },
+  about: { fontSize: '13px', color: color.gray, textWrap: 'pretty' },
+  starters: { display: 'flex', flexWrap: 'wrap', gap: '8px' },
+  // Until there's a question the conversation is empty, and takes no room in the card.
+  log: { ':empty': { marginTop: '-16px' } },
   thread: { listStyleType: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '16px' },
   turn: { display: 'flex', flexDirection: 'column', gap: '16px', scrollMarginTop: '24px', scrollMarginBottom: '24px' },
   // design.md's messages: hers in black at the right, the assistant's in soft gray at the left.
@@ -50,32 +66,31 @@ const useStyles = makeStyles({
   // The source link sits under the facts it supports, in line with their words.
   source: { display: 'flex', paddingLeft: '16px' },
   when: { fontSize: '13px', color: color.gray },
-  // design.md's outline button, for an action the assistant offers.
-  offer: {
+  // design.md's outline button, for a starter question and for an action the assistant offers.
+  outline: {
     minHeight: '44px',
-    paddingLeft: '18px',
-    paddingRight: '18px',
     backgroundColor: color.white,
-    fontSize: '14px',
     textAlign: 'left',
     ...shorthands.borderStyle('solid'),
     ...shorthands.borderWidth('1px'),
     ...shorthands.borderColor(color.outline),
     ':hover': { backgroundColor: color.soft, ...shorthands.borderColor(color.outline) },
   },
+  starter: { paddingLeft: '16px', paddingRight: '16px', fontSize: '13px' },
+  offer: { paddingLeft: '18px', paddingRight: '18px', fontSize: '14px' },
   working: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: color.gray },
   // At the day's limit, the box gives way to why: design.md's status, a dot and words.
-  stopped: { display: 'flex', alignItems: 'baseline', gap: '10px', marginTop: '8px', fontSize: '14px' },
+  stopped: { display: 'flex', alignItems: 'baseline', gap: '10px', fontSize: '14px' },
   dot: { flexShrink: 0, width: '10px', height: '10px', backgroundColor: color.amber, ...shorthands.borderRadius('999px') },
   problem: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '12px' },
-  // The design's question box: a soft pill with the field and a round black button.
+  // The question box: an outlined pill with the field and a round black button.
   box: {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    marginTop: '8px',
-    padding: '6px 6px 6px 20px',
-    backgroundColor: color.soft,
+    padding: '5px 5px 5px 20px',
+    backgroundColor: color.white,
+    ...shorthands.border('1px', 'solid', color.outline),
     ...shorthands.borderRadius('999px'),
     ':focus-within': { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: color.ink, outlineOffset: '2px' },
   },
@@ -114,12 +129,26 @@ const useStyles = makeStyles({
     }),
   },
   loading: { display: 'flex', flexDirection: 'column', gap: '16px' },
-  heading: { width: '180px', height: '31px', ...shorthands.borderRadius('16px') },
+  heading: { width: '220px', maxWidth: '100%', height: '32px', ...shorthands.borderRadius('16px') },
   pill: { height: '56px', ...shorthands.borderRadius('999px') },
 });
 
-/** The design's question box and conversation, about the open claim only. The assistant answers from the claim's
- * records, with each fact's source, and has the agents get what she asks. It can't decide anything. */
+/** Questions to start with, each only when it fits where the claim stands. */
+function startersFor(found: Case): string[] {
+  const amount = found.group !== 'unchecked' && found.payments.some((payment) => payment.amount !== null);
+  const decided = found.status === 'closed' || found.group === 'decided';
+  const list = found.checklist;
+  const missing =
+    !decided && (!list || !!list.why_no_advance || list.conditions.some((c) => c.status !== 'established'));
+  return [
+    ...(amount ? ['Why this amount?'] : []),
+    ...(missing ? ['What is still missing?'] : []),
+    ...(found.askable && !decided ? [`Ask ${found.policy.holder.split(' ')[0]} for a photo`] : []),
+  ];
+}
+
+/** The assistant's card: the question box and conversation, about the open claim only. The assistant answers from the
+ * claim's records, with each fact's source, and has the agents get what she asks. It can't decide anything. */
 export function Assistant({
   found,
   onShow,
@@ -160,7 +189,7 @@ export function Assistant({
     if (!asked || pending) return;
     setFailed(undefined);
     setPending(asked);
-    setQuestion('');
+    if (text === question) setQuestion(''); // a starter or an offer leaves what she was typing
     try {
       const answer = await ask(found.case_id, asked);
       if (here.current) onAnswer(answer.case, answer.changed); // not after she has moved to another claim
@@ -180,16 +209,36 @@ export function Assistant({
   }
 
   const turns = found.conversation;
+  const starters = limit ? [] : startersFor(found);
   return (
-    <section className={styles.section} aria-labelledby="ask-title">
-      <h2 id="ask-title" className={page.section}>
-        Ask about this claim
-      </h2>
-      {!turns.length && !pending && !failed && (
-        <p className={page.empty}>Answers about this claim appear here, each with its source, when you ask.</p>
+    <section className={styles.card} aria-labelledby="ask-title">
+      <div className={styles.header}>
+        <div className={styles.name}>
+          <Mark actor="agent" size={32} />
+          <h2 id="ask-title" className={page.section}>
+            Ask the assistant
+          </h2>
+        </div>
+        <p className={styles.about}>
+          It answers from this claim’s records and can ask the agents to get more. It can’t approve, deny or pay.
+        </p>
+      </div>
+      {starters.length > 0 && (
+        <div className={styles.starters}>
+          {starters.map((starter) => (
+            <Button
+              key={starter}
+              className={mergeClasses(button.pill, styles.outline, styles.starter)}
+              disabledFocusable={!!pending}
+              onClick={() => send(starter)}
+            >
+              {starter}
+            </Button>
+          ))}
+        </div>
       )}
       {/* Always there, so a screen reader hears what appears in it. */}
-      <div role="log" aria-label="Conversation">
+      <div role="log" aria-label="Conversation" className={styles.log}>
         {(turns.length > 0 || pending || failed) && (
           <ol className={styles.thread}>
             {turns.map((turn, index) => (
@@ -198,7 +247,10 @@ export function Assistant({
                 <Reply turn={turn} found={found} onShow={onShow} />
                 {turn.offer && index === turns.length - 1 && !pending && !limit && (
                   <div>
-                    <Button className={mergeClasses(button.pill, styles.offer)} onClick={() => send(turn.offer!)}>
+                    <Button
+                      className={mergeClasses(button.pill, styles.outline, styles.offer)}
+                      onClick={() => send(turn.offer!)}
+                    >
                       {turn.offer}
                     </Button>
                   </div>
@@ -242,7 +294,7 @@ export function Assistant({
             id="ask"
             className={styles.field}
             appearance="filled-lighter"
-            placeholder="Ask, or tell the agents what to get"
+            placeholder="Ask, or say what to get"
             maxLength={500}
             autoComplete="off"
             value={question}
@@ -314,7 +366,7 @@ function Facts({ parts, found, onShow }: { parts: Part[]; found: Case; onShow: (
 export function AssistantLoading() {
   const styles = useStyles();
   return (
-    <Skeleton aria-hidden="true" className={styles.loading}>
+    <Skeleton aria-hidden="true" className={mergeClasses(styles.card, styles.loading)}>
       <SkeletonItem className={styles.heading} />
       <SkeletonItem className={styles.pill} />
     </Skeleton>

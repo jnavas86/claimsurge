@@ -18,13 +18,14 @@
 > A coordinator agent chooses each claim's next step and asks a specialist. Every step is logged with whether a rule or an agent decided it, why and its cost, and no agent has a tool that approves, denies, reduces or pays. Two sample claims took under 20 seconds and $0.001 each ([both logs side by side](docs/evaluation/coordinator.md); `python -m tests.model.work_claims CS-2026-00435 CS-2026-00440` re-runs them).
 > The coordinator now starts by itself when a policyholder confirms damage or sends a requested photo, and from the demo control, four claims at a time. On CS-2026-00440 it asked for two window photos and the checklist updated when they arrived: 34 seconds of model time and $0.0018 ([the loop, measured](docs/evaluation/coordinator.md#the-photo-request-loop-task-12c); `python -m tests.model.photo_loop` re-runs it).
 > The adjuster's open claim shows each step as it happens, with whether a rule or an agent decided it and why. Live with the published agents, Lucia Ibarra's claim reached her photo request on screen in 15 to 31 seconds, and the updated checklist 12 to 13 seconds after her photos ([on screen, measured](docs/evaluation/coordinator.md#on-screen-as-it-happens-task-12b)).
-> The adjuster's decision view shows what there is to decide and where its amount comes from, the checklist, each piece of evidence with its source, and what the agents did.
+> The adjuster's decision view shows what there is to decide and where its amount comes from, the checklist, each piece of evidence with its source, and the claim's history.
 > The adjuster approves, changes the amount or sends back, one payment at a time, and nothing is approved or paid without that. The decision and its documents arrive in the claims system with a payment request. A home that can't be lived in gets the living-expense advance as its own decision, besides the repair.
 > The insurer's claims system is a stand-in in Azure Cosmos DB, without keys, reached only through one connector. Its records are listed at `/claims-system`.
 > The desk adjuster opens only the claims assigned to her, for 30 days, and every open and refusal is logged. To see a refusal, end the address with `#CS-2026-01001`, a case that isn't hers.
 > A Results page shows adjuster minutes for today's path (132, assumed) and with ClaimSurge (33, projected), the minutes timed in the demo, model cost from the agents' log, an adjustable projection to 180,000 claims, the image test (59 of 60 readings matched) and the adjuster's corrections, kept as test cases.
 > The demo has safeguards: every button that changes something needs the header saying who is acting, three claims the same agents prepared earlier can be opened, labeled as such, if a live run is slow or fails, and the app stops its agents at $0.50 of model use a day ([screenshots](docs/screenshots/task-18/)).
 > The adjuster can ask about the open claim and tell the agents what to get, from an assistant that answers from the claim's records with each fact's source and can't decide or pay. Of 30 made-up test questions it handled 29 as expected by conditions written beforehand, and 27 on a strict reading of every answer, after two sentences of its instructions were changed on seeing the first results ([both runs and every miss](docs/evaluation/assistant-questions.md); `python -m tests.model.ask_questions` re-runs them, under $0.01).
+> The assistant now sits in its own card with starter questions, and the claim's history lists everything that happened on it, oldest first: what the rules, the agents, the policyholder and the adjuster did ([screenshots](docs/screenshots/task-16b/)).
 > The adjuster's queue shows the backlog in four counts that filter it, the days left to pay or deny each claim under Florida law, and a batch of living-expense advances that pass every check, approved together as the adjuster's own decisions ([screenshots](docs/screenshots/task-22/)).
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
@@ -55,9 +56,9 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 
 <img src="docs/screenshots/task-12c/phone-photos-asked.jpg" width="300" alt="Lucia Ibarra's phone: we need more photos, the two cracked windows, with sample photos to pick and a Send photos button">
 
-**The work is visible as it happens.** The adjuster's open claim shows each step as the agents take it: who, what, whether a rule or an agent decided it, and why. While they work, a pulsing row says what is happening now.
+**The work is visible as it happens.** The adjuster's open claim keeps a history, oldest first: who acted (a rule, an agent or a person), what they did and why. While the agents work, each step appears as they take it, and a pulsing row says what is happening now.
 
-![A claim mid-run: the rules' and the coordinator's steps with their reasons, and the evidence agent reading the pictures, photo, statement and estimate](docs/screenshots/task-12b/desktop-mid-run.jpg)
+![A claim mid-run: the claim's history with the case opened, the policyholder's answer, the rules' and the coordinator's steps with their reasons, and the evidence agent reading the pictures, photo, statement and estimate](docs/screenshots/task-16b/desktop-mid-run.jpg)
 
 **Claims are routed by urgency and evidence.** Each claim is labeled Destroyed, Unlivable or Standard, and its evidence Complete or Incomplete. The adjuster's queue puts the most urgent claims that are ready to decide first, the fewest days left first among claims as urgent, with what there is to decide. For the demo, the supervisor can play the other sample policyholders' answers, each marked as simulated, so the queue fills.
 
@@ -71,13 +72,13 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 
 ![The batch opened: each advance with its checks, a Remove button, and one Approve button](docs/screenshots/task-22/desktop-batch.jpg)
 
-**The adjuster decides from a prepared package.** A claim opens on what there is to decide and where its amount comes from, then what must be true, each piece of evidence with a link to its source, and what the agents did. The adjuster approves, changes the amount with a reason, or sends it back. A home that can't be lived in gets its living-expense advance as a decision of its own, and no agent can approve, deny or pay.
+**The adjuster decides from a prepared package.** A claim opens on what there is to decide and where its amount comes from, then what must be true, each piece of evidence with a link to its source, and the claim's history. The adjuster approves, changes the amount with a reason, or sends it back. A home that can't be lived in gets its living-expense advance as a decision of its own, and no agent can approve, deny or pay.
 
 ![The decision view: a living-expense advance with Approve, Change amount and Send back, and its repair payment as a separate decision](docs/screenshots/task-14b/desktop-approve-1-action.jpg)
 
-**The adjuster can ask about a claim.** Beside the decision, a question box answers from the open claim's policy, checklist, evidence, messages and agents' log, with a link to each fact's source. It can ask the policyholder for a photo, have the evidence read again or request a visit, each logged as an agent's decision at the adjuster's request. It can't approve, deny or pay, and won't look at other claims or the investigator's notes.
+**The adjuster can ask about a claim.** Beside the decision, the assistant's card answers from the open claim's policy, checklist, evidence, messages and agents' log, with a link to each fact's source. Starter questions show where the claim stands. It can ask the policyholder for a photo, have the evidence read again or request a visit, each logged as an agent's decision at the adjuster's request. It can't approve, deny or pay, and won't look at other claims or the investigator's notes.
 
-<img src="docs/screenshots/task-16/phone-conversation.jpg" width="300" alt="The question box: answers with source links, a question the records can't answer, and a request for a photo">
+<img src="docs/screenshots/task-16b/phone-assistant-and-history.jpg" width="300" alt="The assistant's card with a starter question, an answer with its source link, and the start of the claim history below it">
 
 **The insurer keeps its own claims system.** Claims, decisions, their documents and payment requests are written to it through one connector, and appear on its own screen without anyone typing them in. It is a stand-in here.
 
