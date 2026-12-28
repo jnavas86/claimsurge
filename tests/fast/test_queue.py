@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from app import claim_run, deadline, demo_answers, policyholder, sample_data
 from app.agents import team
 from app.api.cases import agent_team
+from app.checklist import URGENCY
 from app.checklist_run import fill_checklist
 from app.main import create_app
 from app.store import working_store
@@ -287,6 +288,11 @@ def test_a_claim_counts_60_days_from_when_the_insurer_was_told(stormed):
     assert sorted(case_id for case_id, line in lines.items() if (line["days_left"] or 99) <= 10) == [
         "CS-2026-00437", "CS-2026-00447", "CS-2026-00448"]
     assert lines[NOT_REACHED]["days_left"] is None, "no claim, so no clock"
+    # In the queue urgency still comes first, and among claims as urgent, the fewest days left.
+    ready = [line for line in client.get("/api/cases").json() if line["group"] == "ready"]
+    order = [(URGENCY.index(line["urgency"]), line["days_left"]) for line in ready]
+    assert order == sorted(order)
+    assert order[0][0] < order[-1][0], "more than one urgency to order"
     assert [claim["claim_id"] for claim in claims.claims() if "notice_received" not in claim] == [MARISOL]
 
 

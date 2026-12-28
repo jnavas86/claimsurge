@@ -406,7 +406,7 @@ function Row({ line }: { line: CaseLine }) {
   );
 }
 
-/** The queue's own order, the most urgent ready claims first, or the fewest days left first. */
+/** The queue's own order, by urgency and then by days left, or the fewest days left first whatever the urgency. */
 function SortBy({ byDays, onChange }: { byDays: boolean; onChange: (byDays: boolean) => void }) {
   const styles = useStyles();
   const button = useButtonStyles();

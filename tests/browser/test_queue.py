@@ -71,6 +71,8 @@ def test_the_counts_the_days_left_and_the_batch(page, queue, size):
     expect(page.get_by_role("link", name="Florida Statutes 627.70131(7)(a)")).to_have_attribute(
         "href", "https://m.flsenate.gov/statutes/627.70131")
     expect(page.get_by_text("Not modeled: up to 30 more days")).to_be_visible()
+    # In the queue's order a claim near its 60th day comes before others as urgent: Caleb Abara's, second here.
+    expect(rows(page).nth(1)).to_contain_text("6 days left")
     look(page, size, "queue", rows(page).nth(1))
 
     # Selecting a number shows only those claims, and selecting it again shows all.

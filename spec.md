@@ -150,7 +150,7 @@ Drone flights and visits are simulated requests. Photo requests to the policyhol
 
 - **Given** a filed claim, **when** its checklist changes, **then** it carries two labels. Urgency is Destroyed, Unlivable or Standard. Evidence is Complete or Incomplete. An unlivable home can receive its advance while its repair claim is still Incomplete.
 - **Given** the 20 benchmark claims, **when** all are routed, **then** at least 18 of the 20 carry the two labels their known correct outcome expects, and every miss is listed with the agent’s reason.
-- **Given** the adjuster queue, **when** it is shown, **then** the most urgent claims that are ready to decide come first.
+- **Given** the adjuster queue, **when** it is shown, **then** the most urgent claims that are ready to decide come first, and among claims as urgent as each other, those with the fewest days left to pay or deny come first.
 
 **The adjuster’s queue** (the Your claims screen):
 
@@ -163,7 +163,7 @@ Drone flights and visits are simulated requests. Photo requests to the policyhol
   The line under the title says how many open claims are in none of them, so the numbers agree.
 - **Given** the counts, **when** the adjuster selects one, **then** the list shows only those claims. Selecting it again shows all.
 - **Given** a filed claim that isn’t decided, **when** it is listed, **then** it shows the days left to pay or deny it: 60 days from when the insurer received notice of the claim ([Florida Statutes 627.70131(7)(a)](https://m.flsenate.gov/statutes/627.70131), with the link on the screen). A claim with 10 days or fewer is marked, and one past the 60 days says so.
-- **Given** the list, **when** the adjuster sorts by days left, **then** the claims with the fewest days come first.
+- **Given** the list, **when** the adjuster sorts by days left, **then** the claims with the fewest days come first, whatever their urgency.
 - **Given** the screen that shows days left, **when** the adjuster reads it, **then** it says what isn’t modeled: the extension of up to 30 days that regulators can order in a declared emergency, the pauses of the clock (during mediation or other dispute resolution, and while a policyholder is late with information the insurer asked for), and the excuse for a policyholder’s fraud or lack of cooperation. The README says the same.
 - **Given** a claim filed by the demo control or opened as prepared earlier, **when** the list is shown, **then** its row says its notice date is made up, and a line above the list says that notice dates on simulated claims are made up to show how the deadline works. A policyholder’s own answer counts from the moment they answer.
 
