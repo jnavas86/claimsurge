@@ -34,7 +34,9 @@ from tests.sample_answers import confirm, read_claim
 MARISOL = "CS-2026-00417"
 STANDARD, UNLIVABLE = "CS-2026-00445", "CS-2026-00448"
 RING = [STANDARD, "CS-2026-00446", "CS-2026-00447", UNLIVABLE]
-REASON = "The same quantities and totals are charged for roofs of very different sizes, and the pictures show limited damage."
+# The published fraud agent's words in the first run of docs/evaluation/fraud-benchmark.md.
+REASON = ("All four estimates charge shingles for 2,800 sq ft despite roof sizes ranging from 1,500 to 3,200 sq ft. The "
+          "pictures mostly show localized or small areas of missing shingles, while only one shows extensive roof damage.")
 FINDING = "A second measurement puts the four roofs between 1,500 and 3,200 sq ft. The estimates don't match them."
 
 
