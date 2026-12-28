@@ -85,9 +85,10 @@ Update this table at the end of every session. Status is one of: not started, in
 | 14a | Decision view, read-only | First | Dec 30 | done |
 | 14b | Decisions and write-back | First | Dec 30 | done |
 | 15 | Access limited to assigned claims | First | Dec 30 | done |
-| 16 | Adjuster assistant | First | Dec 30 | waiting for approval |
+| 16 | Adjuster assistant | First | Dec 30 | done |
 | 17 | Results view | First | Dec 30 | done |
-| 18 | Demo safeguards | First | Dec 30 | waiting for approval |
+| 18 | Demo safeguards | First | Dec 30 | done |
+| 18b | Keep-awake test (switch off after Jan 6, in task 29) | Hosted | Jan 1 | waiting for approval |
 | 19 | Final check of the hosted copy | Hosted | Jan 1 | not started |
 | 20 | Demo run by someone else | Hosted | Jan 1 | not started |
 | 21 | Policyholder assistant answers open questions | Second | Jan 3 | not started |
@@ -313,6 +314,7 @@ Each follows the spec's criteria for its capability.
 ### Task 29: Time the benchmark and finish the README
 
 - **Do:** a person decides the 20 prepared claims while the app times them. Write the results, final pictures and every gap into the README. Someone new to the project reads it through.
+- **The keep-awake test (task 18b) is switched off and deleted after January 6:** `azd env set USE_KEEP_AWAKE_CHECK false`, delete the availability test, since setup never deletes (`az resource delete`, with Jose's approval), and remove its line from the local Azure notes file, so no later session creates it again. Left on, it costs $4.46 a month.
 
 ### Task 30: Video and rehearsal
 
