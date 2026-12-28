@@ -66,6 +66,10 @@ class ClaimsSystem:
             for claim in claims
         ]
 
+    def claim(self, claim_id: str) -> dict | None:
+        """One claim with its decisions and payment requests."""
+        return next((claim for claim in self.claims() if claim["claim_id"] == claim_id), None)
+
     # Writing
 
     def file_claim(self, claim_id: str, *, policy_id: str, loss_date: str, description: str) -> dict:
@@ -82,24 +86,40 @@ class ClaimsSystem:
         return self._create("claims", claim, f"Claim {claim_id} is already on file.")
 
     def record_decision(
-        self, claim_id: str, *, outcome: str, amount: float, adjuster: str, reason: str = "", documents: list[str] = ()
+        self,
+        claim_id: str,
+        *,
+        outcome: str,
+        amount: float,
+        adjuster: str,
+        kind: str = "payment",
+        recommended: float | None = None,
+        reason: str = "",
+        documents: list[str] = (),
     ) -> dict:
-        """What a named adjuster decided. No agent gets a tool that calls this."""
+        """What a named adjuster decided about one payment of a claim, such as its advance or its repair. Each
+        payment is approved once. No agent gets a tool that calls this."""
         if not adjuster.strip():
             raise ClaimsSystemError("A decision needs the name of the adjuster who made it.")
+        if amount < 0:
+            raise ClaimsSystemError("An amount can't be below zero.")
         if self._read("claims", claim_id, claim_id) is None:
             raise ClaimsSystemError(f"There is no claim {claim_id}.")
+        # An approval's number comes from the claim and the payment, so a second one is refused.
+        number = f"{claim_id}-{kind}" if outcome == APPROVED else uuid.uuid4().hex[:12]
         decision = {
-            "id": f"DEC-{uuid.uuid4().hex[:12]}",
+            "id": f"DEC-{number}",
             "claim_id": claim_id,
+            "kind": kind,
             "outcome": outcome,
             "amount": amount,
+            "recommended_amount": recommended,
             "decided_by": adjuster.strip(),
             "reason": reason,
             "documents": list(documents),
             "decided_at": _now(),
         }
-        return self._create("decisions", decision, "That decision is already recorded.")
+        return self._create("decisions", decision, "That payment is already approved.")
 
     def request_payment(self, claim_id: str, decision_id: str) -> dict:
         """Asks the claims system to pay the amount an adjuster approved, once for each approval."""

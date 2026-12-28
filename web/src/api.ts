@@ -22,7 +22,17 @@ export type Policy = {
   covers_wind: boolean;
   covers_flood: boolean;
 };
-export type Decision = { id: string; outcome: string; amount: number; decided_by: string; decided_at: string };
+export type Decision = {
+  id: string;
+  kind: string;
+  outcome: string;
+  amount: number;
+  recommended_amount: number | null;
+  reason: string;
+  documents: string[];
+  decided_by: string;
+  decided_at: string;
+};
 export type PaymentRequest = { id: string; amount: number; requested_at: string };
 export type Claim = {
   claim_id: string;
@@ -46,13 +56,17 @@ export type CaseLine = {
   storm: string;
   imagery: boolean;
   status: 'open' | 'filed' | 'closed'; // filed or closed once the policyholder has answered
-  group: 'ready' | 'not_ready' | 'unchecked' | 'no_claim'; // the queue's part it belongs in
+  group: 'ready' | 'not_ready' | 'unchecked' | 'sent_back' | 'decided' | 'no_claim'; // the queue's part it belongs in
   // Filled once a filed claim's checklist has been worked.
   urgency: Urgency | null;
   evidence: Evidence | null;
   ready: 'policy_limit' | 'full' | 'advance' | 'adjuster_review' | 'none' | null;
   amount: number | null;
   why_no_amount: string | null;
+  // The payments still to decide, the ones approved, and the latest reason something was sent back.
+  waiting: { kind: PaymentKind; amount: number | null }[];
+  approved: { kind: PaymentKind; amount: number }[];
+  sent_back: string | null;
   simulated: boolean; // the answer was played by the supervisor's demo control
 };
 export type Picture = { name: 'aerial_before' | 'aerial_after'; taken: string; url: string };
@@ -71,8 +85,30 @@ export type Checklist = {
   amount_source: string | null;
   working: string[];
   why_no_amount: string | null;
+  why_no_advance: string | null; // a home that can't be lived in, with nothing that shows why
   lines_over_price_list: string[];
   ready_for_decision: NonNullable<CaseLine['ready']>;
+};
+
+// What an adjuster decides (app/decisions.py): each payment on its own.
+export type PaymentKind = 'advance' | 'repair' | 'limit' | 'coverage';
+export type Payment = {
+  kind: PaymentKind;
+  amount: number | null; // none for a coverage question
+  source: string | null;
+  rule: string | null; // the rule a fast payment relies on
+  state: 'waiting' | 'sent_back' | 'approved' | 'unpaid'; // unpaid: approved, but the payment request didn't arrive
+};
+export type Decided = {
+  id: string;
+  kind: PaymentKind;
+  outcome: 'approved' | 'sent back';
+  amount: number;
+  recommended_amount: number | null;
+  reason: string;
+  decided_by: string;
+  decided_at: string;
+  payment_requested: boolean;
 };
 export type EstimateLine = {
   code: string;
@@ -124,6 +160,8 @@ export type Case = {
   uploads: { name: string; text: string }[];
   photos: { name: string; label: string; url: string }[];
   steps: Step[];
+  payments: Payment[];
+  decisions: Decided[];
 };
 
 // The supervisor's demo control, which plays the sample policyholders' answers.
@@ -170,6 +208,21 @@ export const getCases = async (): Promise<CaseLine[]> => (await call('cases')).j
 
 export const getCase = async (caseId: string): Promise<Case> =>
   (await call(`cases/${encodeURIComponent(caseId)}`)).json();
+
+/** The adjuster's decision on one payment. Only the header can say who is deciding. */
+export async function decide(
+  caseId: string,
+  decision: { kind: PaymentKind; action: 'approve' | 'change' | 'send_back'; amount: number | null; reason: string },
+) {
+  const response = await fetch(`/api/cases/${encodeURIComponent(caseId)}/decisions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-claimsurge-person': person },
+    body: JSON.stringify(decision),
+  });
+  if (response.ok) return;
+  const why = (await response.json().catch(() => null))?.detail;
+  throw new Refused(typeof why === 'string' ? why : 'The decision couldn’t be saved. Try again.');
+}
 
 export const resetDemo = async () => {
   await call('reset', { method: 'POST' });

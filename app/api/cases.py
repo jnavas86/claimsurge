@@ -5,7 +5,7 @@ from functools import cache
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from app import access, case_records, cases, claim_queue, photos, storm
+from app import access, case_records, cases, claim_queue, decisions, photos, storm
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem, imagery
 from app.settings import azure_credential
@@ -101,7 +101,9 @@ def load_storm(
 
 
 @router.get("/cases")
-def case_list(request: Request, store: WorkingStore = Depends(working_store)) -> list[dict]:
+def case_list(
+    request: Request, claims: ClaimsSystem = Depends(claims_system), store: WorkingStore = Depends(working_store)
+) -> list[dict]:
     """One line for each claim assigned to the person acting, in the adjuster's queue order. No one else's is listed.
     A case's details and pictures are read when it is opened."""
     who, now = acting_as(request), request.app.state.now()
@@ -109,7 +111,7 @@ def case_list(request: Request, store: WorkingStore = Depends(working_store)) ->
     theirs = [case for case in every if access.refusal(case, who, now) is None]
     if every and not theirs:
         raise HTTPException(403, "No claims are assigned to you now.")
-    return claim_queue.lines(theirs)
+    return claim_queue.lines(theirs, {claim["claim_id"]: claim for claim in claims.claims()})
 
 
 def picture_links(case: dict, person: str = "adjuster") -> list[dict]:
@@ -125,15 +127,20 @@ def picture_links(case: dict, person: str = "adjuster") -> list[dict]:
 
 
 @router.get("/cases/{case_id}")
-def one_case(case_id: str, store: WorkingStore = Depends(working_store)) -> dict:
-    """The case with what the adjuster's decision view needs: its records, its agents' steps and its place."""
+def one_case(
+    case_id: str, claims: ClaimsSystem = Depends(claims_system), store: WorkingStore = Depends(working_store)
+) -> dict:
+    """The case with what the adjuster's decision view needs: its records, its agents' steps, its place and the
+    decisions on it."""
     case = _case(store, case_id)
-    shown = claim_queue.line(case)
+    record = claims.claim(case_id)
+    shown = claim_queue.line(case, record)
     return {
         **case,
         **case_records.records(case),
         "pictures": picture_links(case),
         "steps": case_records.steps(case),
+        **decisions.view(case, record),
         **{key: shown[key] for key in ("status", "group", "urgency", "evidence")},
     }
 
