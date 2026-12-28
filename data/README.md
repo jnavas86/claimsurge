@@ -30,6 +30,7 @@ The set covers every combination of the two labels, and these cases on purpose:
 | Destroyed, but the policyholder has not been reached | CS-2026-00433 |
 | Destroyed, but wind or flood is unclear | CS-2026-00434 |
 | Real damage, amount owed is zero because it is below the deductible | CS-2026-00439 |
+| A photo of the damage is missing: asked for, sent, and then ready to pay. Its hurricane deductible is 1%, chosen for the demo story | CS-2026-00440 |
 | Aerial view shows nothing, policyholder reports damage: never a denial | CS-2026-00441 |
 | Estimate lines well above the price list | CS-2026-00417, CS-2026-00442 |
 | Policy excludes wind: a coverage question for the adjuster | CS-2026-00443 |
