@@ -92,7 +92,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 19 | Final check of the hosted copy | Hosted | Jan 1 | not started |
 | 20 | Demo run by someone else | Hosted | Jan 1 | not started |
 | 21 | Policyholder assistant answers open questions | Second | Jan 3 | not started |
-| 22 | Batch approval | Second | Jan 3 | not started |
+| 22 | The adjuster's queue | Second | Jan 3 | waiting for approval |
 | 23 | Fraud flag and the SIU hold | Second | Jan 3 | not started |
 | 24 | Guided tour | Second | Jan 3 | not started |
 | 25 | Hidden instructions in an upload | Second | Jan 3 | not started |
@@ -303,7 +303,12 @@ Closed on December 25, 2026, without a separate session. Task 3a showed that edi
 Each follows the spec's criteria for its capability.
 
 - **21. Policyholder assistant answers open questions** (14). Same mechanism as task 16. It never states a decision.
-- **22. Batch approval** (6). Payments up to $2,500 that pass every check.
+- **22. The adjuster's queue** (5, 6), all on the Your claims screen. Don't edit the decision view (task 16 is changing it).
+  1. Backlog at a glance: four counts above the list (ready to decide, waiting on the policyholder, sent back, decided). Selecting one filters the list.
+  2. Days left: each claim shows the days left to pay or deny it under Florida Statutes 627.70131(7)(a). The queue goes by urgency, then by fewest days left, and can be sorted by days left alone. A claim in its last 10 days is marked, and the screen and the README say what isn't modeled.
+  3. Batch approval: living-expense advances that follow the standard schedule exactly (at most $3,000) and pass every check. Each item shows its checks, and the adjuster can open or remove any item and approve the rest together. Each payment is that adjuster's own decision, written like a single approval. Repairs and policy-limit payments never enter a batch.
+  - Done when: the new criteria of capability 5 and the batch criteria of capability 6 pass, task 14b's rules hold for a batch, and a check proves no agent action can approve.
+  - Not in this task: batch send-back, charts, deadlines other than pay-or-deny.
 - **23. Fraud flag and the SIU hold** (8). One planted pattern. The hold blocks only what relies on the held evidence.
 - **24. Guided tour** (11). A side panel that walks the demo run.
 - **25. Hidden instructions in an upload** (9).

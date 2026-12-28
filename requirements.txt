@@ -12,3 +12,5 @@ agent-framework-openai==1.19.1
 azure-ai-projects==2.12.1
 openai==3.72.0
 pydantic==2.14.4
+# Florida's time zone, for the days left to pay or deny a claim. Windows has no time zone list of its own.
+tzdata==2026.6

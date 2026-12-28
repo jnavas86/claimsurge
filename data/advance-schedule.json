@@ -1,6 +1,6 @@
 {
  "note": "Made-up data for a demo. Not real people, policies, companies or events.",
- "batch_approval_limit": 2500,
+ "batch_approval_limit": 3000,
  "tiers": [
   {
    "tier": "A",

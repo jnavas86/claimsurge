@@ -72,7 +72,10 @@ class ClaimsSystem:
 
     # Writing
 
-    def file_claim(self, claim_id: str, *, policy_id: str, loss_date: str, description: str) -> dict:
+    def file_claim(
+        self, claim_id: str, *, policy_id: str, loss_date: str, description: str, notice_received: str | None = None
+    ) -> dict:
+        """`notice_received` is the day the insurer was told of the claim, where that was before it was filed."""
         if self.policy(policy_id) is None:
             raise ClaimsSystemError(f"There is no policy {policy_id}.")
         claim = {
@@ -83,6 +86,8 @@ class ClaimsSystem:
             "description": description,
             "filed_at": _now(),
         }
+        if notice_received:
+            claim["notice_received"] = notice_received
         return self._create("claims", claim, f"Claim {claim_id} is already on file.")
 
     def record_decision(
@@ -96,9 +101,11 @@ class ClaimsSystem:
         recommended: float | None = None,
         reason: str = "",
         documents: list[str] = (),
+        checks: list[str] = (),
     ) -> dict:
         """What a named adjuster decided about one payment of a claim, such as its advance or its repair. Each
-        payment is approved once. No agent gets a tool that calls this."""
+        payment is approved once. `checks` are those an approved advance passed. No agent gets a tool that calls
+        this."""
         if not adjuster.strip():
             raise ClaimsSystemError("A decision needs the name of the adjuster who made it.")
         if amount < 0:
@@ -119,6 +126,8 @@ class ClaimsSystem:
             "documents": list(documents),
             "decided_at": _now(),
         }
+        if checks:
+            decision["checks"] = list(checks)
         return self._create("decisions", decision, "That payment is already approved.")
 
     def request_payment(self, claim_id: str, decision_id: str) -> dict:

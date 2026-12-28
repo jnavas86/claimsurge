@@ -1,9 +1,12 @@
 import { Button, createCustomFocusIndicatorStyle, makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@fluentui/react-components';
 import { useEffect, useRef, useState } from 'react';
 import { getCases, openPrepared, type CaseLine, type PaymentKind, type Urgency } from './api';
+import { BatchApproval, inBatch } from './BatchApproval';
 import { useButtonStyles } from './buttons';
 import { CaseView } from './CaseView';
-import { moment, money } from './format';
+import { type Count, COUNTS, Counts } from './Counts';
+import { DaysLeft, DeadlineNote } from './Deadline';
+import { day, moment, money } from './format';
 import { evidenceColor, UrgencyLabel, WorkingDot } from './labels';
 import { useLinkStyles } from './links';
 import { LoadFailure } from './LoadFailure';
@@ -23,6 +26,9 @@ const PARTS: { group: CaseLine['group']; title: string }[] = [
   { group: 'no_claim', title: 'No claim filed' },
 ];
 const URGENCY: Urgency[] = ['Destroyed', 'Unlivable', 'Standard'];
+// Claims with no clock running go last. The sort keeps the queue's order among those with the same number.
+const daysFirst = (line: CaseLine) => line.days_left ?? Number.MAX_SAFE_INTEGER;
+const uncounted = (claims: number) => (claims === 1 ? '1 is a claim that isn’t' : `${claims} are claims that aren’t`);
 
 const useStyles = makeStyles({
   gray: { color: color.gray },
@@ -55,7 +61,16 @@ const useStyles = makeStyles({
   },
   dot: { gridArea: 'dot', width: '10px', height: '10px', marginTop: '7px', ...shorthands.borderRadius('999px') },
   title: { gridArea: 'title', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' },
-  status: { gridArea: 'status', fontSize: '13px', color: color.gray },
+  status: {
+    gridArea: 'status',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    gap: '4px',
+    fontSize: '13px',
+    color: color.gray,
+    [PHONE]: { alignItems: 'flex-start' },
+  },
   details: { gridArea: 'details', display: 'flex', flexDirection: 'column', gap: '4px' },
   name: { fontSize: '16px', fontWeight: 500 },
   detail: { fontSize: '14px', color: color.gray },
@@ -64,6 +79,15 @@ const useStyles = makeStyles({
   block: { height: '64px', marginBottom: '16px', ...shorthands.borderRadius('16px') },
   // A line of its own above the claim: the decision view under it stays as it is.
   note: { flexBasis: '100%', fontSize: '13px', color: color.gray },
+  // The days left and how to sort by them, above the list.
+  deadline: { display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '32px' },
+  sort: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontSize: '13px', color: color.gray },
+  unsorted: {
+    backgroundColor: 'transparent',
+    color: color.gray,
+    ':hover': { backgroundColor: color.soft, color: color.ink },
+    ':hover:active': { backgroundColor: color.soft, color: color.ink },
+  },
   prepared: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', marginTop: '48px' },
   offers: { listStyleType: 'none', margin: 0, padding: 0, alignSelf: 'stretch' },
   offer: {
@@ -94,6 +118,18 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
     (a, b) => URGENCY.indexOf(a.prepared_version!.urgency!) - URGENCY.indexOf(b.prepared_version!.urgency!),
   );
   const changed = () => setChanges((count) => count + 1);
+  // What the adjuster chose to see, kept while she opens a claim and comes back.
+  const [filter, setFilter] = useState<Count | null>(null);
+  const [byDays, setByDays] = useState(false);
+  const [batchOpen, setBatchOpen] = useState(false);
+  const [removed, setRemoved] = useState<Set<string>>(new Set());
+  const [batchResult, setBatchResult] = useState<string | null>(null);
+  const together = cases?.filter(inBatch) ?? [];
+  const shown = (filter ? cases?.filter((line) => line.count === filter) : cases) ?? [];
+  const clocks = cases?.some((line) => line.days_left !== null);
+  // The four numbers leave out claims that aren't ready and have nothing open with the policyholder.
+  const openCases = (cases?.length ?? 0) - closed;
+  const counted = cases?.filter((line) => line.count).length ?? 0;
 
   // A case opens at its top, and going back returns to the same place in the list.
   useEffect(() => {
@@ -126,7 +162,9 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
             ) : cases.length ? (
               <>
                 <p className={styles.gray}>
-                  {cases.length - closed} cases are open for {cases[0].storm}.
+                  {openCases} cases are open for {cases[0].storm}.
+                  {openCases > counted &&
+                    ` The numbers below cover ${counted}; the other ${uncounted(openCases - counted)} ready yet.`}
                   {closed > 0 && ` ${closed} closed with no damage.`}
                 </p>
                 {run.running && (
@@ -138,10 +176,43 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
                 {!claims && (
                   <p className={styles.gray}>Claims will appear here once their policyholders confirm damage.</p>
                 )}
+                <Counts lines={cases} selected={filter} onSelect={setFilter} />
+                {(!filter || filter === 'ready') && (together.length > 0 || batchResult) && (
+                  <BatchApproval
+                    lines={together}
+                    open={batchOpen}
+                    onOpen={setBatchOpen}
+                    removed={removed}
+                    onRemove={(caseId, out) =>
+                      setRemoved((old) => new Set(out ? [...old, caseId] : [...old].filter((id) => id !== caseId)))
+                    }
+                    result={batchResult}
+                    onResult={(result) => {
+                      setBatchResult(result);
+                      changed();
+                    }}
+                  />
+                )}
+                {clocks && (
+                  <div className={styles.deadline}>
+                    <p className={styles.gray}>
+                      Notice dates on simulated claims are made up, as if the policyholder told the insurer earlier, to
+                      show how the deadline works.
+                    </p>
+                    <SortBy byDays={byDays} onChange={setByDays} />
+                  </div>
+                )}
                 <div className={styles.queue} onClick={() => (listPosition.current = window.scrollY)}>
-                  {PARTS.map(({ group, title }) => (
-                    <Part key={group} title={title} lines={cases.filter((line) => line.group === group)} />
-                  ))}
+                  {byDays ? (
+                    <Part title="Fewest days left first" lines={[...shown].sort((a, b) => daysFirst(a) - daysFirst(b))} />
+                  ) : (
+                    PARTS.map(({ group, title }) => (
+                      <Part key={group} title={title} lines={shown.filter((line) => line.group === group)} />
+                    ))
+                  )}
+                  {filter && !shown.length && (
+                    <p className={styles.gray}>{COUNTS.find(({ count }) => count === filter)!.nothing}</p>
+                  )}
                 </div>
               </>
             ) : (
@@ -151,6 +222,7 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
           <aside className={page.side}>
             <h2 className={page.section}>What the agents did</h2>
             <p className={page.empty}>Open a claim to see each step the agents take on it, as they take it.</p>
+            {clocks && <DeadlineNote />}
             {offered.length > 0 && <Prepared lines={offered} onOpened={changed} />}
           </aside>
         </>
@@ -292,6 +364,8 @@ function note({ group, status, imagery, simulated }: CaseLine) {
 function Row({ line }: { line: CaseLine }) {
   const styles = useStyles();
   const decide = toDecide(line);
+  // Why a waiting advance can't go in a batch.
+  const failed = line.advance?.checks.filter((check) => !check.passed) ?? [];
   return (
     <li>
       <a href={`#${line.case_id}`} className={styles.row}>
@@ -305,17 +379,54 @@ function Row({ line }: { line: CaseLine }) {
           {line.urgency && <UrgencyLabel urgency={line.urgency} />}
           {line.prepared_earlier && <span className={styles.small}>Prepared earlier</span>}
         </span>
-        {line.evidence && <span className={styles.status}>Evidence {line.evidence.toLowerCase()}</span>}
+        {(line.evidence || line.days_left !== null) && (
+          <span className={styles.status}>
+            {line.evidence && <span>Evidence {line.evidence.toLowerCase()}</span>}
+            {line.days_left !== null && <DaysLeft days={line.days_left} />}
+          </span>
+        )}
         <span className={styles.details}>
           <span className={styles.detail}>
             {line.address}, {line.town}
           </span>
           {decide && <span className={line.group === 'ready' ? styles.decide : styles.detail}>{decide}</span>}
+          {failed.length > 0 && (
+            <span className={styles.detail}>
+              Advance for individual review. Failed:{' '}
+              {failed.map((check) => `${check.title.toLowerCase()} (${check.detail})`).join('; ')}
+            </span>
+          )}
           <span className={styles.small}>
             {line.case_id} · {note(line)}
+            {line.notice_day && ` · Notice ${day(line.notice_day)}${line.notice_made_up ? ', made up' : ''}`}
           </span>
         </span>
       </a>
     </li>
+  );
+}
+
+/** The queue's own order, by urgency and then by days left, or the fewest days left first whatever the urgency. */
+function SortBy({ byDays, onChange }: { byDays: boolean; onChange: (byDays: boolean) => void }) {
+  const styles = useStyles();
+  const button = useButtonStyles();
+  return (
+    <div className={styles.sort} role="group" aria-labelledby="sort-by">
+      <span id="sort-by">Sort by</span>
+      <Button
+        className={mergeClasses(button.pill, button.secondary, byDays && styles.unsorted)}
+        aria-pressed={!byDays}
+        onClick={() => onChange(false)}
+      >
+        Queue order
+      </Button>
+      <Button
+        className={mergeClasses(button.pill, button.secondary, !byDays && styles.unsorted)}
+        aria-pressed={byDays}
+        onClick={() => onChange(true)}
+      >
+        Days left
+      </Button>
+    </div>
   );
 }

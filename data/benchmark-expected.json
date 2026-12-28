@@ -534,7 +534,7 @@
    "amount_source": "Submitted estimate checked against the price list, less the hurricane deductible",
    "lines_over_price_list": [],
    "next_action_if_incomplete": null,
-   "notes": "The tier C advance is above the batch limit, so it goes to individual review."
+   "notes": "The tier C advance is $3,000, the batch limit, so it can be approved in a batch."
   }
  ]
 }

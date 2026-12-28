@@ -3,17 +3,20 @@ Made-up agent answers, in-memory stores. No model, no Azure, no cost."""
 
 import asyncio
 import time
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import claim_run, demo_answers, sample_data
+from app import claim_run, deadline, demo_answers, policyholder, sample_data
 from app.agents import team
 from app.api.cases import agent_team
+from app.checklist import URGENCY
 from app.checklist_run import fill_checklist
 from app.main import create_app
 from app.store import working_store
 from tests.fake_cosmos import fake_claims_system
+from tests.fast.test_access import DANA, Clock
 from tests.fast.test_checklist import ROOF_AND_INSIDE, Reader, findings
 from tests.fast.test_claim_run import EVIDENCE, Assistant, Coordinator
 from tests.sample_answers import confirm
@@ -256,3 +259,96 @@ def test_without_the_agents_the_control_says_so_and_changes_nothing(stormed):
     assert control(client)["connected"] is False
     assert client.post("/api/demo/sample-answers").status_code == 503
     assert claims.claims() == []
+
+
+# Task 22: the four counts above the list, and the days left to pay or deny (Florida Statutes 627.70131(7)(a)).
+
+
+def listed(client) -> dict[str, dict]:
+    return {line["case_id"]: line for line in client.get("/api/cases").json()}
+
+
+def decide(client, case_id, kind, action, amount=None, reason=""):
+    body = {"kind": kind, "action": action, "amount": amount, "reason": reason}
+    assert client.post(f"/api/cases/{case_id}/decisions", json=body).status_code == 204
+
+
+def test_a_claim_counts_60_days_from_when_the_insurer_was_told(stormed):
+    client, claims, _ = stormed
+    use(client, Reader(findings(parts=ROOF_AND_INSIDE)))
+    answer_as_marisol(client)
+    run_control(client)
+
+    lines = listed(client)
+
+    # Her own answer is the insurer's first notice. A simulated claim's notice day is made up, and marked so.
+    assert (lines[MARISOL]["days_left"], lines[MARISOL]["notice_made_up"]) == (60, False)
+    assert (lines["CS-2026-00448"]["days_left"], lines["CS-2026-00448"]["notice_made_up"]) == (6, True)
+    assert lines["CS-2026-00448"]["notice_day"] == str(deadline.day(datetime.now(timezone.utc)) - timedelta(days=54))
+    assert sorted(case_id for case_id, line in lines.items() if (line["days_left"] or 99) <= 10) == [
+        "CS-2026-00437", "CS-2026-00447", "CS-2026-00448"]
+    assert lines[NOT_REACHED]["days_left"] is None, "no claim, so no clock"
+    # In the queue urgency still comes first, and among claims as urgent, the fewest days left.
+    ready = [line for line in client.get("/api/cases").json() if line["group"] == "ready"]
+    order = [(URGENCY.index(line["urgency"]), line["days_left"]) for line in ready]
+    assert order == sorted(order)
+    assert order[0][0] < order[-1][0], "more than one urgency to order"
+    assert [claim["claim_id"] for claim in claims.claims() if "notice_received" not in claim] == [MARISOL]
+
+
+def test_a_claim_prepared_earlier_gets_its_made_up_notice_day(stormed):
+    client, _, _ = stormed
+    assert client.post("/api/cases/CS-2026-00448/prepared").status_code == 204
+
+    line = listed(client)["CS-2026-00448"]
+
+    assert (line["days_left"], line["notice_made_up"]) == (6, True)
+
+
+def test_the_clock_stops_when_a_claim_is_decided_and_runs_past_the_60_days(tmp_path):
+    claims, _ = fake_claims_system()
+    store, clock = working_store.in_memory(), Clock()
+    with TestClient(create_app(True, tmp_path, claims, store, now=clock), headers=DANA) as client:
+        client.post("/api/storm")
+        use(client, Reader(findings("destroyed")))
+        run_control(client)
+        clock.now += timedelta(days=10)  # her assignment lasts 30
+
+        assert listed(client)["CS-2026-00448"]["days_left"] == -4
+        decide(client, "CS-2026-00432", "limit", "approve", 290000)
+        decided = listed(client)["CS-2026-00432"]
+        assert (decided["group"], decided["days_left"]) == ("decided", None)
+
+
+def test_each_claim_is_in_at_most_one_of_the_four_counts(stormed):
+    client, claims, store = stormed
+    for claim_id, seen in [
+        ("CS-2026-00438", findings("minor", parts={"roof": True, "gutters": True})),  # its repair is ready
+        ("CS-2026-00445", findings("minor", parts={"roof": True})),  # ready, then sent back
+        ("CS-2026-00432", findings("destroyed")),  # ready, then approved
+        ("CS-2026-00441", findings("none")),  # nothing ready, and asked for a photo
+    ]:
+        confirm(claims, store, claim_id)
+        asyncio.run(fill_checklist(claim_id, store, Reader(seen)))
+    confirm(claims, store, "CS-2026-00436")  # filed, not checked, and nothing asked
+    decide(client, "CS-2026-00445", "repair", "send_back", reason="Made up.")
+    decide(client, "CS-2026-00432", "limit", "approve", 290000)
+    at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    store.save_case(policyholder.request(store.case("CS-2026-00441"), at, "Send a made-up photo.", "a photo"))
+
+    counts = {case_id: line["count"] for case_id, line in listed(client).items()}
+
+    assert [counts[case_id] for case_id in (
+        "CS-2026-00438", "CS-2026-00445", "CS-2026-00432", "CS-2026-00441", "CS-2026-00436", NOT_REACHED,
+    )] == ["ready", "sent_back", "decided", "waiting_on_policyholder", None, "waiting_on_policyholder"]
+
+
+def test_days_left_are_floridas_calendar_days():
+    filed = {"filed_at": "2026-12-01T03:00:00+00:00"}  # still November 30 in Florida
+    now = datetime.fromisoformat("2026-12-31T23:00:00-05:00")
+
+    assert (deadline.notice_day(filed), deadline.days_left(filed, now)) == (date(2026, 11, 30), 29)
+    assert deadline.days_left({**filed, "notice_received": "2026-11-01"}, now) == 0
+    assert deadline.made_up_notice({"made_up_notice_days_ago": 54}, now, "2026-10-08T03:40:00-04:00") == "2026-11-07"
+    assert deadline.made_up_notice({"made_up_notice_days_ago": 120}, now, "2026-10-08T03:40:00-04:00") == "2026-10-08"
+    assert deadline.made_up_notice({}, now, "2026-10-08T03:40:00-04:00") is None

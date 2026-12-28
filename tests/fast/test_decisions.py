@@ -330,9 +330,14 @@ def test_only_the_decision_code_writes_a_decision_or_asks_for_a_payment():
     writers = {path.relative_to(APP).as_posix() for path in code
                if source(path)[0] & {"record_decision", "request_payment"}}
     deciders = {path.relative_to(APP).as_posix() for path in code if "decide" in source(path)[0]}
+    # Only main.py puts the decision addresses, the batch's included, in the app, so no other code calls them.
+    addresses = {path.relative_to(APP).as_posix() for path in code
+                 if "app.api.decisions" in source(path)[1] or ("app.api" in source(path)[1]
+                                                               and "decisions" in source(path)[0])}
 
     assert writers == {"decisions.py", "store/checks.py"}  # the setup check, on a claim of its own that it removes
     assert deciders == {"api/decisions.py"}
+    assert addresses == {"main.py"}
 
 
 def test_the_agents_working_every_claim_approve_and_pay_nothing(demo):
@@ -368,3 +373,95 @@ def test_nothing_written_on_the_case_makes_it_approved(demo):
 
     assert (found["status"], states(client, MARISOL), found["decisions"]) == ("filed", {"advance": (2400, "waiting")}, [])
     assert group(client, MARISOL) == "ready"
+
+
+# Batch approval (task 22): the advances the adjuster was shown, each approved as her own.
+
+TWO_PEOPLE = "CS-2026-00436"  # unlivable: only the advance is ready, $1,800
+
+
+def approve_batch(client, *advances, headers=DANA, params=None):
+    body = {"advances": [{"case_id": case_id, "amount": amount} for case_id, amount in advances]}
+    return client.post("/api/batch-approvals", json=body, headers=headers, params=params)
+
+
+def offered(client, case_id):
+    return next(line for line in client.get("/api/cases", headers=DANA).json() if line["case_id"] == case_id)["advance"]
+
+
+def test_a_batch_approves_the_advances_shown_each_like_a_single_approval(demo):
+    client, _, _, _ = demo
+    for case_id in (MARISOL, OWEN, TWO_PEOPLE):
+        ready(demo, case_id)
+    assert [check["passed"] for check in offered(client, OWEN)["checks"]] == [True] * 5
+    assert decide(client, MARISOL, "advance", "approve", 2400).status_code == 204
+
+    reply = approve_batch(client, (OWEN, 2400))  # she removed the third
+
+    assert reply.json() == {"approved": [OWEN]}
+    assert written(client, OWEN) == ([("advance", "approved", 2400, "Dana Whitfield")], [2400])
+    assert written(client, TWO_PEOPLE) == ([], [])
+    assert states(client, OWEN)["repair"][1] == "waiting"  # repairs never go in a batch
+    [alone], [together] = on_file(client, MARISOL)["decisions"], on_file(client, OWEN)["decisions"]
+    assert alone.keys() == together.keys()
+    assert alone["checks"] == together["checks"] == [
+        "The policy is active", "The coverage applies", "The home is in the storm’s path",
+        "The policyholder confirmed", "The amount follows the standard schedule",
+    ]
+
+
+@pytest.mark.parametrize("stale", [
+    (OWEN, 2400),  # approved on its own since the list was shown
+    (TWO_PEOPLE, 2400),  # not the amount now proposed
+    ("CS-2026-00438", 2314),  # a repair, which never goes in a batch
+])
+def test_a_batch_approves_nothing_if_any_of_it_changed(demo, stale):
+    client = demo[0]
+    for case_id in (MARISOL, OWEN, TWO_PEOPLE):
+        ready(demo, case_id)
+    ready(demo, "CS-2026-00438", findings("minor", parts={"roof": True, "gutters": True}))
+    assert decide(client, OWEN, "advance", "approve", 2400).status_code == 204
+
+    reply = approve_batch(client, (MARISOL, 2400), stale)
+
+    assert reply.status_code == 409 and stale[0] in reply.json()["detail"]
+    assert written(client, MARISOL) == ([], [])
+
+
+@pytest.mark.parametrize("headers, params", [
+    ({}, {"as": "adjuster"}),
+    ({}, None),
+    *((acting_as(role["id"]), None) for role in access.ROLES if role["id"] != "adjuster"),
+])
+def test_only_the_assigned_adjuster_named_in_the_header_can_approve_a_batch(demo, headers, params):
+    client, _, store, _ = demo
+    ready(demo, MARISOL)
+
+    reply = approve_batch(client, (MARISOL, 2400), headers=headers, params=params)
+
+    assert reply.status_code == 403
+    assert written(client, MARISOL) == ([], [])
+    if headers:  # with no header at all, the app refuses any change before it looks at the claim
+        assert store.access_log()[-1]["outcome"] == "refused"
+
+
+def test_an_advance_that_fails_a_check_stays_out_of_the_batch_and_says_why(demo):
+    client, _, store, _ = demo
+    ready(demo, MARISOL)
+    case = store.case(MARISOL)
+    case["policy"]["coverage_d_living_expense"] = 2000  # below the advance
+    store.save_case(case)
+
+    assert [(c["title"], c["passed"]) for c in offered(client, MARISOL)["checks"] if not c["passed"]] == [
+        ("The coverage applies", False)]
+    assert approve_batch(client, (MARISOL, 2400)).status_code == 409
+    assert written(client, MARISOL) == ([], [])
+
+
+def test_a_batch_names_each_claim_once(demo):
+    client = demo[0]
+    ready(demo, MARISOL)
+
+    assert approve_batch(client, (MARISOL, 2400), (MARISOL, 2400)).status_code == 422
+    assert written(client, MARISOL) == ([], [])
+

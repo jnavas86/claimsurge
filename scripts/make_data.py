@@ -139,7 +139,7 @@ ADVANCE = [
     {"tier": "B", "household_min": 3, "household_max": 4, "days": 14, "amount": 2400},
     {"tier": "C", "household_min": 5, "household_max": 99, "days": 14, "amount": 3000},
 ]
-BATCH_LIMIT = 2500
+BATCH_LIMIT = 3000  # the top tier, so every advance that follows the schedule can be approved in a batch
 
 
 def advance_for(hh):
@@ -407,7 +407,7 @@ add_claim(19, p, "Standard", "Incomplete", "none", "major",
           notes="Only the estimate mentions siding: the policyholder doesn't, and no picture shows it damaged. Changed "
                 "from established on December 27, 2026, after the first benchmark results.")
 
-# 20. Unlivable, advance above the batch limit
+# 20. Unlivable, the largest advance, at the batch limit
 p = make_policy(20, km=1.9, side=-1, coverage_a=380000, household=6, roof_sqft=2400)
 e = roof_estimate(2400, 0.9) + interior_lines(300, days=5)
 add_claim(20, p, "Unlivable", "Complete", "full", "major",
@@ -415,7 +415,20 @@ add_claim(20, p, "Unlivable", "Complete", "full", "major",
           est=e, contractor=CONTRACTORS[2],
           photos=[photo("Rear of the home", "Rear roof structure exposed"), photo("Hallway", "Standing water and fallen ceiling")],
           amount=std_amount(e, p), amount_source="Submitted estimate checked against the price list, less the hurricane deductible",
-          notes="The tier C advance is above the batch limit, so it goes to individual review.")
+          notes="The tier C advance is $3,000, the batch limit, so it can be approved in a batch.")
+
+# Made up, for the days left to pay or deny (task 22): how many days before the demo files a simulated claim its
+# policyholder first told the insurer, so the deadlines differ and a few are close. CS-2026-00417 answers on her own
+# phone view and CS-2026-00433 isn't reached, so they have none.
+NOTICE_DAYS_AGO = {
+    "CS-2026-00432": 45, "CS-2026-00434": 11, "CS-2026-00435": 41, "CS-2026-00436": 33, "CS-2026-00437": 51,
+    "CS-2026-00438": 19, "CS-2026-00439": 9, "CS-2026-00440": 5, "CS-2026-00441": 7, "CS-2026-00442": 16,
+    "CS-2026-00443": 23, "CS-2026-00444": 2, "CS-2026-00445": 36, "CS-2026-00446": 26, "CS-2026-00447": 52,
+    "CS-2026-00448": 54, "CS-2026-00449": 14, "CS-2026-00450": 29,
+}
+for claim in claims:
+    if claim["claim_id"] in NOTICE_DAYS_AGO:
+        claim["made_up_notice_days_ago"] = NOTICE_DAYS_AGO[claim["claim_id"]]
 
 # ---------------------------------------------------------------- the other 180 policies
 for i in range(21, 201):
