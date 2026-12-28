@@ -68,7 +68,7 @@ def _photo_links(case: dict) -> list[dict]:
 
 def steps(case: dict) -> list[dict]:
     """The case's log as the agents' steps: who, what, why, whether a rule or an agent decided it, whether the adjuster
-    asked for it, and how long into its run each one was."""
+    asked for it, and how long into its run each one was. An assistant's answer also carries the question behind it."""
     shown, run, began = [], None, None
     for entry in case.get("agent_log", []):
         at = entry.get("at") or entry["started_at"]
@@ -81,6 +81,7 @@ def steps(case: dict) -> list[dict]:
             # Only a log written before this was recorded lacks it: the demo control's own code ran the agent then.
             "decided_by": entry.get("decided_by", "rule"),
             "requested": bool(entry.get("requested_by")),
+            "question": _question(entry),
             "what": what,
             "why": why,
             "run": run,
@@ -112,7 +113,7 @@ def now_doing(case: dict) -> dict | None:
 def _words(entry: dict) -> tuple[str, str | None]:
     """A step in plain words: what was done, and the reason of whoever decided it."""
     agent, action = entry["agent"], entry.get("action")
-    failed = str(entry.get("outcome", "")).startswith("No answer")
+    failed = _failed(entry)
     if agent == "rules":
         if action == "read_records":
             return "Filled the checklist from the claim’s records.", entry.get("started_by")
@@ -129,12 +130,27 @@ def _words(entry: dict) -> tuple[str, str | None]:
         return _chose(action, entry.get("asked", "")), entry["reason"]
     if agent == "adjuster_assistant":
         if action in ("answer", "refuse"):
-            said = "Gave no answer to" if failed else "Refused" if action == "refuse" else "Answered"
-            return f"{said}: “{entry['asked']}”", entry["reason"]
+            return f"{_said(entry)}{' to' if failed else ''}: “{entry['asked']}”", entry["reason"]
         return _chose(action, entry.get("asked", "")), entry["reason"]
     if agent == "policyholder_assistant":
         return entry["came_back"], None
     return ("Gave no answer." if failed else _read(entry)), None
+
+
+def _failed(entry: dict) -> bool:
+    return str(entry.get("outcome", "")).startswith("No answer")
+
+
+def _said(entry: dict) -> str:
+    """What the assistant did with a question."""
+    return "Gave no answer" if _failed(entry) else "Refused" if entry["action"] == "refuse" else "Answered"
+
+
+def _question(entry: dict) -> dict | None:
+    """The adjuster's question behind one of the assistant's answers, and in a word or two what it did with it."""
+    if entry["agent"] != "adjuster_assistant" or entry.get("action") not in ("answer", "refuse"):
+        return None
+    return {"by": entry.get("requested_by"), "text": entry["asked"], "reply": f"{_said(entry)}."}
 
 
 def _chose(action: str, asked: str) -> str:

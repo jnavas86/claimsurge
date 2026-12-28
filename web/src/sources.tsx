@@ -15,7 +15,6 @@ export type Target =
   | 'files'
   | 'checklist'
   | 'log'
-  | 'decisions'
   | 'decision';
 export type Source = { label: string; to?: Target };
 
@@ -40,9 +39,9 @@ export function sourceOf(name: string, found: Case): Source {
     case 'Checklist':
       return found.checklist && found.status !== 'closed' ? { label: 'What must be true', to: 'checklist' } : { label: name };
     case "Agents' log":
-      return { label: 'What the agents did', to: 'log' };
+      return { label: 'Claim history', to: 'log' };
     case 'Decisions':
-      return found.decisions.length ? { label: 'Your decisions', to: 'decisions' } : { label: name };
+      return found.decisions.length ? { label: 'Your decisions', to: 'log' } : { label: name };
     case 'Advance schedule':
       return { label: 'Standard advance schedule', to: found.payments.length ? 'decision' : undefined };
     case 'Policy record':

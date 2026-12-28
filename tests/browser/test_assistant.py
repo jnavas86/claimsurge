@@ -57,6 +57,9 @@ ANSWERS = {
     WINDOWS: (
         [("ask_policyholder", {"what": "Photos of the two cracked windows."})], "done",
         [("I asked Lucia for photos of the two cracked windows. A reply can take hours.", "Message thread")], None),
+    "Ask Lucia for a photo": (
+        [("ask_policyholder", {"what": "A photo of the two cracked windows."})], "done",
+        [("I asked Lucia for a photo. A reply can take hours.", "Message thread")], None),
 }
 
 
@@ -144,7 +147,7 @@ def chat():
 
 
 def box(page):
-    return page.get_by_role("region", name="Ask about this claim")
+    return page.get_by_role("region", name="Ask the assistant")
 
 
 def question_field(page):
@@ -168,7 +171,7 @@ def test_answers_name_their_source_and_an_action_shows_in_the_log(page, chat, si
     url, store, assistant = chat
     open_case(page, url, MARISOL)
     conversation = box(page).get_by_role("log", name="Conversation")
-    expect(box(page)).to_contain_text("Answers about this claim appear here, each with its source, when you ask.")
+    expect(box(page)).to_contain_text("It can’t approve, deny or pay.")
     assert page.evaluate(DESIGN_PROBLEMS) == []
 
     assistant.gate = Gate()
@@ -194,8 +197,9 @@ def test_answers_name_their_source_and_an_action_shows_in_the_log(page, chat, si
     ask(page, NORTH)
     expect(conversation).to_contain_text("I asked Marisol for a photo of the north side")
     expect(offer).to_be_hidden()  # an offer goes once something else is asked
-    log = page.get_by_role("region", name="What the agents did")
-    expect(log).to_contain_text("Decided by an agent at the adjuster’s request")
+    log = page.get_by_role("region", name="Claim history")
+    expect(log).to_contain_text("Asked the assistant: “Ask her for a photo of the north side of the roof.”")
+    expect(log).to_contain_text("Why: Dana Whitfield asked: “Ask her for a photo of the north side of the roof.”")
     expect(log).to_contain_text("Asked the policyholder assistant for: A photo of the north side of the roof.")
     conversation.get_by_role("button", name="Message thread").last.click()
     expect(page.locator("#record-messages")).to_contain_text("north side of your roof")
@@ -204,6 +208,31 @@ def test_answers_name_their_source_and_an_action_shows_in_the_log(page, chat, si
     assert page.evaluate(DESIGN_PROBLEMS) == []
     conversation_shot(page, size, "conversation")
     shot(page, size, "decision-view")
+
+
+def test_a_starter_question_is_sent_and_each_shows_only_when_it_fits(page, chat, size):
+    url, _, assistant = chat
+    open_case(page, url, LUCIA_CASE)
+    starter = lambda name: box(page).get_by_role("button", name=name, exact=True)
+    expect(starter("What is still missing?")).to_be_visible()
+    expect(starter("Why this amount?")).to_have_count(0)  # no amount yet: the windows aren't shown
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    conversation_shot(page, size, "assistant-before-asking")
+
+    starter("Ask Lucia for a photo").click()
+
+    expect(box(page)).to_contain_text("I asked Lucia for a photo.")
+    assert assistant.asked == ["Ask Lucia for a photo"]
+    expect(starter("Ask Lucia for a photo")).to_have_count(0)  # that message is unanswered
+    expect(starter("What is still missing?")).to_be_visible()  # the others stay once the conversation starts
+
+    open_case(page, url, MARISOL)
+    expect(starter("Why this amount?")).to_be_visible()
+    expect(starter("Ask Marisol for a photo")).to_be_visible()
+    question_field(page).fill("Is her estimate")
+    starter("Why this amount?").click()
+    expect(box(page)).to_contain_text("The assistant gave no answer.")  # no stand-in answer for it
+    expect(question_field(page)).to_have_value("Is her estimate")  # what she was typing is still there
 
 
 def test_the_offered_action_is_sent_as_the_next_instruction(page, chat, size):

@@ -87,7 +87,7 @@ function cardFor(found: Case, list: Checklist, payment: Payment | undefined): Ca
     return {
       eyebrow: 'Not checked',
       title: 'No amount yet',
-      why: 'The evidence agent gave no answer, so this claim couldn’t be fully checked. “What the agents did” shows what happened.',
+      why: 'The evidence agent gave no answer, so this claim couldn’t be fully checked. “Claim history” shows what happened.',
     };
   }
   if (!payment) {

@@ -34,7 +34,7 @@ REFUSED = {
     "declined_decision": ("Only the adjuster decides. The assistant can’t.", None),
 }
 UNBACKED = "I couldn’t tie that answer to this claim’s records, so I’m not showing it. Please ask again."
-NOTHING_DONE = "Nothing was done. Please ask again, or check what the agents did."
+NOTHING_DONE = "Nothing was done. Please ask again, or check the claim history."
 
 
 class NoAnswer(Exception):

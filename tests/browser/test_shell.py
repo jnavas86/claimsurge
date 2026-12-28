@@ -657,7 +657,7 @@ def test_the_policyholder_sends_the_photos_asked_for_and_the_checklist_updates(p
     for row in must.all():
         expect(row).to_contain_text("Established")
     expect(page.locator("section[aria-labelledby=decision-title]")).to_contain_text("$2,721")
-    log = page.get_by_role("region", name="What the agents did")
+    log = page.get_by_role("region", name="Claim history")
     for words in ("The requested photos arrived.", "Asked the policyholder assistant for"):
         expect(log).to_contain_text(words)
     page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth)")

@@ -66,10 +66,13 @@ def _unpaid(record: dict, approval: dict) -> bool:
 
 def view(case: dict, record: dict | None) -> dict:
     """For the decision view: the proposed payments as they stand, and the decisions made, oldest first."""
-    paid = {payment["decision_id"] for payment in record["payment_requests"]} if record else set()
+    paid = {p["decision_id"]: p["requested_at"] for p in record["payment_requests"]} if record else {}
     return {
         "payments": standing(case, record),
-        "decisions": [{**d, "payment_requested": d["id"] in paid} for d in (record["decisions"] if record else [])],
+        "decisions": [
+            {**d, "payment_requested": d["id"] in paid, "payment_requested_at": paid.get(d["id"])}
+            for d in (record["decisions"] if record else [])
+        ],
     }
 
 

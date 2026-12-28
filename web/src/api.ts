@@ -114,6 +114,7 @@ export type Decided = {
   decided_by: string;
   decided_at: string;
   payment_requested: boolean;
+  payment_requested_at: string | null;
 };
 export type EstimateLine = {
   code: string;
@@ -138,7 +139,8 @@ export type Estimate = {
 export type Step = {
   who: string;
   decided_by: 'rule' | 'agent';
-  requested: boolean; // the adjuster asked for it, through her assistant
+  // On the assistant's answers: who asked, what, and in a word or two what it did.
+  question: { by: string; text: string; reply: string } | null;
   what: string;
   why: string | null; // the reason of whoever decided it
   run: string;
@@ -174,7 +176,8 @@ export type Case = {
   opened_at: string;
   policy: Policy;
   pictures: Picture[];
-  messages: Message[];
+  messages: (Message & { photos?: string[] })[]; // photos: the names of those the policyholder sent with it
+  first_contact_at?: string; // when the first message was put on the case
   answer?: { damaged: boolean; livable: boolean | null; at: string; simulated?: boolean };
   status: CaseLine['status'];
   group: CaseLine['group'];
@@ -192,6 +195,8 @@ export type Case = {
   now: Now | null;
   payments: Payment[];
   decisions: Decided[];
+  filed_at: string | null; // when the claim was filed in the claims system
+  askable: boolean; // the rules would let the policyholder be asked for something
   conversation: Turn[];
 };
 

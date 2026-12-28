@@ -98,7 +98,7 @@ class Clock:
     """The time each step is logged at, moved on by each recorded agent's own seconds."""
 
     def __init__(self):
-        self.now = datetime.now(timezone.utc) - timedelta(minutes=5)
+        self.now = datetime.now(timezone.utc)  # after the policyholder's answer, as in a real run
 
     def pass_(self, seconds):
         self.now += timedelta(seconds=seconds)
@@ -205,7 +205,11 @@ def test_a_case_with_no_claim_says_what_will_appear(page, stormed, size):
     url, _, _ = stormed
     open_case(page, url, NOT_REACHED)
     expect(page.get_by_text("will appear here once the policyholder confirms damage")).to_be_visible()
-    expect(page.get_by_text("Each step the agents take on this claim will appear here.")).to_be_visible()
+    # Nothing has happened on it but its opening.
+    history = page.get_by_role("region", name="Claim history")
+    expect(history.get_by_role("listitem")).to_have_count(1)
+    expect(history.get_by_role("listitem")).to_contain_text("Opened the case")
+    expect(history).not_to_contain_text("Agents:")
     expect(page.get_by_role("heading", name="What must be true")).to_have_count(0)
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "empty")
@@ -224,9 +228,11 @@ def test_evidence_complete(page, stormed, size, monkeypatch):
     expect(must).to_have_count(5)
     for row in must.all():
         expect(row).to_contain_text("Established")
-    log = page.get_by_role("region", name="What the agents did")
-    expect(log.get_by_role("listitem")).to_have_count(4)
-    for words in ("16 seconds · $0.0009", "Rules", "Coordinator", "Evidence agent", "Read 2 pictures from above, 2 photos"):
+    log = page.get_by_role("region", name="Claim history")
+    # The case, her answer and the claim's filing come before the four steps the agents and rules logged.
+    expect(log.get_by_role("listitem")).to_have_count(7)
+    for words in ("Agents: 16 seconds · $0.00086", "Rules", "Coordinator", "Evidence agent",
+                  "Read 2 pictures from above, 2 photos"):
         expect(log).to_contain_text(words)
     expect(page.get_by_text("Evidence complete")).to_be_visible()
     assert page.evaluate(DESIGN_PROBLEMS) == []
@@ -256,8 +262,8 @@ def test_a_log_that_asked_the_policyholder(page, stormed, size, monkeypatch):
     asks(claims, store, monkeypatch)
     open_case(page, url, ASKS)
     expect(page.locator(PANEL)).to_contain_text("Not ready yet")
-    log = page.get_by_role("region", name="What the agents did")
-    expect(log.get_by_role("listitem")).to_have_count(6)
+    log = page.get_by_role("region", name="Claim history")
+    expect(log.get_by_role("listitem")).to_have_count(9)
     for words in ("Asked the policyholder assistant for: clear photos", "Message on the case:", "I stopped because"):
         expect(log).to_contain_text(words)
     assert page.evaluate(DESIGN_PROBLEMS) == []
@@ -269,9 +275,12 @@ def test_a_simulated_answer_says_so(page, stormed, size):
     run(read_claim(claims, store, Benchmarked(), store.case(SIMULATED)))
     open_case(page, url, SIMULATED)
 
-    expect(page.get_by_text("Simulated answer, played by the demo control.")).to_be_visible()
+    expect(page.get_by_text("Simulated answer, played by the demo control.", exact=True)).to_be_visible()
     expect(page.locator(PANEL)).to_contain_text("Policy limit")
-    expect(page.get_by_role("region", name="What the agents did").get_by_role("listitem")).to_have_count(1)
+    # The case, the played answer, the claim's filing and the evidence agent's one step.
+    history = page.get_by_role("region", name="Claim history")
+    expect(history.get_by_role("listitem")).to_have_count(4)
+    expect(history).to_contain_text("Simulated answer, played by the demo control.")
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "simulated-answer")
 
@@ -284,7 +293,7 @@ def test_a_check_with_no_answer_recommends_nothing(page, stormed, size):
     panel = page.locator(PANEL)
     expect(panel).to_contain_text("Not checked")
     expect(panel).not_to_contain_text("$")
-    expect(page.get_by_role("region", name="What the agents did")).to_contain_text("Gave no answer.")
+    expect(page.get_by_role("region", name="Claim history")).to_contain_text("Gave no answer.")
 
 
 @pytest.mark.parametrize("case_id, words", [

@@ -12,6 +12,7 @@ import {
 } from '@fluentui/react-components';
 import type { Role } from './api';
 import { useButtonStyles } from './buttons';
+import { initials } from './format';
 import { color, PHONE } from './theme';
 
 const useStyles = makeStyles({
@@ -59,7 +60,6 @@ const useStyles = makeStyles({
   person: { color: color.gray },
 });
 
-const initials = (name: string) => name.split(' ').map((part) => part[0]).join('');
 const capitalized = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 export function RoleSwitcher({ roles, current, onSwitch }: { roles: Role[]; current: Role; onSwitch: (id: string) => void }) {
