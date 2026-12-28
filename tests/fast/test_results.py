@@ -127,12 +127,12 @@ def test_model_cost_per_claim_is_the_log_total_over_claims_that_cost_something(d
     assert cost["per_claim_usd"] == pytest.approx(0.0011)
 
 
-def test_the_results_are_not_for_policyholders(demo):
+def test_only_the_desk_adjuster_and_the_supervisor_see_the_results(demo):
     client = demo[0]
-    for headers in ({}, acting_as("policyholder"), acting_as("nobody")):
+    for headers in ({}, acting_as("policyholder"), acting_as("policyholder-lucia"), acting_as("siu"),
+                    acting_as("nobody")):
         assert client.get("/api/results", headers=headers).status_code == 403
-    for role in ("supervisor", "siu"):
-        assert client.get("/api/results", headers=acting_as(role)).status_code == 200
+    assert client.get("/api/results", headers=acting_as("supervisor")).status_code == 200
 
 
 def test_the_image_test_and_the_assumptions_reach_the_screen(demo):

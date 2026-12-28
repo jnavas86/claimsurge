@@ -80,13 +80,13 @@ Update this table at the end of every session. Status is one of: not started, in
 | 11 | Checklist and the evidence agent | First | Dec 30 | done |
 | 12a | Coordinator and the log | First | Dec 30 | done |
 | 12b | Live progress on screen | First | Dec 30 | not started |
-| 12c | The photo request loop | First | Dec 30 | waiting for approval |
+| 12c | The photo request loop | First | Dec 30 | done |
 | 13 | Labels and the queue | First | Dec 30 | done |
 | 14a | Decision view, read-only | First | Dec 30 | done |
-| 14b | Decisions and write-back | First | Dec 30 | waiting for approval |
+| 14b | Decisions and write-back | First | Dec 30 | done |
 | 15 | Access limited to assigned claims | First | Dec 30 | done |
 | 16 | Adjuster assistant | First | Dec 30 | not started |
-| 17 | Results view | First | Dec 30 | not started |
+| 17 | Results view | First | Dec 30 | waiting for approval |
 | 18 | Demo safeguards | First | Dec 30 | not started |
 | 19 | Final check of the hosted copy | Hosted | Jan 1 | not started |
 | 20 | Demo run by someone else | Hosted | Jan 1 | not started |
@@ -275,7 +275,7 @@ Closed on December 25, 2026, without a separate session. Task 3a showed that edi
 ### Task 17: Results view
 
 - **Read:** spec capability 10, "Why these sizes", open points on the baseline.
-- **Build:** adjuster minutes per claim for today's path (from the baseline assumptions) and the new path (timed in the decision view). Model cost per claim from the log. The projection to 180,000 claims with every assumption listed and adjustable. The image test results. Adjuster corrections stored as test cases.
+- **Build:** adjuster minutes per claim, assumed step by step for today's path and for ClaimSurge's, with the minutes timed in the decision view shown beside them and never used in the projection. Model cost per claim from the log. The projection to 180,000 claims with every assumption listed and adjustable. The image test results. Adjuster corrections stored as test cases.
 - **Done when:** the criteria of capability 10 pass, except the surge replay (task 26).
 
 ### Task 18: Demo safeguards

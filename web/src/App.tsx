@@ -12,6 +12,7 @@ import { useAddressHash } from './useAddressHash';
 const SAVED_ROLE = 'claimsurge.role';
 const FIRST_ROLE = 'adjuster';
 const RESULTS = 'results'; // the results view, at #results in the address
+const SEES_RESULTS = ['adjuster', 'supervisor']; // as the app allows (app/api/results.py)
 
 export default function App() {
   const link = useLinkStyles();
@@ -39,7 +40,7 @@ export default function App() {
       <TopBar
         link={
           <>
-            {role && role.role !== 'policyholder' && (
+            {role && SEES_RESULTS.includes(role.id) && (
               <a href={`#${RESULTS}`} className={link.source}>
                 Results →
               </a>
@@ -75,7 +76,7 @@ export default function App() {
 /** The results view when the address asks for it, otherwise the role's own screen. */
 function Screen({ role, onSwitch }: { role: Role; onSwitch: (roleId: string) => void }) {
   const hash = useAddressHash();
-  return hash === RESULTS && role.role !== 'policyholder' ? (
+  return hash === RESULTS && SEES_RESULTS.includes(role.id) ? (
     <ResultsScreen role={role} onSwitch={onSwitch} />
   ) : (
     <RoleScreen roleId={role.id} onSwitch={onSwitch} />

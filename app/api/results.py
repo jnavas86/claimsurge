@@ -9,6 +9,8 @@ from app.connector import ClaimsSystem
 from app.store.working_store import WorkingStore
 
 router = APIRouter()
+# It lists claim numbers, amounts and reasons, so only the roles that work or supervise claims see it.
+SEES_RESULTS = ("adjuster", "supervisor")
 
 
 @router.get("/results")
@@ -16,6 +18,6 @@ def read_results(
     request: Request, claims: ClaimsSystem = Depends(claims_system), store: WorkingStore = Depends(working_store)
 ) -> dict:
     who = acting_as(request)
-    if who is None or who["role"] == "policyholder":
-        raise HTTPException(403, "The results are for the insurer’s staff.")
+    if who is None or who["id"] not in SEES_RESULTS:
+        raise HTTPException(403, "The results are for the desk adjuster and the supervisor.")
     return results.summary(claims, store)

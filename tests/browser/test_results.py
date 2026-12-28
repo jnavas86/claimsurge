@@ -15,12 +15,14 @@ from app import demo_answers
 from tests.browser.test_decision_view import PANEL, Benchmarked, open_case, run, shot, stormed  # noqa: F401
 from tests.browser.test_decisions import MARISOL, OWEN, STANDARD, checked
 from tests.browser.test_shell import DESIGN_PROBLEMS, browser, page, size  # noqa: F401 (the fixtures)
+from tests.sample_answers import read_claim
 
 
 def check_all(claims, store):
-    """The demo control answers for the other sample policyholders, so the log holds what their checks cost."""
+    """The other sample policyholders answer, as with the demo control, and the evidence agent reads each claim, so the
+    log holds what those reads cost."""
     for case in demo_answers.pending(store):
-        run(demo_answers.work_on(claims, store, Benchmarked(), case))
+        run(read_claim(claims, store, Benchmarked(), case))
 
 
 def open_results(page):
@@ -50,8 +52,8 @@ def test_before_anything_is_timed(page, stormed, size):
 
     panel = minutes_panel(page)
     for words in ("132", "Assumption. Range 75 to 215.", "33", "Projection, not measured.",
-                  "Timed in this demo: not timed yet.", "99 minutes less per claim, projected.",
-                  "Both numbers are assumptions, so this isn’t a measured saving.",
+                  "Timed in this demo: not timed yet.", "99 minutes less per claim with ClaimSurge, projected.",
+                  "Today’s minutes and ClaimSurge’s are both assumptions, so this isn’t a measured saving.",
                   "If today’s path were 25% faster than assumed (99 minutes): 66 minutes less.",
                   "Field inspections and contractors’ work come on top"):
         expect(panel).to_contain_text(words)

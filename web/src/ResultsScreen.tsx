@@ -130,7 +130,7 @@ export function ResultsScreen({ role, onSwitch }: { role: Role; onSwitch: (roleI
   );
 }
 
-function scrollTo(id: string) {
+function jumpTo(id: string) {
   const target = document.getElementById(id);
   target?.scrollIntoView();
   target?.focus({ preventScroll: true });
@@ -140,7 +140,7 @@ function scrollTo(id: string) {
 function Behind({ to, children }: { to: string; children: ReactNode }) {
   const link = useLinkStyles();
   return (
-    <button type="button" className={mergeClasses(link.source, link.button)} onClick={() => scrollTo(to)}>
+    <button type="button" className={mergeClasses(link.source, link.button)} onClick={() => jumpTo(to)}>
       {children} →
     </button>
   );
@@ -219,8 +219,8 @@ function Minutes({
       {minutes.today !== null && minutes.claimsurge !== null && (
         <div>
           <p>
-            {gap(minutes.today, minutes.claimsurge)} per claim, projected. Both numbers are assumptions, so this isn’t a
-            measured saving.
+            {gap(minutes.today, minutes.claimsurge)} per claim with ClaimSurge, projected. Today’s minutes and
+            ClaimSurge’s are both assumptions, so this isn’t a measured saving.
           </p>
           {minutes.faster !== null && (
             <p className={styles.gray}>
