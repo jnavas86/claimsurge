@@ -4,6 +4,7 @@
  "model": "gpt-6-luna",
  "agent_version": "2",
  "handled": 29,
+ "handled_on_strict_reading": 27,
  "of": 30,
  "results": [
   {
