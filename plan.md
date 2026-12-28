@@ -86,7 +86,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 14b | Decisions and write-back | First | Dec 30 | done |
 | 15 | Access limited to assigned claims | First | Dec 30 | done |
 | 16 | Adjuster assistant | First | Dec 30 | done |
-| 16b | Assistant card and claim history | First | Dec 30 | waiting for approval |
+| 16b | Assistant card and claim history | First | Dec 30 | done |
 | 17 | Results view | First | Dec 30 | done |
 | 18 | Demo safeguards | First | Dec 30 | done |
 | 18b | Keep-awake test (switch off after Jan 6, in task 29) | Hosted | Jan 1 | done |
