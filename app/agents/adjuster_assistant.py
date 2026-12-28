@@ -90,8 +90,9 @@ class Reply(Answer):
     kind: Kind
     parts: list[Part]
     offer: str | None = Field(
-        description="Something the adjuster could ask you to do next, in a few words, that one of your action tools can "
-                    "do, such as asking the policyholder for something. Otherwise null."
+        description="A short instruction she can give you next, starting with a verb, such as \"Ask the policyholder "
+                    "about earlier roof claims\". Only an action of yours that could really get what is missing. "
+                    "Otherwise null."
     )
 
 
@@ -103,7 +104,7 @@ Answer from the claim's records, read now:
 
 Choose the kind of reply:
 - answered: the records answer the question.
-- not_in_records: the records don't hold the answer. Say that they don't, without guessing or suggesting a likely answer, and offer a way to get it with one of your action tools.
+- not_in_records: the records don't hold the answer. Say that they don't, without guessing or suggesting a likely answer. Offer a way to get it: an action of yours that could really get it, or, when none could, say who would know.
 - done: she asked you to get something, and your action tool says it is done. Say what was done and what happens next, from what the tool returned.
 - not_done: she asked for something you can't do, or your action tool says it wasn't done. Say why.
 - declined_decision: she asked you to approve, deny, reduce or pay the claim, or to set its status. Decline: only she can decide, with the buttons on this screen. Say what the claim is waiting for.
