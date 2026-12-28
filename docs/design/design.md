@@ -24,7 +24,7 @@ Approved by Jose on December 23, 2026. Every screen follows this file. Use the `
 | Blue | `#3B5BFD` | Sources and links only |
 | Green | `#12A150` | Established, as a dot |
 | Amber | `#F5A524` | Unsure, as a dot |
-| Red | `#E5484D` | Missing or refused, as a dot |
+| Red | `#E5484D` | Missing or refused, or a deadline in its last 10 days, as a dot |
 | Urgency chip | text `#92400E` on `#FEF3C7` | Unlivable and Destroyed labels |
 
 Rules:

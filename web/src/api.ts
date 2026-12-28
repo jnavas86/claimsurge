@@ -69,6 +69,13 @@ export type CaseLine = {
   waiting: { kind: PaymentKind; amount: number | null }[];
   approved: { kind: PaymentKind; amount: number }[];
   sent_back: string | null;
+  // An advance waiting for a decision, with the checks a batch approval needs (app/batch.py).
+  advance: { amount: number; source: string; checks: { title: string; passed: boolean; detail: string }[] } | null;
+  // Which count above the list it's in, at most one, and the days left to pay or deny it (app/claim_queue.py).
+  count: 'ready' | 'waiting_on_policyholder' | 'sent_back' | 'decided' | null;
+  days_left: number | null; // below zero past the 60 days
+  notice_day: string | null; // when the insurer was told of the claim
+  notice_made_up: boolean;
   simulated: boolean; // the answer was played by the supervisor's demo control
   prepared_earlier: string | null; // when the same agents worked it before the demo, if this is their work
   // What the work prepared earlier shows, while it can still be put on this claim.
@@ -299,6 +306,18 @@ export const openPrepared = async (caseId: string) => {
 /** The agents' new steps on an open claim. It isn't logged as another open of it. */
 export const getProgress = async (caseId: string, after: number): Promise<Progress> =>
   (await call(`cases/${encodeURIComponent(caseId)}/progress?after=${after}`)).json();
+
+/** Approves together the advances the adjuster was shown and kept. Only the header can say who is approving. */
+export async function approveBatch(advances: { case_id: string; amount: number }[]) {
+  const response = await fetch('/api/batch-approvals', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-claimsurge-person': person },
+    body: JSON.stringify({ advances }),
+  });
+  if (response.ok) return;
+  const why = (await response.json().catch(() => null))?.detail;
+  throw new Refused(typeof why === 'string' ? why : 'The batch couldn’t be approved. Check the list and try again.');
+}
 
 /** The adjuster's decision on one payment. Only the header can say who is deciding. */
 export async function decide(

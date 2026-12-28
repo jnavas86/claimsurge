@@ -10,7 +10,7 @@ import json
 from datetime import datetime, timezone
 from functools import cache
 
-from app import cases, claim_queue, claim_run, demo_answers, policyholder, sample_data, storm
+from app import cases, claim_queue, claim_run, deadline, demo_answers, policyholder, sample_data, storm
 from app.connector import ClaimsSystem, ClaimsSystemError, in_memory
 from app.store import working_store
 from app.store.working_store import WorkingStore
@@ -61,12 +61,15 @@ def with_work(case: dict) -> dict:
 def open_on(claims: ClaimsSystem, store: WorkingStore, case: dict) -> None:
     """Files the claim, unless it's filed already, and puts the prepared work on the case."""
     case_id = case["case_id"]
+    sample = sample_data.sample_claims()[case["policy_id"]]
+    landfall = storm.load()["landfall"]
     try:
         claims.file_claim(
             case_id,
             policy_id=case["policy_id"],
-            loss_date=storm.load()["landfall"][:10],
+            loss_date=landfall[:10],
             description=f"Prepared earlier (demo). {prepared()[case_id]['description']}",
+            notice_received=deadline.made_up_notice(sample, datetime.now(timezone.utc), landfall),
         )
     except ClaimsSystemError:  # filed already, such as by the run that got no answer
         if not claims.claim(case_id):

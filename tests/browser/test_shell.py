@@ -696,9 +696,13 @@ def test_the_demo_control_fills_the_queue(page, insurer, size):
     ready = page.get_by_role("region", name="Ready for your decision").get_by_role("listitem")
     for words in ("Yuki Marsh", "Destroyed", "Evidence complete", "Policy limit: $290,000", "simulated answer"):
         expect(ready.nth(0)).to_contain_text(words)
-    for words in ("Marisol Vega", "Unlivable", "Evidence incomplete", "Living-expense advance: $2,400"):
+    # Urgency first, and among claims as urgent, the fewest days left.
+    for words in ("Caleb Abara", "Unlivable", "6 days left", "Living-expense advance: $3,000"):
         expect(ready.nth(1)).to_contain_text(words)
-    expect(ready.nth(1)).not_to_contain_text("simulated")
+    hers = ready.filter(has_text="Marisol Vega")
+    for words in ("Unlivable", "Evidence incomplete", "Living-expense advance: $2,400", "60 days left"):
+        expect(hers).to_contain_text(words)
+    expect(hers).not_to_contain_text("simulated")
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot_down_to(page, size, "queue", page.get_by_role("region", name="Not ready yet"))
     shot(page, size, "queue-top", full_page=False)

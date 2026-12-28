@@ -7,8 +7,9 @@ policyholder with no phone view is marked as not sent and stays unanswered. Noth
 """
 
 import asyncio
+from datetime import datetime, timezone
 
-from app import claim_queue, claim_run, photos, policyholder, sample_data
+from app import claim_queue, claim_run, deadline, photos, policyholder, sample_data, storm
 from app.store.working_store import WorkingStore
 from app.work import Work
 
@@ -20,13 +21,15 @@ AT_ONCE = 4
 
 
 class _SimulatedClaims:
-    """The claims connector, with each claim it files saying that the answer was simulated."""
+    """The claims connector, with each claim it files saying that the answer was simulated, and holding the claim's
+    made-up notice day."""
 
-    def __init__(self, claims):
-        self._claims = claims
+    def __init__(self, claims, notice_received: str | None):
+        self._claims, self._notice_received = claims, notice_received
 
     def file_claim(self, claim_id: str, *, description: str, **claim) -> dict:
-        return self._claims.file_claim(claim_id, description=f"{SIMULATED} {description}", **claim)
+        return self._claims.file_claim(claim_id, description=f"{SIMULATED} {description}",
+                                       notice_received=self._notice_received, **claim)
 
     def claims(self) -> list[dict]:
         return self._claims.claims()
@@ -102,10 +105,12 @@ def _prepare(claims, store: WorkingStore, case_ids: list[str]) -> list[tuple[str
 
 
 def play(claims, store: WorkingStore, case: dict) -> None:
-    """The sample policyholder confirms damage, as their sample claim says, marked as a simulated answer."""
+    """The sample policyholder confirms damage, as their sample claim says, marked as a simulated answer. The claim
+    gets the sample's made-up notice day, so the deadlines differ."""
     sent = sample_data.sample_claims()[case["policy_id"]]
+    notice = deadline.made_up_notice(sent, datetime.now(timezone.utc), storm.load()["landfall"])
     case = policyholder.answer(
-        _SimulatedClaims(claims),
+        _SimulatedClaims(claims, notice),
         store,
         case,
         damaged=True,

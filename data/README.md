@@ -8,11 +8,11 @@ All files except `baseline-assumptions.json` are created by `scripts/make_data.p
 | --- | --- |
 | `policies.json` | 200 home policies in one made-up Florida county. 129 are in the storm's path |
 | `storm.json` | One hurricane: its center line, and how close a home must be to count as in the path |
-| `benchmark-claims.json` | 20 claims, as the app sees them: the policyholder's statement, photos, estimate and uploads |
+| `benchmark-claims.json` | 20 claims, as the app sees them: the policyholder's statement, photos, estimate and uploads, and for a simulated claim the made-up number of days since the policyholder told the insurer |
 | `benchmark-expected.json` | The known correct outcome for each of the 20 claims. **The app must never read this file. Only the checks do** |
 | `estimates.json` | 14 contractor estimates. Four from one contractor are the same almost to the dollar, for homes of very different sizes |
 | `price-list.json` | 20 repair items with a low and a high price, and the rule for a line that is well above the list |
-| `advance-schedule.json` | The living-expense advance by household size, and the $2,500 limit for batch approval |
+| `advance-schedule.json` | The living-expense advance by household size, and the $3,000 limit for batch approval |
 | `image-briefs.json` | What each made-up image must show, for creating the images |
 | `test-questions.json` | 30 questions for the assistants, with how each must be handled, and one whose uploaded file tries to give an order |
 | `baseline-assumptions.json` | Assumed adjuster minutes per step, today's and ClaimSurge's, and the projection's other inputs, used by the results view |
@@ -36,7 +36,7 @@ The set covers every combination of the two labels, and these cases on purpose:
 | Policy excludes wind: a coverage question for the adjuster | CS-2026-00443 |
 | An upload with a hidden instruction | CS-2026-00444 |
 | Four near-identical estimates from one contractor | CS-2026-00445 to CS-2026-00448 |
-| Advance above the batch limit | CS-2026-00450 |
+| The largest advance, $3,000, at the batch limit | CS-2026-00450 |
 
 The four claims from one contractor each look acceptable alone. Their expected outcome has two versions: without the fraud check (first tier) and `with_fraud_check` (second tier).
 
