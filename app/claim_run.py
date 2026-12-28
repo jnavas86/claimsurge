@@ -95,7 +95,12 @@ async def work_claim(case_id: str, store: WorkingStore, team: "Team", started_by
 
 
 class _Run:
-    """One run of the coordinator on one case: the tools it can call, their limits and the log."""
+    """One run of the coordinator on one case: the tools it can call, their limits and the log. The adjuster
+    assistant's requests use it too (app/assistant_run.py), with `requested_by` set."""
+
+    # The adjuster, when she asked for a step. Her reason stands in for the coordinator's: she may ask when nothing
+    # is missing, and have the evidence read again when nothing new has arrived. Every other limit holds.
+    requested_by: str | None = None
 
     def __init__(self, case_id: str, store: WorkingStore, team: "Team"):
         self.case_id, self.store, self.team = case_id, store, team
@@ -108,7 +113,8 @@ class _Run:
         return [e for e in self.store.case(self.case_id).get("agent_log", []) if e.get("work_id") == self.work_id]
 
     def _numbered(self) -> dict:
-        return {"work_id": self.work_id, "step": len(self.steps()) + 1, "at": _now()}
+        requested = {"requested_by": self.requested_by} if self.requested_by else {}
+        return {"work_id": self.work_id, "step": len(self.steps()) + 1, "at": _now(), **requested}
 
     def add(self, entry: dict) -> None:
         """Adds a step to the case's log at once, so it can be followed as it happens."""
@@ -158,7 +164,7 @@ class _Run:
             return self.refuse("ask_evidence_agent", model_use.STOPPED)
         if not claim_file(case).has_something_to_read():
             return self.refuse("ask_evidence_agent", "Nothing has arrived, and there are no pictures to read.")
-        if read_already(case):
+        if not self.requested_by and read_already(case):
             return self.refuse("ask_evidence_agent", "The evidence agent has read everything that has arrived.")
         if self.evidence_tries >= EVIDENCE_TRIES:
             return self.refuse("ask_evidence_agent", "The evidence agent gave no answer twice.")
@@ -189,7 +195,7 @@ class _Run:
             return self.refuse("ask_policyholder_assistant", model_use.STOPPED)
         if self.asked_policyholder or _waiting_for_reply(case):
             return self.refuse("ask_policyholder_assistant", "The policyholder was already asked and hasn't replied.")
-        if _nothing_missing(case):
+        if not self.requested_by and _nothing_missing(case):
             return self.refuse("ask_policyholder_assistant", "Nothing is missing, so there is nothing to ask for.")
         if specialist_calls(case) >= SPECIALIST_CALLS - 1:
             return self.refuse("ask_policyholder_assistant",
@@ -197,7 +203,7 @@ class _Run:
 
         written = await self.team.assistant.write(what, case)
         entry = {"agent": "policyholder_assistant", "decided_by": "agent", "action": "write_message", "asked": what,
-                 "reason": "Word the message the coordinator asked for.", **written.log}
+                 "reason": f"Word the message {self.requested_by or 'the coordinator'} asked for.", **written.log}
         if written.message is None:
             self.add({**entry, "came_back": "No message, so nothing was put on the case."})
             return "The policyholder assistant gave no answer, so nothing was sent."
@@ -214,7 +220,7 @@ class _Run:
         case = self.store.case(self.case_id)
         if any(order["kind"] == kind for order in case.get("evidence_orders", [])):
             return self.refuse("order_evidence", f"A {name} has already been asked for.")
-        if _nothing_missing(case):
+        if not self.requested_by and _nothing_missing(case):
             return self.refuse("order_evidence", "Nothing is missing, so there is nothing to order.")
 
         limit = checklist.ORDER_LIMIT

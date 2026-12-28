@@ -13,6 +13,7 @@ const STATUS: Record<ConditionStatus, { word: string; color: string }> = {
 // design.md's row: a dot, a title, the status word at the right, and below the title each source's facts with
 // their link. On a phone the facts take the status's column too, so they keep the width.
 const useStyles = makeStyles({
+  section: { scrollMarginTop: '24px' },
   list: { listStyleType: 'none', margin: 0, padding: 0, marginTop: '8px' },
   row: {
     display: 'grid',
@@ -50,7 +51,7 @@ export function WhatMustBeTrue({ found, list, onShow }: { found: Case; list: Che
   const styles = useStyles();
   const page = usePageStyles();
   return (
-    <section aria-labelledby="must-title">
+    <section id="record-checklist" tabIndex={-1} className={styles.section} aria-labelledby="must-title">
       <h2 id="must-title" className={page.section}>
         What must be true
       </h2>

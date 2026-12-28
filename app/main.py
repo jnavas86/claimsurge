@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import demo_answers, model_use, sample_data
-from app.api import cases, claims_system, demo, policyholder
+from app.api import assistant, cases, claims_system, demo, policyholder
 from app.api import decisions
 from app.api import results
 from app.connector import ClaimsSystem, connect, in_memory
@@ -87,6 +87,7 @@ def create_app(
     app.include_router(cases.router, prefix="/api")
     app.include_router(decisions.router, prefix="/api")
     app.include_router(results.router, prefix="/api")
+    app.include_router(assistant.router, prefix="/api")
     app.include_router(policyholder.router, prefix="/api")
 
     @app.get("/claims-system")

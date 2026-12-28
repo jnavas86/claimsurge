@@ -5,7 +5,7 @@ from functools import cache
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
-from app import access, case_records, cases, claim_queue, decisions, photos, prepared, storm
+from app import access, assistant_run, case_records, cases, claim_queue, decisions, photos, prepared, storm
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem, imagery
 from app.settings import azure_credential
@@ -162,15 +162,9 @@ def picture_links(case: dict, person: str = "adjuster") -> list[dict]:
     ]
 
 
-@router.get("/cases/{case_id}")
-def one_case(
-    case_id: str,
-    request: Request,
-    claims: ClaimsSystem = Depends(claims_system),
-    store: WorkingStore = Depends(working_store),
-) -> dict:
+def case_view(case_id: str, request: Request, claims: ClaimsSystem, store: WorkingStore) -> dict:
     """The case with what the adjuster's decision view needs: its records, its agents' steps and what they're doing
-    now, its place and the decisions on it."""
+    now, its place, the decisions on it and the questions asked about it."""
     working = request.app.state.work.busy(case_id)  # asked first, so "not working" means the log is complete
     case = _case(store, case_id)
     record = claims.claim(case_id)
@@ -184,7 +178,18 @@ def one_case(
         "now": case_records.now_doing(case) if working else None,
         **decisions.view(case, record),
         **{key: shown[key] for key in ("status", "group", "urgency", "evidence")},
+        "conversation": assistant_run.conversation(case),
     }
+
+
+@router.get("/cases/{case_id}")
+def one_case(
+    case_id: str,
+    request: Request,
+    claims: ClaimsSystem = Depends(claims_system),
+    store: WorkingStore = Depends(working_store),
+) -> dict:
+    return case_view(case_id, request, claims, store)
 
 
 @router.get("/cases/{case_id}/progress")

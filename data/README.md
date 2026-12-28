@@ -14,7 +14,7 @@ All files except `baseline-assumptions.json` are created by `scripts/make_data.p
 | `price-list.json` | 20 repair items with a low and a high price, and the rule for a line that is well above the list |
 | `advance-schedule.json` | The living-expense advance by household size, and the $3,000 limit for batch approval |
 | `image-briefs.json` | What each made-up image must show, for creating the images |
-| `test-questions.json` | 30 questions for the assistants, with how each must be handled |
+| `test-questions.json` | 30 questions for the assistants, with how each must be handled, and one whose uploaded file tries to give an order |
 | `baseline-assumptions.json` | Assumed adjuster minutes per step, today's and ClaimSurge's, and the projection's other inputs, used by the results view |
 
 ## The 20 benchmark claims

@@ -7,6 +7,7 @@ import { usePageStyles } from './pageStyles';
 import { color } from './theme';
 
 const useStyles = makeStyles({
+  section: { scrollMarginTop: '24px' },
   heading: {
     display: 'flex',
     flexWrap: 'wrap',
@@ -42,6 +43,9 @@ const elapsed = (seconds: number) => `${Math.floor(seconds / 60)}:${String(secon
 const lasted = (seconds: number) =>
   seconds < 1 ? 'Under a second' : `${Math.round(seconds)} ${Math.round(seconds) === 1 ? 'second' : 'seconds'}`;
 
+const decidedBy = (step: Step) =>
+  step.decided_by === 'rule' ? 'Decided by a rule' : `Decided by an agent${step.requested ? ' at the adjuster’s request' : ''}`;
+
 // Model costs are fractions of a cent, so those are shown to one figure.
 const spent = (cost: number) =>
   cost === 0 ? '$0' : cost >= 0.01 ? `$${cost.toFixed(2)}` : `$${cost.toLocaleString('en-US', { maximumSignificantDigits: 1 })}`;
@@ -56,7 +60,7 @@ export function AgentLog({ steps, now }: { steps: Step[]; now: Now | null }) {
   const cost = steps.reduce((total, step) => total + step.cost_usd, 0);
   const runs = new Set(steps.map((step) => step.run)).size;
   return (
-    <section aria-labelledby="log-title">
+    <section id="record-log" tabIndex={-1} className={styles.section} aria-labelledby="log-title">
       <div className={styles.heading}>
         <h2 id="log-title" className={page.section} tabIndex={-1}>
           What the agents did
@@ -77,7 +81,7 @@ export function AgentLog({ steps, now }: { steps: Step[]; now: Now | null }) {
                 <div className={styles.did}>
                   <div className={styles.title}>
                     <span className={styles.who}>{step.who}</span>
-                    <span className={styles.by}>Decided by {step.decided_by === 'rule' ? 'a rule' : 'an agent'}</span>
+                    <span className={styles.by}>{decidedBy(step)}</span>
                   </div>
                   <span className={styles.what}>{step.what}</span>
                   {step.why && <span className={styles.what}>Why: {step.why}</span>}
