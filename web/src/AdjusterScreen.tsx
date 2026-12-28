@@ -7,7 +7,7 @@ import { CaseView } from './CaseView';
 import { type Count, COUNTS, Counts } from './Counts';
 import { DaysLeft, DeadlineNote } from './Deadline';
 import { day, moment, money } from './format';
-import { evidenceColor, UrgencyLabel, WorkingDot } from './labels';
+import { evidenceColor, ReviewMark, UrgencyLabel, WorkingDot } from './labels';
 import { useLinkStyles } from './links';
 import { LoadFailure } from './LoadFailure';
 import { usePageStyles } from './pageStyles';
@@ -28,7 +28,27 @@ const PARTS: { group: CaseLine['group']; title: string }[] = [
 const URGENCY: Urgency[] = ['Destroyed', 'Unlivable', 'Standard'];
 // Claims with no clock running go last. The sort keeps the queue's order among those with the same number.
 const daysFirst = (line: CaseLine) => line.days_left ?? Number.MAX_SAFE_INTEGER;
-const uncounted = (claims: number) => (claims === 1 ? '1 is a claim that isn’t' : `${claims} are claims that aren’t`);
+// Only the first letter, so a name such as SIU keeps its capitals.
+const lowerFirst = (words: string) => words.charAt(0).toLowerCase() + words.slice(1);
+
+/** What the four numbers leave out, so the line above them adds up, and how many claims an SIU review is open on. */
+function leftOut(cases: CaseLine[]) {
+  const open = (line: CaseLine) => line.siu_review?.status === 'open';
+  const out = cases.filter((line) => line.status !== 'closed' && !line.count);
+  const held = out.filter(open).length;
+  const notReady = out.length - held;
+  const counted = cases.filter((line) => line.count).length;
+  let words = '';
+  if (held && notReady) words = `${out.length} are ${notReady} not ready yet and ${held} on hold for SIU review`;
+  else if (held) words = held === 1 ? '1 is a claim on hold for SIU review' : `${held} are claims on hold for SIU review`;
+  else if (notReady === 1) words = '1 is a claim that isn’t ready yet';
+  else if (notReady) words = `${notReady} are claims that aren’t ready yet`;
+  const reviews = cases.filter(open).length;
+  return (
+    (words ? ` The numbers below cover ${counted}; the other ${words}.` : '') +
+    (reviews ? ` ${reviews} ${reviews === 1 ? 'claim has' : 'claims have'} an SIU review open.` : '')
+  );
+}
 
 const useStyles = makeStyles({
   gray: { color: color.gray },
@@ -129,7 +149,6 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
   const clocks = cases?.some((line) => line.days_left !== null);
   // The four numbers leave out claims that aren't ready and have nothing open with the policyholder.
   const openCases = (cases?.length ?? 0) - closed;
-  const counted = cases?.filter((line) => line.count).length ?? 0;
 
   // A case opens at its top, and going back returns to the same place in the list.
   useEffect(() => {
@@ -162,9 +181,7 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
             ) : cases.length ? (
               <>
                 <p className={styles.gray}>
-                  {openCases} cases are open for {cases[0].storm}.
-                  {openCases > counted &&
-                    ` The numbers below cover ${counted}; the other ${uncounted(openCases - counted)} ready yet.`}
+                  {openCases} cases are open for {cases[0].storm}.{leftOut(cases)}
                   {closed > 0 && ` ${closed} closed with no damage.`}
                 </p>
                 {run.running && (
@@ -272,7 +289,14 @@ function Prepared({ lines, onOpened }: { lines: CaseLine[]; onOpened: () => void
                   {urgency && <UrgencyLabel urgency={urgency} />}
                 </span>
                 <span className={styles.decide}>
-                  {toDecide({ group: 'ready', waiting, approved: [], sent_back: null, why_no_amount: null })}
+                  {toDecide({
+                    group: 'ready',
+                    waiting,
+                    approved: [],
+                    sent_back: null,
+                    why_no_amount: null,
+                    siu_review: null,
+                  })}
                 </span>
                 <span className={styles.small}>{line.case_id}</span>
               </span>
@@ -332,15 +356,21 @@ const PAYMENT: Record<PaymentKind, string> = {
   coverage: 'Coverage question',
 };
 
-/** What an adjuster can decide now, with its amounts, or what was decided. Otherwise why there's nothing yet. */
+/** What an adjuster can decide now, with its amounts, or what was decided. Otherwise why there's nothing yet. A repair
+ * an SIU review holds says so. */
 function toDecide({
   group,
   waiting,
   approved,
   sent_back,
   why_no_amount,
-}: Pick<CaseLine, 'group' | 'waiting' | 'approved' | 'sent_back' | 'why_no_amount'>) {
+  siu_review,
+}: Pick<CaseLine, 'group' | 'waiting' | 'approved' | 'sent_back' | 'why_no_amount' | 'siu_review'>) {
   const paid = approved.map((p) => `${PAYMENT[p.kind].toLowerCase()} ${money(p.amount)}`).join(' and ');
+  const held =
+    siu_review?.status === 'open' && !approved.some((p) => p.kind === 'repair' || p.kind === 'limit')
+      ? 'The repair is on hold for SIU review'
+      : '';
   if (group === 'ready') {
     if (waiting.some((p) => p.kind === 'coverage')) return 'A coverage question for you to decide';
     const asked = waiting
@@ -349,10 +379,12 @@ function toDecide({
         return `${name}: ${p.amount ? money(p.amount) : '$0, below the deductible'}`;
       })
       .join(' and ');
-    return paid ? `${asked}. Approved already: ${paid}` : asked;
+    const said = paid ? `${asked}. Approved already: ${paid}` : asked;
+    return held ? `${said}. ${held}` : said;
   }
   if (group === 'sent_back') return `Sent back: ${sent_back}`;
   if (group === 'decided') return `Approved: ${paid}`;
+  if (held) return paid ? `Approved: ${paid}. ${held}` : held;
   return paid ? `Approved: ${paid}. The repair is still open` : why_no_amount;
 }
 
@@ -381,10 +413,11 @@ function Row({ line }: { line: CaseLine }) {
           {line.urgency && <UrgencyLabel urgency={line.urgency} />}
           {line.prepared_earlier && <span className={styles.small}>Prepared earlier</span>}
         </span>
-        {(line.evidence || line.days_left !== null) && (
+        {(line.evidence || line.days_left !== null || line.siu_review) && (
           <span className={styles.status}>
             {line.evidence && <span>Evidence {line.evidence.toLowerCase()}</span>}
             {line.days_left !== null && <DaysLeft days={line.days_left} />}
+            {line.siu_review && <ReviewMark review={line.siu_review} />}
           </span>
         )}
         <span className={styles.details}>
@@ -395,7 +428,7 @@ function Row({ line }: { line: CaseLine }) {
           {failed.length > 0 && (
             <span className={styles.detail}>
               Advance for individual review. Failed:{' '}
-              {failed.map((check) => `${check.title.toLowerCase()} (${check.detail})`).join('; ')}
+              {failed.map((check) => `${lowerFirst(check.title)} (${check.detail})`).join('; ')}
             </span>
           )}
           <span className={styles.small}>

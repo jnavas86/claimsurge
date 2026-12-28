@@ -6,7 +6,7 @@ import { ClaimHistory, HistoryLoading } from './ClaimHistory';
 import { useDecisionClock } from './decisionClock';
 import { DecisionPanel } from './DecisionPanel';
 import { EvidenceRecords } from './EvidenceRecords';
-import { EvidenceStatus, UrgencyLabel } from './labels';
+import { EvidenceStatus, ReviewMark, UrgencyLabel } from './labels';
 import { useLinkStyles } from './links';
 import { LoadFailure } from './LoadFailure';
 import { usePageStyles } from './pageStyles';
@@ -145,9 +145,10 @@ function Heading({ found }: { found: Case }) {
       <p className={styles.gray}>
         {policy.address}, {policy.town}, Florida
       </p>
-      {(found.evidence || found.answer?.simulated) && (
+      {(found.evidence || found.answer?.simulated || found.siu_review) && (
         <div className={styles.marks}>
           {found.evidence && <EvidenceStatus evidence={found.evidence} />}
+          {found.siu_review && <ReviewMark review={found.siu_review} />}
           {found.answer?.simulated && <p className={styles.gray}>Simulated answer, played by the demo control.</p>}
         </div>
       )}

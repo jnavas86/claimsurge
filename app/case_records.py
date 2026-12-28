@@ -9,7 +9,9 @@ from app import checklist, photos, sample_data, storm
 from app.claim_file import claim_documents, inputs_read
 
 AGENTS = {"rules": "Rules", "coordinator": "Coordinator", "evidence": "Evidence agent",
-          "policyholder_assistant": "Policyholder assistant", "adjuster_assistant": "Adjuster assistant"}
+          "policyholder_assistant": "Policyholder assistant", "adjuster_assistant": "Adjuster assistant",
+          # The fraud agent (app/agents/fraud.py), named for what it does, so no claim carries a suspicion.
+          "comparison": "Comparison agent"}
 
 
 def records(case: dict) -> dict:
@@ -27,7 +29,7 @@ def records(case: dict) -> dict:
         "estimate": _estimate(sample_data.estimate(estimate), case["policy"]["hurricane_deductible"])
         if estimate else None,
         "uploads": documents.get("uploads", []),
-        "photos": _photo_links(case),
+        "photos": photo_links(case),
         "messages": case.get("messages", []),  # a case stored by an earlier build may have none
     }
 
@@ -53,14 +55,14 @@ def _estimate(estimate: dict, deductible: float) -> dict:
     }
 
 
-def _photo_links(case: dict) -> list[dict]:
+def photo_links(case: dict, person: str = "adjuster") -> list[dict]:
     """The photos the policyholder sent, each with its address. Like the aerial pictures' (app/api/cases.py), it
-    says the adjuster is looking, since an <img> can't send a header."""
+    says who is looking, since an <img> can't send a header."""
     address = f"/api/cases/{case['case_id']}/photos"
     return [
         {
             **photo,
-            "url": f"{address}/{photo['name']}?v={photos.version(case['policy_id'], photo['name'])}&as=adjuster",
+            "url": f"{address}/{photo['name']}?v={photos.version(case['policy_id'], photo['name'])}&as={person}",
         }
         for photo in (case.get("answer") or {}).get("photos", [])
     ]
@@ -100,8 +102,12 @@ def now_doing(case: dict) -> dict | None:
     log = [entry for entry in case.get("agent_log", [])
            if not (entry["agent"] == "adjuster_assistant" and entry.get("action") in ("answer", "refuse"))]
     last = (log[-1]["agent"], log[-1].get("action")) if log else None
-    if last in (("coordinator", "stop"), ("rules", "stop")):
+    if last in (("coordinator", "stop"), ("rules", "stop"), ("rules", "wait_for_reply"), ("comparison", "no_review")):
         return None
+    if last == ("rules", "compare_estimates"):
+        return {"who": AGENTS["comparison"], "what": "Comparing the estimate with other claims’ estimates…"}
+    if last in (("rules", "hold_estimate"), ("rules", "join_review")):
+        return {"who": AGENTS["policyholder_assistant"], "what": "Asking for a second estimate…"}
     if last in (("coordinator", "ask_evidence_agent"), ("rules", "read_arrivals"),
                 ("adjuster_assistant", "ask_evidence_agent")):
         return {"who": AGENTS["evidence"], "what": f"Reading {_listed(inputs_read(case))}…"}
@@ -121,7 +127,15 @@ def _words(entry: dict) -> tuple[str, str | None]:
             return "Marked what couldn’t be checked as unsure.", entry["reason"]
         if action == "refuse":
             return "Stopped a step.", entry["reason"]
+        if action in ("hold_estimate", "join_review"):
+            return entry["reason"], entry["evidence"]
         return entry["reason"], None  # one sentence says what the rule did and why
+    if agent == "comparison":
+        if failed:
+            return "Gave no answer.", entry["reason"]
+        if action == "no_review":
+            return "Found an ordinary explanation for the matching estimates, so nothing is held.", entry["reason"]
+        return "Asked for an SIU review of the estimate.", entry["reason"]
     if agent == "coordinator":
         if failed:
             return "Gave no answer, so it stopped.", None

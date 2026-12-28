@@ -397,7 +397,7 @@ def test_a_batch_approves_the_advances_shown_each_like_a_single_approval(demo):
     client, _, _, _ = demo
     for case_id in (MARISOL, OWEN, TWO_PEOPLE):
         ready(demo, case_id)
-    assert [check["passed"] for check in offered(client, OWEN)["checks"]] == [True] * 5
+    assert [check["passed"] for check in offered(client, OWEN)["checks"]] == [True] * 6
     assert decide(client, MARISOL, "advance", "approve", 2400).status_code == 204
 
     reply = approve_batch(client, (OWEN, 2400))  # she removed the third
@@ -410,7 +410,7 @@ def test_a_batch_approves_the_advances_shown_each_like_a_single_approval(demo):
     assert alone.keys() == together.keys()
     assert alone["checks"] == together["checks"] == [
         "The policy is active", "The coverage applies", "The home is in the storm’s path",
-        "The policyholder confirmed", "The amount follows the standard schedule",
+        "The policyholder confirmed", "The amount follows the standard schedule", "No SIU review is open",
     ]
 
 

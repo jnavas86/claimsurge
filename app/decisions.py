@@ -5,7 +5,7 @@ it to pay. Whether a payment is approved or paid is read back from there and now
 Only the decision address (app/api/decisions.py) calls decide(), for the assigned adjuster. No agent code does.
 """
 
-from app import batch, sample_data
+from app import batch, hold, sample_data
 from app.checklist import money
 from app.claim_file import claim_documents
 from app.connector import APPROVED, ClaimsSystem
@@ -34,9 +34,9 @@ def proposed(case: dict) -> list[dict]:
 
 
 def standing(case: dict, record: dict | None) -> list[dict]:
-    """Each proposed payment with where it stands: "waiting", "sent_back", "approved", or "unpaid" when it's
-    approved but the payment request didn't get through. A payment sent back waits again once the evidence agent has
-    read the claim since."""
+    """Each proposed payment with where it stands: "waiting", "held" while an SIU review holds the estimate it relies
+    on, "sent_back", "approved", or "unpaid" when it's approved but the payment request didn't get through. A payment
+    sent back waits again once the evidence agent has read the claim since."""
     decisions = record["decisions"] if record else []
     read = [entry.get("at") or entry["started_at"] for entry in case.get("agent_log", [])
             if entry.get("agent") == "evidence"]
@@ -47,6 +47,8 @@ def standing(case: dict, record: dict | None) -> list[dict]:
         if approval:
             state = "unpaid" if _unpaid(record, approval) else "approved"
             payment = {**payment, "amount": approval["amount"]}
+        elif hold.status(case) == hold.OPEN and payment["kind"] in hold.HELD_KINDS:
+            state = "held"
         elif any(d["outcome"] == SENT_BACK and d["decided_at"] >= max(read, default="") for d in mine):
             state = "sent_back"
         else:
@@ -76,6 +78,20 @@ def view(case: dict, record: dict | None) -> dict:
     }
 
 
+def _keep_to_the_hold(case: dict, kind: str, action: str) -> None:
+    """An approval that relies on evidence under SIU review is refused (capability 8). Once the SIU confirms its finding,
+    the adjuster decides from other evidence: the amount changes, or it goes back. A payment that doesn't rely on the
+    estimate, such as a living-expense advance, is never touched."""
+    if kind not in hold.HELD_KINDS or action == "send_back":
+        return
+    if hold.status(case) == hold.OPEN:
+        raise NotAllowed(f"An SIU review holds the repair estimate, due {hold.day(case['siu_review']['due_at'])}. A "
+                         "payment that doesn’t rely on it, such as an advance, can still be approved.")
+    if hold.status(case) == hold.CONFIRMED and action == "approve":
+        raise NotAllowed("The SIU confirmed its finding on this estimate, so it can’t be approved as it stands. Change "
+                         "the amount to what other evidence supports, or send it back.")
+
+
 def documents(case: dict, kind: str) -> list[str]:
     """The records behind a decision, as the claims system lists them."""
     sent = claim_documents(case)
@@ -90,6 +106,8 @@ def documents(case: dict, kind: str) -> list[str]:
     if kind == "repair" and sent.get("estimate_id"):
         estimate = sample_data.estimate(sent["estimate_id"])
         listed += [f"Repair estimate from {estimate['contractor']}, signed {estimate['signed_date']}", "Price list"]
+    if kind == "repair" and hold.status(case) == hold.CONFIRMED:
+        listed.append(f"SIU finding on the repair estimate, {hold.day(case['siu_review']['outcome']['at'])}")
     return listed + [f"Uploaded file: {upload['name']}" for upload in sent.get("uploads", [])]
 
 
@@ -107,6 +125,7 @@ def decide(
             claims.request_payment(claim_id, approved["id"])  # an earlier try recorded the approval, but not this
             return
         raise NotAllowed("That payment is already approved.")
+    _keep_to_the_hold(case, kind, action)
     payment = next((payment for payment in proposed(case) if payment["kind"] == kind), None)
     if payment is None:
         raise NotAllowed("That isn’t waiting for your decision any more. Check the claim again.")

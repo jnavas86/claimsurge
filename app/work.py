@@ -1,31 +1,48 @@
 """Starts the coordinator on a claim when something has arrived on it that the agents haven't read
-(app/claim_run.py does the work).
+(app/claim_run.py does the work), and then compares its estimate with the other claims' (app/siu_review.py).
 
 Only these start it: a policyholder confirming damage or sending the requested photos from their phone view, and the
 supervisor's demo control. No screen, timer or restart does. One run at a time on each claim, and different claims
-run side by side. What the adjuster's assistant is asked to get (app/assistant_run.py) takes its turn on the claim too.
+run side by side, but only one comparison at a time. Opening a claim prepared earlier starts the comparison alone. What
+the adjuster's assistant is asked to get (app/assistant_run.py) takes its turn on the claim too.
 """
 
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable
+from datetime import datetime, timezone
 
-from app import claim_run
+from app import claim_run, siu_review
 from app.store.working_store import WorkingStore
 
 log = logging.getLogger(__name__)
 
 
-class Work:
-    """The runs under way in this app."""
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
 
-    def __init__(self):
+
+class Work:
+    """The runs under way in this app. `now` is the app's clock, for a review's due date."""
+
+    def __init__(self, now: Callable[[], datetime] = _utc_now):
+        self.now = now
         self._locks: dict[str, asyncio.Lock] = {}
         self._runs: dict[asyncio.Task, str] = {}  # each run with its case
+        self._comparing = asyncio.Lock()  # so two claims worked side by side can't open two reviews
 
     def start(self, case_id: str, store: WorkingStore, team, started_by: str) -> asyncio.Task:
         """Works the claim in the background, after any run already on it. `started_by` goes in the log."""
         return self._track(case_id, self._run(case_id, store, team, started_by))
+
+    def compare(self, case_id: str, store: WorkingStore, team) -> asyncio.Task:
+        """Compares the claim's estimate with the others' in the background, after any run already on it."""
+
+        async def alone() -> None:
+            async with self._locks.setdefault(case_id, asyncio.Lock()):
+                await self._compare(case_id, store, team)
+
+        return self._track(case_id, alone())
 
     async def in_turn(self, case_id: str, action: Callable[[], Awaitable[str]]) -> str | None:
         """Does something asked for on the claim, after any run already on it, and returns what it returns. It counts
@@ -64,3 +81,11 @@ class Work:
                 await claim_run.work_claim(case_id, store, team, started_by)
             except Exception:  # logged: the claim stays unchecked, so the demo control can try it again
                 log.exception("Working %s failed.", case_id)
+            await self._compare(case_id, store, team)
+
+    async def _compare(self, case_id: str, store: WorkingStore, team) -> None:
+        async with self._comparing:
+            try:
+                await siu_review.compare(case_id, store, team, self.now)
+            except Exception:  # logged: the claim goes on as it was
+                log.exception("Comparing %s with other claims failed.", case_id)

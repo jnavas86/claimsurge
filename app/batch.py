@@ -2,11 +2,10 @@
 schedule exactly, up to the limit in advance-schedule.json, and passes every check. Repairs and policy-limit payments
 never enter a batch. Ordinary code, and only what to show: approving is the adjuster's (app/api/decisions.py).
 
-No fraud review is open on any claim, because nothing can open one until fraud checking is built (capability 8), which
-adds its check here. The screen states that as a fact, not as a check that passed.
+A claim with an SIU review open (app/siu_review.py) fails its last check, so its advance is decided on its own.
 """
 
-from app import sample_data, storm
+from app import hold, sample_data, storm
 from app.checklist import advance_tier, cause_is_unclear, money
 
 
@@ -27,6 +26,7 @@ def checks(case: dict, amount: float) -> list[dict]:
         coverage = f"living expenses are covered up to {money(cover)} only"
     else:
         coverage = f"wind, with living expenses up to {money(cover)}"
+    open_review = case["siu_review"] if hold.status(case) == hold.OPEN else None
     results = [
         ("The policy is active", policy["status"] == "active", f"{policy['policy_id']} is {policy['status']}"),
         ("The coverage applies", policy["covers_wind"] and not cause_is_unclear(policy) and amount <= cover, coverage),
@@ -36,6 +36,8 @@ def checks(case: dict, amount: float) -> list[dict]:
         ("The amount follows the standard schedule",
          amount == tier["amount"] and amount <= schedule["batch_approval_limit"],
          scheduled if amount == tier["amount"] else f"{money(amount)}, but {scheduled}"),
+        ("No SIU review is open", open_review is None,
+         f"one is open, due {hold.day(open_review['due_at'])}" if open_review else "none is open"),
     ]
     return [{"title": title, "passed": passed, "detail": detail} for title, passed, detail in results]
 

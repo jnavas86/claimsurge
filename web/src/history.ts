@@ -2,7 +2,7 @@ import type { Case } from './api';
 import { PAYMENT_WORDS } from './DecisionActions';
 import { money } from './format';
 
-export type Kind = 'Agent' | 'Rule' | 'Policyholder' | 'Adjuster';
+export type Kind = 'Agent' | 'Rule' | 'Policyholder' | 'Adjuster' | 'SIU';
 export type Entry = {
   key: string;
   time: string;
@@ -63,6 +63,14 @@ export function historyOf(found: Case): Entry[] {
       { ...rules, key: 'filed', time: found.filed_at, text: 'Filed the claim in the claims system.', claimLink: true },
       Math.max(Date.parse(found.filed_at), Date.parse(found.answer?.at ?? found.filed_at)),
     );
+  }
+
+  // The investigator's outcome, just before the rule that acts on it.
+  const review = found.siu_review;
+  if (review?.outcome) {
+    const { at, by, finding } = review.outcome;
+    const text = finding ? `Confirmed the finding: “${finding}”` : 'Cleared the SIU review.';
+    add(2, { key: 'siu-outcome', time: at, kind: 'SIU', who: by, text });
   }
 
   const questions = new Map(found.steps.flatMap((step) => (step.question ? [[step.run, step.question] as const] : [])));

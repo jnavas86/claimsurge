@@ -71,6 +71,8 @@ export type CaseLine = {
   sent_back: string | null;
   // An advance waiting for a decision, with the checks a batch approval needs (app/batch.py).
   advance: { amount: number; source: string; checks: { title: string; passed: boolean; detail: string }[] } | null;
+  // An SIU review on the claim (app/siu_review.py).
+  siu_review: { status: ReviewStatus; due_at: string; escalated_at: string | null } | null;
   // Which count above the list it's in, at most one, and the days left to pay or deny it (app/claim_queue.py).
   count: 'ready' | 'waiting_on_policyholder' | 'sent_back' | 'decided' | null;
   days_left: number | null; // below zero past the 60 days
@@ -109,7 +111,8 @@ export type Payment = {
   amount: number | null; // none for a coverage question
   source: string | null;
   rule: string | null; // the rule a fast payment relies on
-  state: 'waiting' | 'sent_back' | 'approved' | 'unpaid'; // unpaid: approved, but the payment request didn't arrive
+  // held: an SIU review holds the estimate it relies on. unpaid: approved, but the payment request didn't arrive.
+  state: 'waiting' | 'held' | 'sent_back' | 'approved' | 'unpaid';
 };
 export type Decided = {
   id: string;
@@ -205,6 +208,67 @@ export type Case = {
   filed_at: string | null; // when the claim was filed in the claims system
   askable: boolean; // the rules would let the policyholder be asked for something
   conversation: Turn[];
+  siu_review?: CaseReview;
+};
+
+// An SIU review (app/siu_review.py). A claim carries what its adjuster may see: never the investigator's notes.
+export type ReviewStatus = 'open' | 'cleared' | 'confirmed';
+export type CaseReview = {
+  id: string;
+  status: ReviewStatus;
+  contractor: string;
+  opened_at: string;
+  due_at: string;
+  escalated_at: string | null;
+  evidence: string; // what the rule found, in words
+  outcome: { at: string; by: string; finding?: string } | null; // the finding only once confirmed
+};
+// What the supervisor is told: overdue and confirmed reviews, without notes.
+export type ReviewNotice = {
+  id: string;
+  contractor: string;
+  status: ReviewStatus;
+  claims: string[];
+  evidence: string;
+  opened_at: string;
+  due_at: string;
+  escalated_at: string | null;
+  finding: string | null;
+  decided_at: string | null;
+  decided_by: string | null;
+};
+// What the investigator sees of one linked claim.
+export type ReviewClaim = {
+  case_id: string;
+  holder: string;
+  address: string;
+  town: string;
+  roof_sqft: number;
+  charged_sqft: number | null;
+  total: number;
+  signed_date: string;
+  lines: { code: string; description: string; unit: string; quantity: number; unit_price: number }[];
+  house: { damage: string; seen: string } | null; // what the evidence agent saw
+  photos_seen: { name: string; seen: string; shows_storm_damage: boolean }[];
+  statement: string | null;
+  pictures: Picture[];
+  photos: { name: string; label: string; url: string }[];
+  approved: { amount: number; by: string; at: string } | null; // its repair or limit, approved before
+  second_estimate: { at: string; sent: boolean } | null;
+};
+export type Review = {
+  id: string;
+  contractor: string;
+  status: ReviewStatus;
+  opened_at: string;
+  due_at: string;
+  escalated_at: string | null;
+  evidence: string;
+  reason: string; // the comparison agent's, or "" when it gave none that could be shown
+  judged: boolean; // false when the agent gave no answer
+  notes: { at: string; by: string; text: string }[];
+  outcome: { at: string; by: string; reason: string } | null;
+  claims: ReviewClaim[];
 };
 
 // The supervisor's demo control, which plays the sample policyholders' answers.
@@ -294,6 +358,28 @@ export const getResults = async (): Promise<Results> => (await call('results')).
 export const loadStorm = async (): Promise<Storm> => (await call('storm', { method: 'POST' })).json();
 
 export const getCases = async (): Promise<CaseLine[]> => (await call('cases')).json();
+
+/** The SIU investigator's reviews, or what the supervisor is told of them. */
+export const getReviews = async (): Promise<Review[]> => (await call('reviews')).json();
+export const getReviewNotices = async (): Promise<ReviewNotice[]> => (await call('reviews')).json();
+
+/** A change to a review, with the app's sentence when it says no. */
+async function changeReview(path: string, body: object) {
+  const response = await fetch(`/api/reviews/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-claimsurge-person': person },
+    body: JSON.stringify(body),
+  });
+  if (response.ok) return;
+  const why = (await response.json().catch(() => null))?.detail;
+  throw new Refused(typeof why === 'string' ? why : 'That couldn’t be saved. Try again.');
+}
+
+export const addReviewNote = (reviewId: string, text: string) =>
+  changeReview(`${encodeURIComponent(reviewId)}/notes`, { text });
+
+export const closeReview = (reviewId: string, outcome: 'cleared' | 'confirmed', reason: string) =>
+  changeReview(`${encodeURIComponent(reviewId)}/outcome`, { outcome, reason });
 
 export const getCase = async (caseId: string): Promise<Case> =>
   (await call(`cases/${encodeURIComponent(caseId)}`)).json();

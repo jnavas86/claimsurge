@@ -29,15 +29,18 @@ const useStyles = makeStyles({
 type Mode = 'choose' | 'change' | 'send_back';
 
 /** The design's three actions: approve is the one black button, and changing the amount or sending it back open a
- * short form whose own button is then the black one. */
+ * short form whose own button is then the black one. `changeOnly` leaves approving out, after the SIU confirmed a
+ * finding on the estimate: changing the amount is then the black one. */
 export function DecisionActions({
   found,
   payment,
+  changeOnly,
   onDecided,
   onRefused,
 }: {
   found: Case;
   payment: Payment;
+  changeOnly?: boolean;
   onDecided: (said: string, sentBack: boolean) => Promise<void>;
   onRefused: (why: string) => void; // an empty one clears the last
 }) {
@@ -116,13 +119,13 @@ export function DecisionActions({
             </Button>
           ) : (
             <>
-              {payment.amount !== null && (
+              {payment.amount !== null && !changeOnly && (
                 <Button className={primary} disabledFocusable={busy} onClick={() => approve(payment.amount!)}>
                   {busy ? 'Saving…' : `Approve ${money(payment.amount)}`}
                 </Button>
               )}
               {payment.amount !== null && (
-                <Button className={other} ref={changeButton} onClick={() => open('change')}>
+                <Button className={changeOnly ? primary : other} ref={changeButton} onClick={() => open('change')}>
                   Change amount
                 </Button>
               )}

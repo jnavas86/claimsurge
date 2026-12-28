@@ -44,7 +44,8 @@ def assigned_until(case: dict, who: dict) -> datetime | None:
 
 def refusal(case: dict, who: dict | None, now: datetime, via: str = "case") -> str | None:
     """Why `who` can't see the case, or None when they can. `via` is what they're after: "case" (the adjuster's view),
-    "file" (one of its pictures or photos) or "phone" (the policyholder's view)."""
+    "evidence" (one of its pictures or photos), "file" (another of its addresses) or "phone" (the policyholder's
+    view)."""
     case_id = case["case_id"]
     if who is None:
         return f"No one was named, so {case_id} stays closed."
@@ -52,6 +53,8 @@ def refusal(case: dict, who: dict | None, now: datetime, via: str = "case") -> s
         return None  # their own pictures and phone view
     if via == "phone":
         return f"The phone view of {case_id} is only for its policyholder."
+    if via == "evidence" and who["id"] == "siu" and case.get("siu_review"):
+        return None  # the pictures of a claim under SIU review, and nothing else of it
     until = assigned_until(case, who)
     if until is None:
         return f"{case_id} isn’t assigned to {who['name']}, so it can’t be opened."

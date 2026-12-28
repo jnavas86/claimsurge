@@ -68,15 +68,19 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 
 ![Your claims: four counts, a batch to review, the days left on each claim, and the law they come from](docs/screenshots/task-22/desktop-queue.jpg)
 
-**Small advances can be approved together.** Living-expense advances that follow the standard schedule exactly, up to $3,000, and pass every check form a batch. The adjuster sees each with its checks, can open or remove any, and approves the rest; each is recorded as her own decision, with the checks it passed. Repairs and policy-limit payments are always decided one claim at a time.
+**Small advances can be approved together.** Living-expense advances that follow the standard schedule exactly, up to $3,000, and pass every check form a batch; one of the checks is that no SIU review is open. The adjuster sees each with its checks, can open or remove any, and approves the rest; each is recorded as her own decision, with the checks it passed. Repairs and policy-limit payments are always decided one claim at a time.
 
 ![The batch opened: each advance with its checks, a Remove button, and one Approve button](docs/screenshots/task-22/desktop-batch.jpg)
+
+**One pattern is found across claims.** When estimates from one contractor match line by line, ordinary code notices, and the fraud agent (on screen, the comparison agent) judges whether the facts give an ordinary explanation. If they don't, one SIU review opens: the repair payments that rely on those estimates are held, and a living-expense advance can still be approved. Each policyholder is asked for a second estimate, and the adjuster sees that a review is open, what is on hold and when it's due, never the investigator's notes. The investigator sees the linked claims side by side, takes notes, and clears the review or confirms a finding, which goes to the adjuster and the supervisor. The adjuster still decides. A review still open after 5 days is escalated to the supervisor.
+
+![The SIU investigator's screen: four estimates from one contractor match line by line, for roofs of different sizes, with each roof beside the area charged, and Confirm the finding and Clear the review](docs/screenshots/task-23/desktop-investigator.jpg)
 
 **The adjuster decides from a prepared package.** A claim opens on what there is to decide and where its amount comes from, then what must be true, each piece of evidence with a link to its source, and the claim's history. The adjuster approves, changes the amount with a reason, or sends it back. A home that can't be lived in gets its living-expense advance as a decision of its own, and no agent can approve, deny or pay.
 
 ![The decision view: a living-expense advance with Approve, Change amount and Send back, and its repair payment as a separate decision](docs/screenshots/task-14b/desktop-approve-1-action.jpg)
 
-**The adjuster can ask about a claim.** Beside the decision, the assistant's card answers from the open claim's policy, checklist, evidence, messages and agents' log, with a link to each fact's source. Starter questions show where the claim stands. It can ask the policyholder for a photo, have the evidence read again or request a visit, each logged as an agent's decision at the adjuster's request. It can't approve, deny or pay, and won't look at other claims or the investigator's notes.
+**The adjuster can ask about a claim.** Beside the decision, the assistant's card answers from the open claim's policy, checklist, evidence, messages and agents' log, with a link to each fact's source. Starter questions show where the claim stands. It can ask the policyholder for a photo, have the evidence read again or request a visit, each logged as an agent's decision at the adjuster's request. It can't approve, deny or pay, and won't look at other claims or the SIU investigator's notes.
 
 <img src="docs/screenshots/task-16b/phone-assistant-and-history.jpg" width="300" alt="The assistant's card with a starter question, an answer with its source link, and the start of the claim history below it">
 
@@ -173,7 +177,9 @@ This is a demo. These are simulated or left for later:
 - No real text message or email is ever sent.
 - One sign-in guards the hosted copy, for invited people; the tenant's Global Administrators can always get in. Real sign-in for each adjuster is a later phase.
 - Sending a claim back records the adjuster's reason. The agents don't act on it yet. Claims can't be sent back in a batch.
-- The batch states "No fraud review is open" for each advance. That can't fail until fraud checking is built, so it isn't shown as a check that passed.
+- The check across claims is narrow: it compares estimates from one contractor, on this demo's claims only. A match (the same lines, each quantity and price within 5%) and the 5-day review are assumptions. In production the comparison would run across all open claims and earlier storms.
+- A pattern only shows once a second matching claim arrives, and an approval made before that stands. The review shows it.
+- A second estimate can be asked for, but not sent: the phone view takes photos only. An open review doesn't stop the count of days left to pay or deny.
 - Days left follow only Florida's pay-or-deny deadline, not others such as the 7-day acknowledgment, and leave out what's listed above: the regulators' extension, the statute's pauses and its excuse for fraud or lack of cooperation.
 - There is no deny button: version one approves, changes an amount or sends back.
 - The adjuster's assistant can put a question to the policyholder, but in the demo they can reply only with photos, or by phone. The policyholder can't ask the assistant questions yet.

@@ -1,5 +1,6 @@
 import { makeStyles, mergeClasses, shorthands } from '@fluentui/react-components';
-import type { Evidence, Urgency } from './api';
+import type { CaseLine, Evidence, Urgency } from './api';
+import { floridaDay } from './format';
 import { color } from './theme';
 
 const useStyles = makeStyles({
@@ -42,6 +43,23 @@ export function EvidenceStatus({ evidence }: { evidence: Evidence }) {
     <span className={styles.status}>
       <span className={styles.dot} style={{ backgroundColor: evidenceColor(evidence) }} aria-hidden="true" />
       Evidence {evidence.toLowerCase()}
+    </span>
+  );
+}
+
+/** An SIU review on a claim, as design.md shows a status: a dot and words in gray. Red only once it's overdue. */
+export function ReviewMark({ review }: { review: NonNullable<CaseLine['siu_review']> }) {
+  const styles = useStyles();
+  if (review.status === 'cleared') return null;
+  const late = review.status === 'open' && !!review.escalated_at;
+  const words =
+    review.status === 'confirmed'
+      ? 'SIU finding confirmed'
+      : `SIU review ${late ? 'overdue since' : 'due'} ${floridaDay(review.due_at)}`;
+  return (
+    <span className={styles.status}>
+      <span className={styles.dot} style={{ backgroundColor: late ? color.red : color.amber }} aria-hidden="true" />
+      {words}
     </span>
   );
 }
