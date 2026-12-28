@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { getProgress, Refused, type Case } from './api';
 
-// How often an open claim asks for the agents' new steps: every second while they work, and every 5 seconds
-// otherwise, so work that starts while the claim is on screen shows up too. Not at all while the tab is hidden.
+// How often an open claim asks for the agents' new steps: every second while they work, and every 2 seconds
+// otherwise, so work that starts while the claim is on screen shows up at once. Not at all while the tab is hidden.
 const WORKING_MS = 1000;
-const IDLE_MS = 5000;
+const IDLE_MS = 2000;
 
 /** Adds each new step to the open claim as the agents log it, without opening the claim again. When they start or
  * finish, `reload` reads the whole claim, so what arrived, the checklist and the recommendation catch up. */
