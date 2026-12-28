@@ -152,6 +152,18 @@ Drone flights and visits are simulated requests. Photo requests to the policyhol
 - **Given** the 20 benchmark claims, **when** all are routed, **then** at least 18 of the 20 carry the two labels their known correct outcome expects, and every miss is listed with the agent’s reason.
 - **Given** the adjuster queue, **when** it is shown, **then** the most urgent claims that are ready to decide come first.
 
+**The adjuster’s queue** (the Your claims screen):
+
+- **Given** the adjuster’s list, **when** it is shown, **then** four counts above it show how many claims are ready to decide, waiting on the policyholder, sent back and decided. A claim is in at most one:
+  - *Ready to decide:* a payment is waiting for the adjuster.
+  - *Sent back:* the adjuster sent a payment back, and nothing else is waiting.
+  - *Decided:* the repair or the policy limit is approved, and nothing else is waiting.
+  - *Waiting on the policyholder:* none of the above, and the policyholder hasn’t answered the first message or a later request.
+- **Given** the counts, **when** the adjuster selects one, **then** the list shows only those claims. Selecting it again shows all.
+- **Given** a filed claim that isn’t decided, **when** it is listed, **then** it shows the days left to pay or deny it: 60 days from when the insurer received notice of the claim ([Florida Statutes 627.70131(7)(a)](https://m.flsenate.gov/statutes/627.70131), with the link on the screen). A claim with 10 days or fewer is marked, and one past the 60 days says so.
+- **Given** the list, **when** the adjuster sorts by days left, **then** the claims with the fewest days come first.
+- **Given** the screen that shows days left, **when** the adjuster reads it, **then** it says what isn’t modeled: the extension of up to 30 days that regulators can order in a declared emergency, and the pauses of the clock (during mediation or other dispute resolution, and while a policyholder is late with information the insurer asked for). The README says the same.
+
 ### 6. The adjuster decides from a prepared package
 
 - **Given** a claim ready to decide, **when** an adjuster opens it, **then** they see the recommendation, the checklist, each piece of evidence with its source, and what the agents did.
@@ -164,12 +176,16 @@ Approval has two paths, and a person decides in both.
 
 | Path | Which payments | What the adjuster sees |
 | --- | --- | --- |
-| Batch approval | Small standard payments, such as a living-expense advance under a set amount, that pass every check | A list with each check and its result. The adjuster can open any item, remove any item, and approve the rest together |
+| Batch approval | Small standard payments, such as a living-expense advance, of up to a made-up $2,500, that pass every check | A list on Your claims with each item’s checks and their results. The adjuster can open any item, remove any item, and approve the rest together |
 | Individual review | Everything else | The full package for one claim |
 
-- **Given** a small payment, **when** it is prepared, **then** it enters the batch only if every check passes: the policy is active, the coverage applies, the home is in the storm’s path, the policyholder confirmed, the amount follows the standard schedule, and no fraud review is open.
-- **Given** a payment that fails any check, **when** it is prepared, **then** it goes to individual review with the failed check shown.
-- **Given** a batch the adjuster approves, **when** it is saved, **then** each payment in it is recorded as that adjuster’s decision, with the checks it passed.
+- **Given** a small payment, **when** it is prepared, **then** it enters the batch only if every check passes: the policy is active, the coverage applies, the home is in the storm’s path, the policyholder confirmed, the amount follows the standard schedule and is $2,500 or less, and no fraud review is open.
+- **Given** a payment that fails any check, **when** it is prepared, **then** it goes to individual review, and the list shows the failed check.
+- **Given** a batch on screen, **when** the adjuster approves it, **then** only the items shown and not removed are approved, each at the amount shown. If any of them has changed since, none is approved, and the list is shown again.
+- **Given** a batch the adjuster approves, **when** it is saved, **then** each payment in it is recorded as that adjuster’s own decision, with the checks it passed, through the same code as a single approval, so the claims system gets the same records either way.
+- **Given** a batch approval from anyone but the assigned adjuster, or one that doesn’t say who is acting, **when** it arrives, **then** nothing is approved.
+
+Not included: sending payments back in a batch.
 
 ### 7. Adjusters see only their claims, for a limited time
 
@@ -281,6 +297,7 @@ Version one leaves these out of the build. The architecture documentation descri
 | Planning | Forecasting adjuster capacity before landfall | Inputs and outputs only |
 | More states | Rules beyond Florida | What changes per state: deadlines, required notices, the rule for destroyed homes, wind versus flood, and licensing |
 | Fairness report | Routing checked for unfair differences between groups of policyholders | The method and the data it needs |
+| More queue tools | Sending payments back in a batch, charts, and deadlines other than pay-or-deny, such as the 7-day acknowledgment | Which rule each deadline comes from, and what pauses or extends it |
 
 ## What production needs
 
@@ -309,7 +326,7 @@ The build has fourteen days, with holidays in them, and fourteen capabilities. T
 | Benchmark, cost per claim and projection (10) | Built for real | First | Workflow | The 40% claim and the scale argument rest on it |
 | Hosted copy behind sign-in (11) | Built for real | First | Setup | The main way judges test |
 | Stand-in claims system and connector (12) | Stand-in system, real connector | First | Workflow | Shows the insurer keeps its own system |
-| Batch approval (6) | Built for real | Second | Screen | Strong for the surge story, not needed for the core path |
+| The adjuster’s queue: counts, days left, batch approval (5, 6) | Built for real | Second | Screen | Strong for the surge story, not needed for the core path |
 | Fraud flag and SIU hold (8) | Built for real, one pattern | Second | Workflow with a model comparing estimates | Fraud is argued, with one flag shown |
 | Hidden instructions in uploads (9) | Built for real | Second | Test | Backs the threat model |
 | Surge replay of 200 policies (10) | Built for real | Second | Workflow | Shows many cases at once |
