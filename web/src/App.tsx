@@ -2,13 +2,16 @@ import { useEffect, useState } from 'react';
 import { actAs, getRoles, type Role } from './api';
 import { useLinkStyles } from './links';
 import { ResetDemo } from './ResetDemo';
+import { ResultsScreen } from './ResultsScreen';
 import { RoleScreen } from './RoleScreen';
 import { RoleSwitcher } from './RoleSwitcher';
 import { LoadError, LoadingPage, LoadingPill } from './states';
 import { TopBar } from './TopBar';
+import { useAddressHash } from './useAddressHash';
 
 const SAVED_ROLE = 'claimsurge.role';
 const FIRST_ROLE = 'adjuster';
+const RESULTS = 'results'; // the results view, at #results in the address
 
 export default function App() {
   const link = useLinkStyles();
@@ -35,9 +38,16 @@ export default function App() {
     <>
       <TopBar
         link={
-          <a href="/claims-system" className={link.source}>
-            Claims system →
-          </a>
+          <>
+            {role && role.role !== 'policyholder' && (
+              <a href={`#${RESULTS}`} className={link.source}>
+                Results →
+              </a>
+            )}
+            <a href="/claims-system" className={link.source}>
+              Claims system →
+            </a>
+          </>
         }
       >
         {/* A new count draws the screen again, from the starting data. */}
@@ -52,13 +62,23 @@ export default function App() {
         {role ? <RoleSwitcher roles={roles!} current={role} onSwitch={switchRole} /> : !failed && <LoadingPill />}
       </TopBar>
       {role ? (
-        <RoleScreen key={`${role.id}-${resets}`} roleId={role.id} onSwitch={switchRole} />
+        <Screen key={`${role.id}-${resets}`} role={role} onSwitch={switchRole} />
       ) : failed ? (
         <LoadError />
       ) : (
         <LoadingPage />
       )}
     </>
+  );
+}
+
+/** The results view when the address asks for it, otherwise the role's own screen. */
+function Screen({ role, onSwitch }: { role: Role; onSwitch: (roleId: string) => void }) {
+  const hash = useAddressHash();
+  return hash === RESULTS && role.role !== 'policyholder' ? (
+    <ResultsScreen role={role} onSwitch={onSwitch} />
+  ) : (
+    <RoleScreen roleId={role.id} onSwitch={onSwitch} />
   );
 }
 

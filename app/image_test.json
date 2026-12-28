@@ -1,0 +1,18 @@
+{
+ "note": "Made-up pictures with planted damage levels. Written by scripts/summarize_image_test.py.",
+ "date": "2026-12-27",
+ "model": "gpt-6-luna",
+ "claims": 20,
+ "runs": 3,
+ "readings": 60,
+ "matched": 59,
+ "unsure": 0,
+ "misses": [
+  {
+   "claim_id": "CS-2026-00433",
+   "planted": "destroyed",
+   "read": "major",
+   "run": 2
+  }
+ ]
+}

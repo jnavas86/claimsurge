@@ -1,3 +1,4 @@
+import { secondsOn } from './decisionClock';
 import type { Message } from './policyholderApi';
 
 export type Role = { id: string; role: string; name: string };
@@ -144,6 +145,7 @@ export type Case = {
   policy_id: string;
   storm: string;
   km_from_storm_center: number;
+  opened_at: string;
   policy: Policy;
   pictures: Picture[];
   messages: Message[];
@@ -176,6 +178,47 @@ export type SampleAnswers = {
 };
 export type Worked = { claim: { case_id: string; holder: string; answered: boolean } | null };
 
+// The results view (app/results.py): each number is measured in this demo, read from the log, or an assumption.
+export type Timed = { case_id: string; seconds: number; open_seconds: number | null; still_waiting: boolean };
+export type Correction = {
+  case_id: string;
+  at: string;
+  adjuster: string;
+  payment: PaymentKind;
+  action: 'changed the amount' | 'sent back';
+  recommended_amount: number | null;
+  amount: number | null;
+  reason: string;
+};
+export type ImageTest = {
+  date: string;
+  model: string;
+  claims: number;
+  runs: number;
+  readings: number;
+  matched: number;
+  unsure: number;
+  misses: { claim_id: string; planted: string; read: string; run: number }[];
+};
+export type Assumption =
+  | 'claims'
+  | 'adjuster_productive_minutes_per_day'
+  | 'days_to_decide'
+  | 'desk_adjusters'
+  | 'today_faster_percent';
+export type Results = {
+  timed: Timed[];
+  timed_minutes: number | null; // the average over timed claims with nothing left to decide
+  cost: { claims: number; total_usd: number; per_claim_usd: number | null };
+  corrections: Correction[];
+  image_test: ImageTest;
+  assumptions: {
+    steps: { step: string; low: number; mid: number; high: number; basis: string }[]; // today's path
+    claimsurge_steps: { step: string; minutes: number; basis: string }[];
+    inputs: Record<Assumption, number> & { basis: Record<Assumption, string> };
+  };
+};
+
 // Who you're acting as in this tab, sent with each request. The app applies its access rules to that person.
 let person = '';
 export const actAs = (roleId: string) => {
@@ -202,6 +245,8 @@ export const getClaims = async (): Promise<Claim[]> => (await call('claims-syste
 
 export const getStorm = async (): Promise<Storm> => (await call('storm')).json();
 
+export const getResults = async (): Promise<Results> => (await call('results')).json();
+
 export const loadStorm = async (): Promise<Storm> => (await call('storm', { method: 'POST' })).json();
 
 export const getCases = async (): Promise<CaseLine[]> => (await call('cases')).json();
@@ -216,7 +261,11 @@ export async function decide(
 ) {
   const response = await fetch(`/api/cases/${encodeURIComponent(caseId)}/decisions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-claimsurge-person': person },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-claimsurge-person': person,
+      'x-claimsurge-seconds': String(secondsOn(caseId)), // time on the claim so far, for the results view
+    },
     body: JSON.stringify(decision),
   });
   if (response.ok) return;
