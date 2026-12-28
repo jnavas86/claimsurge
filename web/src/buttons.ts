@@ -41,4 +41,13 @@ export const useButtonStyles = makeStyles({
     fontSize: '13px',
     ':hover': { backgroundColor: color.hairline, color: color.ink },
   },
+  // A secondary action beside the primary one on a soft panel: white, and as tall.
+  onPanel: {
+    ...filled(color.white, color.ink),
+    minHeight: '48px',
+    paddingLeft: '22px',
+    paddingRight: '22px',
+    fontSize: '15px',
+    ':hover': { backgroundColor: color.hairline, color: color.ink },
+  },
 });

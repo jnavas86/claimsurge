@@ -1,6 +1,9 @@
-import { makeStyles, shorthands } from '@fluentui/react-components';
-import type { Case, Checklist } from './api';
+import { makeStyles, mergeClasses, shorthands } from '@fluentui/react-components';
+import { useRef, useState } from 'react';
+import type { Case, Checklist, Payment } from './api';
+import { DecisionActions } from './DecisionActions';
 import { money } from './format';
+import { useLinkStyles } from './links';
 import { usePageStyles } from './pageStyles';
 import { SourceLink, type Source, type Target } from './sources';
 import { color, PHONE } from './theme';
@@ -31,14 +34,35 @@ const useStyles = makeStyles({
     [PHONE]: { alignItems: 'flex-start', textAlign: 'left' },
   },
   amount: { fontSize: '56px', fontWeight: 300, letterSpacing: '-0.04em', lineHeight: '1' },
+  // What the adjuster just did: a status is a dot and words in gray. Empty, it takes no space in the panel.
+  announce: { ':empty': { position: 'absolute' } },
+  done: { display: 'flex', alignItems: 'baseline', gap: '10px', fontSize: '13px', color: color.gray },
+  problem: { display: 'flex', alignItems: 'baseline', gap: '10px' },
+  dot: { flexShrink: 0, width: '10px', height: '10px', ...shorthands.borderRadius('999px') },
+  claims: { marginTop: '-12px', marginBottom: '-12px' },
 });
 
 const READY = 'Ready for your decision';
 
-type Panel = { eyebrow: string; title: string; why: string; note?: string; link?: Source; amount?: boolean };
+type Card = { eyebrow: string; title: string; why: string; note?: string; link?: Source };
 
-/** What the panel says about a claim's checklist. Only an adjuster decides; this says what there is to decide. */
-function panelFor(found: Case, list: Checklist): Panel {
+/** The payment to decide now: the first one waiting, the fast payment first, else the first one sent back. */
+const upNext = (payments: Payment[]) =>
+  payments.find((p) => p.state === 'waiting' || p.state === 'unpaid') ?? payments.find((p) => p.state === 'sent_back');
+
+/** Why the repair claim is still open. */
+function repairOpen(list: Checklist) {
+  const over = list.lines_over_price_list.length;
+  if (over) {
+    return `while ${over} estimate ${over === 1 ? 'line' : 'lines'} well above the price list ${over === 1 ? 'is' : 'are'} checked`;
+  }
+  return list.conditions.find((c) => c.id === 'amount_is_right')!.status === 'missing'
+    ? 'until a repair estimate is checked'
+    : 'while the repair amount is checked';
+}
+
+/** What the panel says about a claim's checklist and decisions. Only an adjuster decides; this says what there is. */
+function cardFor(found: Case, list: Checklist, payment: Payment | undefined): Card {
   const condition = (id: string) => list.conditions.find((c) => c.id === id)!;
   const estimateLink: Source = { label: 'Estimate check, line by line', to: 'estimate' };
   const policyLink: Source = { label: 'Claims system, policy record', to: 'policy' };
@@ -49,60 +73,88 @@ function panelFor(found: Case, list: Checklist): Panel {
       why: 'The evidence agent gave no answer, so this claim couldn’t be fully checked. “What the agents did” shows what happened.',
     };
   }
-  switch (list.ready_for_decision) {
-    case 'advance': {
-      const over = list.lines_over_price_list.length;
-      const open = over
-        ? `while ${over} estimate ${over === 1 ? 'line' : 'lines'} well above the price list ${over === 1 ? 'is' : 'are'} checked`
-        : condition('amount_is_right').status === 'missing'
-          ? 'until a repair estimate is checked'
-          : 'while the repair amount is checked';
+  if (!payment) {
+    const approved = found.decisions.filter((d) => d.outcome === 'approved');
+    if (approved.some((d) => d.kind === 'repair' || d.kind === 'limit')) {
+      return { eyebrow: 'Decided', title: 'Nothing left to decide', why: 'Your decisions are in the claims system.' };
+    }
+    if (approved.length) {
       return {
-        eyebrow: READY,
-        title: 'Living-expense advance',
-        why: `The home can’t be lived in. The repair claim continues separately ${open}.`,
-        note: `For a household of ${found.policy.household_size}.`,
-        amount: true,
+        eyebrow: 'Advance approved',
+        title: 'The repair is still open',
+        why: `The repair claim continues separately ${repairOpen(list)}.`,
       };
     }
-    case 'policy_limit':
+    return {
+      eyebrow: 'Not ready yet',
+      title: 'No amount yet',
+      why: list.why_no_amount ?? '',
+      link: found.estimate && list.lines_over_price_list.length ? estimateLink : undefined,
+    };
+  }
+  const eyebrow =
+    payment.state === 'sent_back'
+      ? 'Sent back'
+      : payment.state === 'unpaid'
+        ? 'Approved, but the payment request didn’t get through'
+        : READY;
+  switch (payment.kind) {
+    case 'advance': {
+      const repair = found.payments.find((p) => p.kind === 'repair');
+      const rest = !repair
+        ? `The repair claim continues separately ${repairOpen(list)}.`
+        : repair.state === 'approved'
+          ? 'The repair payment is already approved.'
+          : `The repair payment of ${money(repair.amount!)} is a separate decision.`;
       return {
-        eyebrow: READY,
+        eyebrow,
+        title: 'Living-expense advance',
+        why: `The home can’t be lived in. ${rest}`,
+        note: `For a household of ${found.policy.household_size}.`,
+      };
+    }
+    case 'limit':
+      return {
+        eyebrow,
         title: 'Policy limit',
         why: 'The pictures show the home destroyed. The cause is the storm’s wind, which the policy covers.',
         link: policyLink,
-        amount: true,
       };
-    case 'full':
+    case 'repair':
       return {
-        eyebrow: READY,
+        eyebrow,
         title: 'Repair payment',
-        why: list.recommended_amount
+        why: payment.amount
           ? 'The contractor’s estimate, checked line by line against the price list, less the hurricane deductible.'
           : 'The contractor’s estimate comes to less than the hurricane deductible.',
+        note: list.why_no_advance ?? undefined,
         link: found.estimate ? estimateLink : undefined,
-        amount: true,
       };
-    case 'adjuster_review':
+    case 'coverage':
       return {
-        eyebrow: READY,
+        eyebrow,
         title: 'A coverage question',
         why: `${condition('policy_covers_it').evidence[0].detail} The rest of the evidence is complete.`,
         link: policyLink,
       };
-    default:
-      return {
-        eyebrow: 'Not ready yet',
-        title: 'No amount yet',
-        why: list.why_no_amount ?? '',
-        link: found.estimate && list.lines_over_price_list.length ? estimateLink : undefined,
-      };
   }
 }
 
-export function DecisionPanel({ found, onShow }: { found: Case; onShow: (to: Target) => void }) {
+export function DecisionPanel({
+  found,
+  onShow,
+  onChange,
+}: {
+  found: Case;
+  onShow: (to: Target) => void;
+  onChange: () => Promise<void>; // reads the claim again
+}) {
   const styles = useStyles();
   const page = usePageStyles();
+  const link = useLinkStyles();
+  const [done, setDone] = useState<{ said: string; dot: string }>();
+  const [problem, setProblem] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
   if (found.status === 'closed') {
     return <p className={page.empty}>Closed: the policyholder reported no damage. No claim was filed.</p>;
   }
@@ -116,26 +168,87 @@ export function DecisionPanel({ found, onShow }: { found: Case; onShow: (to: Tar
       </p>
     );
   }
-  const panel = panelFor(found, list);
+  const payment = found.group === 'unchecked' ? undefined : upNext(found.payments);
+  const card = cardFor(found, list, payment);
+  const sentBack =
+    payment?.state === 'sent_back' &&
+    [...found.decisions].reverse().find((d) => d.kind === payment.kind && d.outcome === 'sent back');
+
+  /** Says what was done, reads the claim again and moves to what's left. */
+  async function decided(said: string, sentBack: boolean) {
+    const dot = sentBack ? color.amber : color.green;
+    setDone({ said, dot });
+    try {
+      await onChange();
+    } catch {
+      setDone({ said: `${said} Reload the page to see it.`, dot });
+    }
+    title.current?.focus();
+  }
+
+  /** Says why not. The claim may have moved on since it was read, so it's read again. */
+  function refused(why: string) {
+    setProblem(why);
+    if (why) {
+      setDone(undefined);
+      onChange().catch(() => undefined);
+    }
+  }
+
   return (
     <section className={styles.panel} aria-labelledby="decision-title">
+      {/* Always there, so a screen reader hears what appears in it. */}
+      <div role="status" className={styles.announce}>
+        {done && (
+          <p className={styles.done}>
+            <span className={styles.dot} style={{ backgroundColor: done.dot }} aria-hidden="true" />
+            <span>
+              {done.said}{' '}
+              <a href="/claims-system" target="_blank" rel="noreferrer" className={mergeClasses(link.source, styles.claims)}>
+                Open the claims system →
+              </a>
+            </span>
+          </p>
+        )}
+      </div>
       <div className={styles.top}>
         <div className={styles.what}>
-          <span className={styles.small}>{panel.eyebrow}</span>
-          <h2 id="decision-title" className={styles.title}>
-            {panel.title}
+          <span className={styles.small}>{card.eyebrow}</span>
+          <h2 id="decision-title" ref={title} tabIndex={-1} className={styles.title}>
+            {card.title}
           </h2>
-          <p className={styles.why}>{panel.why}</p>
-          {panel.note && <p className={styles.small}>{panel.note}</p>}
-          {panel.link && <SourceLink source={panel.link} onShow={onShow} />}
+          <p className={styles.why}>{card.why}</p>
+          {sentBack && (
+            <p className={styles.small}>
+              Sent back by {sentBack.decided_by}: “{sentBack.reason}”
+            </p>
+          )}
+          {card.note && <p className={styles.small}>{card.note}</p>}
+          {payment?.rule && <p className={styles.small}>Rule: {payment.rule}</p>}
+          {card.link && <SourceLink source={card.link} onShow={onShow} />}
         </div>
-        {panel.amount && list.recommended_amount !== null && (
+        {payment && payment.amount !== null && (
           <div className={styles.amounts}>
-            <span className={styles.amount}>{money(list.recommended_amount)}</span>
-            <span className={styles.small}>{list.amount_source}</span>
+            <span className={styles.amount}>{money(payment.amount)}</span>
+            <span className={styles.small}>{payment.source}</span>
           </div>
         )}
       </div>
+      {payment && (
+        <DecisionActions
+          key={`${payment.kind}-${payment.state}`}
+          found={found}
+          payment={payment}
+          onDecided={decided}
+          onRefused={refused}
+        />
+      )}
+      {problem && (
+        <p className={styles.problem} role="alert">
+          <span className={styles.dot} style={{ backgroundColor: color.red }} aria-hidden="true" />
+          {problem}
+        </p>
+      )}
       <p className={styles.small}>Only you can decide. The agents prepared this and can’t approve, deny or pay.</p>
     </section>
   );

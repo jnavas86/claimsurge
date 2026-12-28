@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import sample_data
 from app.api import cases, claims_system, demo, policyholder
+from app.api import decisions
 from app.connector import ClaimsSystem, connect, in_memory
 from app.settings import local_mode
 from app.store import working_store
@@ -63,6 +64,7 @@ def create_app(
     app.include_router(demo.router, prefix="/api")
     app.include_router(claims_system.router, prefix="/api")
     app.include_router(cases.router, prefix="/api")
+    app.include_router(decisions.router, prefix="/api")
     app.include_router(policyholder.router, prefix="/api")
 
     @app.get("/claims-system")

@@ -276,14 +276,59 @@ def _advance_tier(household_size: int, schedule: dict) -> dict:
     return next(t for t in schedule["tiers"] if t["household_min"] <= household_size <= t["household_max"])
 
 
+def _payment(kind: str, amount: float, source: str, rule: str | None, working: list[str]) -> dict:
+    return {"kind": kind, "amount": amount, "source": source, "rule": rule, "working": working}
+
+
+def _advance(claim: ClaimFile) -> dict:
+    size = claim.policy["household_size"]
+    tier = _advance_tier(size, claim.advances)
+    return _payment(
+        "advance",
+        tier["amount"],
+        f"Standard advance schedule, tier {tier['tier']}, {tier['days']} days",
+        "A home that can’t be lived in gets a living-expense advance from the standard schedule, made up for this demo.",
+        [f"Household of {size}: tier {tier['tier']}, {money(tier['amount'])} for {tier['days']} days"],
+    )
+
+
+def _limit(claim: ClaimFile) -> dict:
+    limit = claim.policy["coverage_a_dwelling"]
+    return _payment(
+        "limit",
+        limit,
+        "Coverage A limit, under Florida's rule for a total loss by a covered cause",
+        "A home destroyed by a covered cause is owed the policy’s limit for it, under Florida’s rule for a total loss.",
+        [f"The pictures show the home destroyed. Coverage A limit for the home: {money(limit)}"],
+    )
+
+
+def _repair(check: dict) -> dict:
+    source = "Submitted estimate checked against the price list, less the hurricane deductible"
+    if check["amount"] == 0:
+        source = "Submitted estimate is below the hurricane deductible"
+    return _payment(
+        "repair",
+        check["amount"],
+        source,
+        None,  # not a fast payment: the panel explains the estimate check in its own words
+        check["working"],
+    )
+
+
+def _shows_why_unlivable(findings: Findings) -> bool:
+    inside = any(photo.inside_the_home and photo.shows_storm_damage for photo in findings.photos)
+    return inside or findings.dwelling.damage in ("major", "destroyed")
+
+
 def _recommendation(claim: ClaimFile, findings, check, destroyed: bool, statuses: dict) -> dict:
-    """The one amount that can be recommended now, with its source and working, or why there is none."""
+    """The payments that can be proposed now, each with the rule it relies on, or why there is none. An adjuster
+    decides each one separately. A home that can't be lived in gets the advance first, whether or not the repair
+    amount is settled. The recommended amount is the repair or the limit once that is settled, else the advance."""
 
     def none(why: str) -> dict:
-        return {"recommended_amount": None, "amount_source": None, "working": [], "why_no_amount": why}
-
-    def amount(value, source: str, working: list[str]) -> dict:
-        return {"recommended_amount": value, "amount_source": source, "working": working, "why_no_amount": None}
+        return {"recommended_amount": None, "amount_source": None, "working": [], "why_no_amount": why,
+                "payments": [], "why_no_advance": None}
 
     if statuses["policyholder_confirmed"] != ESTABLISHED:
         return none("The policyholder reported no damage." if claim.closed else "The policyholder hasn't confirmed yet.")
@@ -294,28 +339,21 @@ def _recommendation(claim: ClaimFile, findings, check, destroyed: bool, statuses
     if statuses["nothing_looks_wrong"] != ESTABLISHED:
         return none("Something that was sent needs a person's look first.")
 
-    limit = claim.policy["coverage_a_dwelling"]
+    # A destroyed home's fast payment is its limit, so only a home that isn't destroyed gets the advance.
+    unlivable = claim.livable is False and not destroyed
+    shown = unlivable and _shows_why_unlivable(findings)
+    photo_needed = "A photo showing why the home can't be lived in is needed before an advance."
+    payments = [_advance(claim)] if shown else []
     if statuses["amount_is_right"] == ESTABLISHED:
-        if destroyed:
-            return amount(
-                limit,
-                "Coverage A limit, under Florida's rule for a total loss by a covered cause",
-                [f"The pictures show the home destroyed. Coverage A limit for the home: {money(limit)}"],
-            )
-        source = "Submitted estimate checked against the price list, less the hurricane deductible"
-        if check["amount"] == 0:
-            source = "Submitted estimate is below the hurricane deductible"
-        return amount(check["amount"], source, check["working"])
-
-    if claim.livable is False:
-        inside = any(photo.inside_the_home and photo.shows_storm_damage for photo in findings.photos)
-        if findings.dwelling.damage not in ("major", "destroyed") and not inside:
-            return none("A photo showing why the home can't be lived in is needed before an advance.")
-        size = claim.policy["household_size"]
-        tier = _advance_tier(size, claim.advances)
-        return amount(
-            tier["amount"],
-            f"Standard advance schedule, tier {tier['tier']}, {tier['days']} days",
-            [f"Household of {size}: tier {tier['tier']}, {money(tier['amount'])} for {tier['days']} days"],
-        )
-    return none("The repair amount isn't established yet.")
+        payments.append(_limit(claim) if destroyed else _repair(check))
+    if not payments:
+        return none(photo_needed if unlivable else "The repair amount isn't established yet.")
+    main = payments[-1]
+    return {
+        "recommended_amount": main["amount"],
+        "amount_source": main["source"],
+        "working": main["working"],
+        "why_no_amount": None,
+        "payments": payments,
+        "why_no_advance": photo_needed if unlivable and not shown else None,
+    }

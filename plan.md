@@ -82,8 +82,8 @@ Update this table at the end of every session. Status is one of: not started, in
 | 12b | Live progress on screen | First | Dec 30 | not started |
 | 12c | The photo request loop | First | Dec 30 | not started |
 | 13 | Labels and the queue | First | Dec 30 | done |
-| 14a | Decision view, read-only | First | Dec 30 | waiting for approval |
-| 14b | Decisions and write-back | First | Dec 30 | not started |
+| 14a | Decision view, read-only | First | Dec 30 | done |
+| 14b | Decisions and write-back | First | Dec 30 | waiting for approval |
 | 15 | Access limited to assigned claims | First | Dec 30 | done |
 | 16 | Adjuster assistant | First | Dec 30 | not started |
 | 17 | Results view | First | Dec 30 | not started |
@@ -283,7 +283,8 @@ Closed on December 25, 2026, without a separate session. Task 3a showed that edi
 - **Read:** spec capability 4 (last criterion) and capability 11 (daily limit).
 - **Build:** claims prepared earlier by the same agents can be opened, labeled as prepared earlier. The app stops agents at its daily limit on model use and says why.
 - **Monitoring:** an automatic check visits the hosted app every few minutes, well under 20, so it stays awake during the judging days, January 1 to 6. An Application Insights availability test is one way ([Learn](https://learn.microsoft.com/azure/app-service/web-sites-monitor)). Confirm that a visit without signing in counts, since sign-in sits in front of the app. Say what it costs in Azure before creating it.
-- **Done when:** both pass, and the check's cost against the free plan's daily limits (60 processor-minutes, 165 MB sent) is measured.
+- **Header on every change (from task 14b, after task 12c is merged):** Reset demo and Load storm must require the header, like every other action that changes something. The demo control's sample answers and the policyholder's answer don't require it today either, so they are included. A check proves that each one refuses a request without the header.
+- **Done when:** the three pass, and the check's cost against the free plan's daily limits (60 processor-minutes, 165 MB sent) is measured.
 
 ### Task 19: Final check of the hosted copy
 

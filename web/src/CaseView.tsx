@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { AgentLog, LogLoading } from './AgentLog';
 import { getCase, type Case } from './api';
 import { DecisionPanel } from './DecisionPanel';
+import { Decisions } from './Decisions';
 import { EvidenceRecords } from './EvidenceRecords';
 import { EvidenceStatus, UrgencyLabel } from './labels';
 import { useLinkStyles } from './links';
@@ -39,14 +40,20 @@ const useStyles = makeStyles({
   square: { width: '100%', height: 'auto', aspectRatio: '1', ...shorthands.borderRadius('16px') },
 });
 
-/** The adjuster's decision view: what there is to decide, what must be true, the evidence with its sources and
- * what the agents did. Nothing here acts on the claim. */
-export function CaseView({ caseId }: { caseId: string }) {
+/** The adjuster's decision view: what there is to decide, what must be true, the evidence with its sources, the
+ * decisions made and what the agents did. Only the decision panel acts on the claim. */
+export function CaseView({ caseId, onDecided }: { caseId: string; onDecided: () => void }) {
   const styles = useStyles();
   const page = usePageStyles();
   const link = useLinkStyles();
-  const { data: found, failed, error, retry } = useLoad(() => getCase(caseId), caseId);
+  const { data: found, failed, error, retry, setData } = useLoad(() => getCase(caseId), caseId);
   const [open, setOpen] = useState<Target[]>([]);
+
+  /** After a decision, or a refused one: the claim as it now stands, and the list behind it read again. */
+  async function reload() {
+    onDecided();
+    setData(await getCase(caseId));
+  }
 
   /** A source link: opens the record it names, and takes you there. */
   function show(to: Target) {
@@ -73,11 +80,12 @@ export function CaseView({ caseId }: { caseId: string }) {
           ) : !found ? (
             <Loading />
           ) : (
-            <DecisionPanel found={found} onShow={show} />
+            <DecisionPanel found={found} onShow={show} onChange={reload} />
           )}
         </div>
         {found && (
           <>
+            <Decisions decisions={found.decisions} />
             {found.checklist && found.status !== 'closed' && (
               <WhatMustBeTrue found={found} list={found.checklist} onShow={show} />
             )}
