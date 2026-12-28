@@ -87,7 +87,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 15 | Access limited to assigned claims | First | Dec 30 | done |
 | 16 | Adjuster assistant | First | Dec 30 | not started |
 | 17 | Results view | First | Dec 30 | done |
-| 18 | Demo safeguards | First | Dec 30 | waiting for approval |
+| 18 | Demo safeguards | First | Dec 30 | done |
 | 19 | Final check of the hosted copy | Hosted | Jan 1 | not started |
 | 20 | Demo run by someone else | Hosted | Jan 1 | not started |
 | 21 | Policyholder assistant answers open questions | Second | Jan 3 | not started |
@@ -305,7 +305,7 @@ Each follows the spec's criteria for its capability.
 - **22. The adjuster's queue** (5, 6), all on the Your claims screen. Don't edit the decision view (task 16 is changing it).
   1. Backlog at a glance: four counts above the list (ready to decide, waiting on the policyholder, sent back, decided). Selecting one filters the list.
   2. Days left: each claim shows the days left to pay or deny it under Florida Statutes 627.70131(7)(a). The list can be sorted by it, a claim in its last 10 days is marked, and the screen and the README say what isn't modeled.
-  3. Batch approval: payments up to $2,500 that pass every check. Each item shows its checks, and the adjuster can open or remove any item and approve the rest together. Each payment is that adjuster's own decision, written like a single approval.
+  3. Batch approval: living-expense advances that follow the standard schedule exactly (at most $3,000) and pass every check. Each item shows its checks, and the adjuster can open or remove any item and approve the rest together. Each payment is that adjuster's own decision, written like a single approval. Repairs and policy-limit payments never enter a batch.
   - Done when: the new criteria of capability 5 and the batch criteria of capability 6 pass, task 14b's rules hold for a batch, and a check proves no agent action can approve.
   - Not in this task: batch send-back, charts, deadlines other than pay-or-deny.
 - **23. Fraud flag and the SIU hold** (8). One planted pattern. The hold blocks only what relies on the held evidence.

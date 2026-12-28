@@ -162,7 +162,8 @@ Drone flights and visits are simulated requests. Photo requests to the policyhol
 - **Given** the counts, **when** the adjuster selects one, **then** the list shows only those claims. Selecting it again shows all.
 - **Given** a filed claim that isn’t decided, **when** it is listed, **then** it shows the days left to pay or deny it: 60 days from when the insurer received notice of the claim ([Florida Statutes 627.70131(7)(a)](https://m.flsenate.gov/statutes/627.70131), with the link on the screen). A claim with 10 days or fewer is marked, and one past the 60 days says so.
 - **Given** the list, **when** the adjuster sorts by days left, **then** the claims with the fewest days come first.
-- **Given** the screen that shows days left, **when** the adjuster reads it, **then** it says what isn’t modeled: the extension of up to 30 days that regulators can order in a declared emergency, and the pauses of the clock (during mediation or other dispute resolution, and while a policyholder is late with information the insurer asked for). The README says the same.
+- **Given** the screen that shows days left, **when** the adjuster reads it, **then** it says what isn’t modeled: the extension of up to 30 days that regulators can order in a declared emergency, the pauses of the clock (during mediation or other dispute resolution, and while a policyholder is late with information the insurer asked for), and the excuse for a policyholder’s fraud or lack of cooperation. The README says the same.
+- **Given** a claim filed by the demo control or opened as prepared earlier, **when** the list is shown, **then** its row says its notice date is made up, and a line above the list says that notice dates on simulated claims are made up to show how the deadline works. A policyholder’s own answer counts from the moment they answer.
 
 ### 6. The adjuster decides from a prepared package
 
@@ -176,11 +177,12 @@ Approval has two paths, and a person decides in both.
 
 | Path | Which payments | What the adjuster sees |
 | --- | --- | --- |
-| Batch approval | Small standard payments, such as a living-expense advance, of up to a made-up $2,500, that pass every check | A list on Your claims with each item’s checks and their results. The adjuster can open any item, remove any item, and approve the rest together |
+| Batch approval | Living-expense advances that follow the standard schedule exactly, up to a made-up $3,000 (the schedule’s top tier), and pass every check. Repairs and policy-limit payments never enter a batch | A list on Your claims with each item’s checks and their results. The adjuster can open any item, remove any item, and approve the rest together |
 | Individual review | Everything else | The full package for one claim |
 
-- **Given** a small payment, **when** it is prepared, **then** it enters the batch only if every check passes: the policy is active, the coverage applies, the home is in the storm’s path, the policyholder confirmed, the amount follows the standard schedule and is $2,500 or less, and no fraud review is open.
-- **Given** a payment that fails any check, **when** it is prepared, **then** it goes to individual review, and the list shows the failed check.
+- **Given** an advance, **when** it is prepared, **then** it enters the batch only if every check passes: the policy is active, the coverage applies, the home is in the storm’s path, the policyholder confirmed, the amount is exactly the standard schedule’s (at most $3,000), and no fraud review is open. Repairs and policy-limit payments get individual review.
+- **Given** the batch list before fraud checking is built (capability 8), **when** it is shown, **then** it states “No fraud review is open” as a fact, not as a check that passed. The README says this can’t fail until then.
+- **Given** an advance that fails a check, **when** it is prepared, **then** it goes to individual review, and the list shows the failed check.
 - **Given** a batch on screen, **when** the adjuster approves it, **then** only the items shown and not removed are approved, each at the amount shown. If any of them has changed since, none is approved, and the list is shown again.
 - **Given** a batch the adjuster approves, **when** it is saved, **then** each payment in it is recorded as that adjuster’s own decision, with the checks it passed, through the same code as a single approval, so the claims system gets the same records either way.
 - **Given** a batch approval from anyone but the assigned adjuster, or one that doesn’t say who is acting, **when** it arrives, **then** nothing is approved.
@@ -502,5 +504,5 @@ A skeptical tester would press on eight points. Each has an answer the panel can
 **Decided**
 
 - Messages sent before a claim is assigned name the catastrophe desk supervisor as the responsible licensed adjuster.
-- A payment up to a made-up $2,500 that passes every check can be approved in a batch.
+- A living-expense advance that follows the standard schedule exactly (at most a made-up $3,000) and passes every check can be approved in a batch.
 - No code from the earlier submission is reused.
