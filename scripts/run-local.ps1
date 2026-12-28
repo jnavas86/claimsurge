@@ -9,13 +9,13 @@
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'build.ps1')
 
-# With Azure set up in this folder (azd env refresh), the supervisor's demo control can call the evidence agent.
-# The data stays in memory either way. Without it, the control says the agent isn't connected.
+# With Azure set up in this folder (azd env refresh), the phone view and the supervisor's demo control can start the
+# agents. The data stays in memory either way. Without it, the control says the agents aren't connected.
 $agent = 'FOUNDRY_PROJECT_ENDPOINT', 'FOUNDRY_MODEL', 'AZURE_TENANT_ID'
 if (Test-Path .azure) {
     $azd = azd env get-values --output json | ConvertFrom-Json
     foreach ($name in $agent) { Set-Item "Env:\$name" $azd.$name }
-    Write-Output "Evidence agent connected: the supervisor's demo control calls the model (about `$0.01 for all claims)."
+    Write-Output "Agents connected: the phone view and the demo control call the model (about `$0.002 a claim)."
 }
 
 Write-Output ''

@@ -15,8 +15,9 @@
 > Each claim carries an urgency and an evidence label, and the adjuster's queue puts the most urgent claims that are ready to decide first. A demo control plays the other sample policyholders' answers, marked as simulated. Both labels were right on 18 or 19 of the 20 made-up benchmark claims ([results, not a blind test](docs/evaluation/labels-benchmark.md)).
 > The 20 sample claims have made-up, AI-generated pictures. [How they were made, what they cost and their limits](data/images/README.md).
 > Each claim can get a checklist of five conditions with their evidence, and an amount with its source. Rules decide what they can, and one agent with no tools reads the pictures and uploads. On the 20 made-up benchmark claims, four conditions were right on all 20 and "the amount is right" on 18 or 19, after one picture and one expected answer were changed ([benchmark, not a blind test](docs/evaluation/checklist-benchmark.md); `python -m tests.model.score_checklist` re-runs it, about $0.01).
-> A coordinator agent chooses each claim's next step and asks a specialist. Every step is logged with whether a rule or an agent decided it, why and its cost, and no agent has a tool that approves, denies, reduces or pays. Two sample claims took under 20 seconds and $0.001 each ([both logs side by side](docs/evaluation/coordinator.md); `python -m tests.model.work_claims CS-2026-00435 CS-2026-00440` re-runs them). No screen starts it yet.
-> The adjuster's decision view shows what there is to decide and where its amount comes from, the checklist, each piece of evidence with its source, and what the agents did. On the hosted copy a claim's log holds only the evidence agent's read so far.
+> A coordinator agent chooses each claim's next step and asks a specialist. Every step is logged with whether a rule or an agent decided it, why and its cost, and no agent has a tool that approves, denies, reduces or pays. Two sample claims took under 20 seconds and $0.001 each ([both logs side by side](docs/evaluation/coordinator.md); `python -m tests.model.work_claims CS-2026-00435 CS-2026-00440` re-runs them).
+> The coordinator now starts by itself when a policyholder confirms damage or sends a requested photo, and from the demo control, four claims at a time. On CS-2026-00440 it asked for two window photos and the checklist updated when they arrived: 34 seconds of model time and $0.0018 ([the loop, measured](docs/evaluation/coordinator.md#the-photo-request-loop-task-12c); `python -m tests.model.photo_loop` re-runs it).
+> The adjuster's decision view shows what there is to decide and where its amount comes from, the checklist, each piece of evidence with its source, and what the agents did.
 > The adjuster approves, changes the amount or sends back, one payment at a time, and nothing is approved or paid without that. The decision and its documents arrive in the claims system with a payment request. A home that can't be lived in gets the living-expense advance as its own decision, besides the repair.
 > The insurer's claims system is a stand-in in Azure Cosmos DB, without keys, reached only through one connector. Its records are listed at `/claims-system`.
 > The desk adjuster opens only the claims assigned to her, for 30 days, and every open and refusal is logged. To see a refusal, end the address with `#CS-2026-01001`, a case that isn't hers.
@@ -44,6 +45,10 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 **The policyholder confirms on a phone.** Each home in the storm's path gets a message from an AI assistant that says why, names the responsible adjuster with a license number, links to the case and gives a number to reach a person. Confirming damage, with sample photos, files the claim in the insurer's claims system. "No damage" closes the case and writes nothing there. No real message is sent.
 
 <img src="docs/screenshots/task-10/phone-policyholder-thread.png" width="300" alt="The policyholder's messages on a phone: the first message, their answer with two photos, and what happens next">
+
+**Agents fetch what is missing.** A coordinator agent works each filed claim and chooses what to get: a photo from the policyholder, or a drone flight or site visit. When a requested photo arrives, the checklist updates without anyone asking. A visit or flight costs more than the agents may order, so it waits for the supervisor. It asks for nothing more while a message is unanswered, and each claim gets at most four specialist calls.
+
+<img src="docs/screenshots/task-12c/phone-photos-asked.jpg" width="300" alt="Lucia Ibarra's phone: we need more photos, the two cracked windows, with sample photos to pick and a Send photos button">
 
 **Claims are routed by urgency and evidence.** Each claim is labeled Destroyed, Unlivable or Standard, and its evidence Complete or Incomplete. The adjuster's queue puts the most urgent claims that are ready to decide first, with what there is to decide. For the demo, the supervisor can play the other sample policyholders' answers, each marked as simulated, so the queue fills.
 
@@ -95,7 +100,7 @@ Then open http://localhost:8000. This is local mode: there is no sign-in, and on
 
 A local run keeps its made-up data in memory, so every screen works without Azure and nothing in Azure is read or written. Everything starts over when you stop it.
 
-The one exception is the supervisor's demo control, which needs the evidence agent. With Azure set up in this folder (`azd env refresh` and `azd auth login`), a local run connects to it, and playing all the sample answers costs about $0.01. Without Azure, the control says the agent isn't connected.
+The one exception is the agents, which the policyholder's phone view and the supervisor's demo control start. With Azure set up in this folder (`azd env refresh` and `azd auth login`), a local run connects to them: a claim costs about $0.001 to $0.002, and playing all the sample answers about $0.013, in about a minute and a half. Without Azure, nothing is sent to the agents and the control says they aren't connected.
 
 The checks, in one command. They call no model and cost nothing:
 
@@ -131,16 +136,16 @@ This is a demo. These are simulated or left for later:
 
 - All data is made up, including the images, which are AI-generated. It does not prove accuracy on real storm damage.
 - Only the 20 sample homes have pictures. The other 109 cases say "Aerial imagery not received yet".
-- One made-up policyholder, Marisol Vega, can answer. She picks from sample photos; uploading your own isn't built.
-- The other sample policyholders' answers are played by a demo control on the supervisor's screen, and marked as simulated. One of them hasn't been reached, so nothing is played for that home.
-- The insurer's claims system, payments, the imagery source, drone flights and site visits are stand-ins.
+- Two made-up policyholders, Marisol Vega and Lucia Ibarra, have a phone view. They pick from sample photos; uploading your own isn't built.
+- The other sample policyholders' answers are played by a demo control on the supervisor's screen, and marked as simulated. One of them hasn't been reached, so nothing is played for that home. An agent's message to one of them is marked as not really sent and stays unanswered.
+- The insurer's claims system, payments, the imagery source, drone flights and site visits are stand-ins. A drone flight or visit an agent asks for is recorded for the supervisor; the screen to answer it isn't built yet.
 - Microsoft 365 controls (Entra access packages, Teams, DLP) are documented, not running.
 - Only Florida's rules are modeled.
 - No real text message or email is ever sent.
 - One sign-in guards the hosted copy, for invited people; the tenant's Global Administrators can always get in. Real sign-in for each adjuster is a later phase.
 - Sending a claim back records the adjuster's reason. The agents don't act on it yet.
 - There is no deny button: version one approves, changes an amount or sends back.
-- Reset demo, Load storm, the demo control and the policyholder's answer don't yet check where a request comes from, so another website could press them. Task 18 fixes that.
+- Reset demo, Load storm and the demo control don't yet check where a request comes from, so another website could press them. Task 18 fixes that.
 
 <!-- Add each new gap here as it is found. -->
 

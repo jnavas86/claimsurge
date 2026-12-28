@@ -30,7 +30,7 @@ class Work:
         return task
 
     def busy(self, case_id: str) -> bool:
-        return case_id in self._runs.values()
+        return case_id in list(self._runs.values())  # a copy: the phone view asks from another thread
 
     async def stop(self) -> None:
         """Stops every run, so none writes after a reset."""

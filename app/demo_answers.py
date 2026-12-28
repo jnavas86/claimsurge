@@ -67,10 +67,13 @@ class Control:
         """The next claim done, or None when none is left. `restart` starts a new press."""
         async with self.one_request_at_a_time:
             if restart:
-                self.left = [case["case_id"] for case in pending(store)]
+                self.left = [case["case_id"] for case in await asyncio.to_thread(pending, store)]
                 self.running = {}
-            while self.left and len(self.running) < AT_ONCE:
-                self._start(claims, store, team, self.left.pop(0))
+            chosen = self.left[: AT_ONCE - len(self.running)]
+            del self.left[: len(chosen)]
+            # Filed first and then started together, so they run side by side.
+            for case_id, why in await asyncio.to_thread(_prepare, claims, store, chosen):
+                self.running[self.work.start(case_id, store, team, why)] = case_id
             if not self.running:
                 return None
             done, _ = await asyncio.wait(self.running, return_when=asyncio.FIRST_COMPLETED)
@@ -82,16 +85,20 @@ class Control:
                 return None
             return {"case_id": case_id, "holder": case["policy"]["holder"], "answered": claim_queue.checked(case)}
 
-    def _start(self, claims, store: WorkingStore, team, case_id: str) -> None:
+
+def _prepare(claims, store: WorkingStore, case_ids: list[str]) -> list[tuple[str, str]]:
+    """Plays the answers still to play, one at a time, and says for each claim why it's worked."""
+    ready = []
+    for case_id in case_ids:
         case = store.case(case_id)
         if case is None:
-            return
+            continue
         if to_play(case):
             play(claims, store, case)
-            why = "The demo control played the policyholder’s answer."
+            ready.append((case_id, "The demo control played the policyholder’s answer."))
         else:
-            why = "The demo control asked for this claim to be checked."
-        self.running[self.work.start(case_id, store, team, why)] = case_id
+            ready.append((case_id, "The demo control asked for this claim to be checked."))
+    return ready
 
 
 def play(claims, store: WorkingStore, case: dict) -> None:

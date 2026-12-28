@@ -249,6 +249,8 @@ def briefing(case: dict, claim: ClaimFile, result: dict) -> str:
         read = "The evidence agent has read everything that has arrived."
     else:
         read = "The evidence agent hasn't read what has arrived."
+        if new := _what_is_new(case):
+            read += f" New since it last read: {new}."
     lines = [
         f"Claim {claim.claim_id}. Everything is made up.",
         "",
@@ -283,6 +285,8 @@ def _checklist_text(result: dict) -> str:
         lines.append(line)
     if result["why_no_amount"]:
         lines.append(f"No amount can be recommended yet. {result['why_no_amount']}")
+    if result.get("why_no_advance"):
+        lines.append(f"No living-expense advance can be recommended yet. {result['why_no_advance']}")
     return "\n".join(lines)
 
 
@@ -305,7 +309,20 @@ def _last_reading(case: dict) -> dict | None:
 
 
 def _nothing_missing(case: dict) -> bool:
-    return all(c["status"] == checklist.ESTABLISHED for c in case["checklist"]["conditions"])
+    result = case["checklist"]
+    return all(c["status"] == checklist.ESTABLISHED for c in result["conditions"]) and not result.get("why_no_advance")
+
+
+def _what_is_new(case: dict) -> str:
+    """What arrived after the evidence agent last read the claim, so the coordinator says what is new accurately."""
+    reading = _last_reading(case)
+    if not reading or "inputs" not in reading:
+        return ""
+    before, now = reading["inputs"], inputs_read(case)
+    new = [f"the policyholder's photo \"{photo['label']}\"" for photo in (case.get("answer") or {}).get("photos", [])
+           if photo["name"] not in before["pictures"]]
+    new += [f"the {what}" for what in ("statement", "estimate", "uploads") if before[what] != now[what]]
+    return ", ".join(new)
 
 
 def _waiting_for_reply(case: dict) -> bool:

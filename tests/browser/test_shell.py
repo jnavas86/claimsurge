@@ -126,13 +126,16 @@ class ScriptedCoordinator:
         calls.append({"seconds": 1.9, "input_token_count": 1200, "output_token_count": 120})
         heard = await implementations["ask_evidence_agent"](
             reason="Something has arrived that hasn't been read, so the evidence agent should read it.")
+        words = ("Nothing is missing or unsure, so it's ready for an adjuster's decision."
+                 if "unsure" not in heard and "missing" not in heard else "What's left needs a person.")
         if "No picture shows damage to the windows" in heard:
             calls.append({"seconds": 3.7, "input_token_count": 400, "output_token_count": 100})
             await implementations["ask_policyholder_assistant"](
                 what="Photos of the two cracked windows.",
                 reason="The estimate charges for window repairs, but no picture shows window damage.")
+            words = "Waiting for the policyholder's photos of the windows."
         calls.append({"seconds": 2.3, "input_token_count": 300, "output_token_count": 40})
-        return "Waiting for the adjuster, or for the policyholder's photos."
+        return words
 
 
 class ScriptedAssistant:

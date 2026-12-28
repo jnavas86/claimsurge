@@ -14,7 +14,7 @@ from agent_framework.foundry import FoundryAgent
 from azure.identity import AzureDeveloperCliCredential
 from openai.types.responses import Response
 
-from app import cases, claim_run, policyholder, sample_data
+from app import cases, checklist, claim_run, photos, policyholder, sample_data
 from app.agents import publish, team
 from app.agents.coordinator import Coordinator as PublishedCoordinator
 from app.agents.evidence import Reading
@@ -276,6 +276,38 @@ def test_a_case_closed_with_no_damage_is_not_worked(world):
     steps = work(store, "CS-2026-00417", coordinator)
 
     assert chosen(steps) == [("rules", "stop")] and coordinator.briefing is None
+
+
+def test_an_advance_that_needs_a_photo_can_be_asked_for_when_every_condition_is_established(world):
+    """Task 14b proposes the advance apart from the repair, so it can wait for a photo after everything else."""
+    claims, store = world
+    case_id = "CS-2026-00448"  # its estimate is priced right
+    sent = sample_data.sample_claims()[store.case(case_id)["policy_id"]]
+    policyholder.answer(claims, store, store.case(case_id), damaged=True, livable=False,
+                        photos=photos.sample_photos(sent["policy_id"]))
+    parts = {checklist.part_of(line["code"]): True for line in sample_data.estimate(sent["estimate_id"])["lines"]}
+    parts.pop(None, None)
+    coordinator, assistant = Coordinator(EVIDENCE, ASK), Assistant()
+
+    work(store, case_id, coordinator, Reader(findings("minor", parts=parts)), assistant)
+
+    result = store.case(case_id)["checklist"]
+    assert {c["status"] for c in result["conditions"]} == {"established"} and result["why_no_advance"]
+    assert "No living-expense advance can be recommended yet." in coordinator.heard[0]
+    assert assistant.asked == ["A photo of the window."]
+
+
+def test_after_a_photo_arrives_the_coordinator_is_told_exactly_what_is_new(world):
+    _, store = world
+    reader = Reader(findings("minor", parts={"roof": True, "windows": False}))
+    work(store, WINDOW_MISSING, Coordinator(EVIDENCE), reader)
+    window = {"name": "photo_front-side-window", "label": "Front side window"}
+    policyholder.send_photos(store, store.case(WINDOW_MISSING), [window])
+    coordinator = Coordinator(EVIDENCE)
+
+    work(store, WINDOW_MISSING, coordinator, reader)
+
+    assert "New since it last read: the policyholder's photo \"Front side window\"." in coordinator.briefing
 
 
 # The real Agent Framework loop, with a scripted stand-in for the model service.

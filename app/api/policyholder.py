@@ -2,6 +2,7 @@
 can pick. Each demo policyholder with a phone sees only their own case. What they send starts the agents."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from app import photos, policyholder, sample_data
@@ -67,7 +68,7 @@ def _view(request: Request, case: dict) -> dict:
 
 
 @router.get("")
-async def my_case(request: Request, store: WorkingStore = Depends(working_store)) -> dict:
+def my_case(request: Request, store: WorkingStore = Depends(working_store)) -> dict:
     """The policyholder's case, or nothing before the storm has reached their home."""
     case = _case(request, store)
     if case:
@@ -76,7 +77,7 @@ async def my_case(request: Request, store: WorkingStore = Depends(working_store)
 
 
 @router.get("/working")
-async def still_working(request: Request, store: WorkingStore = Depends(working_store)) -> dict:
+def still_working(request: Request, store: WorkingStore = Depends(working_store)) -> dict:
     """Whether the agents are still working on the case. The phone asks this while it waits, and it isn't logged as
     another open: it shows nothing of the claim."""
     case = _case(request, store)
@@ -105,7 +106,8 @@ async def answer(
     offered = {photo["name"]: photo for photo in photos.sample_photos(case["policy_id"])}
     if not set(body.photos) <= set(offered):
         raise HTTPException(422, "There is no such photo.")
-    case = policyholder.answer(
+    case = await run_in_threadpool(  # filing the claim can be slow, so it doesn't hold up other requests
+        policyholder.answer,
         claims,
         store,
         case,

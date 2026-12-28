@@ -9,12 +9,11 @@ Screenshots go to test-results\\screenshots, or to the folder named in CLAIMSURG
 
 from playwright.sync_api import expect
 
-from app import demo_answers
 from tests.browser.test_decision_view import (  # noqa: F401 (the fixtures)
     PANEL, Benchmarked, open_case, run, stormed,
 )
 from tests.browser.test_shell import DESIGN_PROBLEMS, SHOTS, SIZES, browser, page, size  # noqa: F401 (the fixtures)
-from tests.sample_answers import confirm
+from tests.sample_answers import confirm, read_claim
 
 MARISOL = "CS-2026-00417"  # unlivable: the advance is ready
 OWEN = "CS-2026-00435"  # unlivable: the advance and the repair are both ready
@@ -28,7 +27,7 @@ BLACK_BUTTONS = """() => [...document.querySelectorAll('button')]
 def checked(claims, store, case_id):
     """The policyholder confirms, and the claim is checked as the evidence agent did in the benchmark."""
     confirm(claims, store, case_id)
-    run(demo_answers.work_on(claims, store, Benchmarked(), store.case(case_id)))
+    run(read_claim(claims, store, Benchmarked(), store.case(case_id)))
 
 
 def shot_down_to(page, size, name, last):
