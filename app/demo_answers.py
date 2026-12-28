@@ -14,8 +14,8 @@ from app.work import Work
 
 # Starts the description of every claim filed this way, in the insurer's claims system.
 SIMULATED = "Simulated answer (demo)."
-# Claims worked side by side. Four keeps 19 claims near 2 to 3 minutes within the model's 50 requests and 50,000
-# tokens a minute (decisions.md).
+# Claims worked side by side. Four keeps the demo control within 2 to 3 minutes, inside the model's 150 requests and
+# 150,000 tokens a minute (infra/main.bicep).
 AT_ONCE = 4
 
 
