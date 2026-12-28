@@ -131,6 +131,7 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-27 | Task 14a: the agents' log is worded by the server (`app/case_records.py`) from the steps already on the case, and doesn't update by itself. Today only the demo control writes one, a single evidence-agent step | Live progress is task 12b. The coordinator's steps appear once a screen starts it |
 | 2026-12-27 | Task 14a: the decision view asks only for 344-pixel pictures, twice the size it shows. A first visit that opens a claim sends about 290 KB on a phone or a desktop | The free plan's 165 MB a day. On this screen it replaces the December 26 choice of 688 pixels on a sharp screen |
 | 2026-12-27 | Task 14a: the decision view's photos end in `as=adjuster` like the aerial pictures, and only photos the policyholder sent are served. Task 15 was merged first, and the branch was updated from `main` | Jose's order. Task 15's guard covers the photo address, and a picture can't send a header |
+| 2026-12-27 | Task 14a's branch was deployed to the hosted copy with `azd up` before merging, after its changes were previewed (`azd provision --preview` and what-if, [Learn](https://learn.microsoft.com/azure/azure-resource-manager/bicep/deploy-what-if)). The only new Azure item is task 15's `access-log` container | Jose's choice, so he can try it first. `check-azure.ps1` passed except the database check from his computer (known gap). The web app's own check timed out once just after the restart and passed on a second run |
 
 ## Open risks
 
