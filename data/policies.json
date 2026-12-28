@@ -595,8 +595,8 @@
    "status": "active",
    "coverage_a_dwelling": 290000,
    "coverage_d_living_expense": 43500,
-   "hurricane_deductible_pct": 2,
-   "hurricane_deductible": 5800,
+   "hurricane_deductible_pct": 1,
+   "hurricane_deductible": 2900,
    "covers_wind": true,
    "covers_flood": false,
    "km_from_storm_center": 5.31

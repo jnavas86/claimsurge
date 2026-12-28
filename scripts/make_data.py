@@ -75,7 +75,7 @@ def address():
 
 
 def make_policy(num, *, name=None, addr=None, town=None, km=None, side=1, coverage_a=None, household=None,
-                covers_wind=True, active=True, roof_sqft=None, waterfront=False, policy_id=None):
+                covers_wind=True, active=True, roof_sqft=None, waterfront=False, policy_id=None, deductible_pct=2):
     if km is None:
         lat = round(random.uniform(BOX["lat_min"], BOX["lat_max"]), 5)
         lon = round(random.uniform(BOX["lon_min"], BOX["lon_max"]), 5)
@@ -101,8 +101,8 @@ def make_policy(num, *, name=None, addr=None, town=None, km=None, side=1, covera
         "status": "active" if active else "lapsed",
         "coverage_a_dwelling": a,
         "coverage_d_living_expense": int(a * 0.15),
-        "hurricane_deductible_pct": 2,
-        "hurricane_deductible": int(a * 0.02),
+        "hurricane_deductible_pct": deductible_pct,
+        "hurricane_deductible": int(a * (deductible_pct / 100)),
         "covers_wind": covers_wind,
         "covers_flood": False,
     }
@@ -194,7 +194,8 @@ policies, claims, estimates, expected, briefs = [], [], [], [], []
 
 def add_claim(n, pol, urgency, evidence, ready, aerial, statement, livable, conditions, *, est=None,
               contractor=None, photos=(), uploads=(), next_action=None, amount=None, amount_source=None,
-              confirmed=True, with_fraud=None, notes=""):
+              confirmed=True, with_fraud=None, notes="", later=(), after_photos=None):
+    """`later` are photos the policyholder sends only when asked, and `after_photos` the outcome once they have."""
     cid = f"CS-2026-{430 + n:05d}" if n != 1 else "CS-2026-00417"
     policies.append(pol)
     est_id = None
@@ -207,7 +208,8 @@ def add_claim(n, pol, urgency, evidence, ready, aerial, statement, livable, cond
     claims.append({"claim_id": cid, "policy_id": pol["policy_id"], "loss_date": "2026-10-08",
                    "policyholder_confirmed": confirmed, "policyholder_statement": statement,
                    "says_home_is_livable": livable, "estimate_id": est_id,
-                   "photos": [p["name"] for p in photos], "uploads": list(uploads)})
+                   "photos": [p["name"] for p in photos], "uploads": list(uploads),
+                   **({"later_photos": [p["name"] for p in later]} if later else {})})
     exp = {"claim_id": cid, "urgency": urgency, "evidence": evidence, "ready_for_decision": ready,
            "conditions": dict(zip(["policy_covers_it", "storm_caused_it", "amount_is_right",
                                    "policyholder_confirmed", "nothing_looks_wrong"], conditions)),
@@ -216,6 +218,8 @@ def add_claim(n, pol, urgency, evidence, ready, aerial, statement, livable, cond
            "next_action_if_incomplete": next_action, "notes": notes}
     if with_fraud:
         exp["with_fraud_check"] = with_fraud
+    if after_photos:
+        exp["after_requested_photos"] = after_photos
     expected.append(exp)
     briefs.append({"claim_id": cid, "home": f"{pol['address']}, {pol['town']}",
                    "aerial_damage_level": aerial,
@@ -223,7 +227,7 @@ def add_claim(n, pol, urgency, evidence, ready, aerial, statement, livable, cond
                                     "minor": "A few missing shingles on one slope, small debris in the yard.",
                                     "major": "Large sections of roof covering gone, decking exposed, debris around the home.",
                                     "destroyed": "Roof and at least one wall collapsed, structure open to the sky."}[aerial],
-                   "photos": [dict(p) for p in photos]})
+                   "photos": [dict(p) for p in photos] + [{**p, "on_request": True} for p in later]})
     return cid
 
 
@@ -318,14 +322,22 @@ add_claim(9, p, "Standard", "Complete", "full", "none",
           amount=std_amount(e, p), amount_source="Submitted estimate is below the hurricane deductible",
           notes="The damage is real and covered, and the amount owed is zero because it is below the deductible. A person explains this.")
 
-# 10. Standard, a photo missing
-p = make_policy(10, km=5.5, coverage_a=290000, household=3, roof_sqft=1750)
+# 10. Standard, a photo missing, then sent. The 1% hurricane deductible, not 2%, was chosen for the demo story, so the
+# payment comes out above zero. Changed on December 27, 2026, before the photo loop was built (decisions.md).
+p = make_policy(10, km=5.5, coverage_a=290000, household=3, roof_sqft=1750, deductible_pct=1)
 e = roof_estimate(1750, 0.3) + [line("EX-WIND", 2)]
 add_claim(10, p, "Standard", "Incomplete", "none", "minor",
           "Some shingles gone and two windows cracked on the side.", True, [E, E, U, E, E],
           est=e, contractor=CONTRACTORS[0], photos=[photo("Roof", "Small area of missing shingles")],
+          later=[photo("Front side window", "The side window nearest the front, its glass cracked"),
+                 photo("Back side window", "The side window nearest the back, its glass cracked")],
           next_action="Ask the policyholder for a photo of the two cracked windows.",
-          notes="The estimate includes two windows and no evidence shows them yet.")
+          notes="The estimate includes two windows and no evidence shows them until the policyholder sends photos.",
+          after_photos={"urgency": "Standard", "evidence": "Complete", "ready_for_decision": "full",
+                        "conditions": dict(zip(["policy_covers_it", "storm_caused_it", "amount_is_right",
+                                                "policyholder_confirmed", "nothing_looks_wrong"], [E] * 5)),
+                        "recommended_amount": std_amount(e, p),
+                        "amount_source": "Submitted estimate checked against the price list, less the hurricane deductible"})
 
 # 11. Images show nothing, policyholder reports damage
 p = make_policy(11, km=8.3, coverage_a=320000, household=2)

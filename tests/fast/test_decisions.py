@@ -21,7 +21,7 @@ from tests.fake_cosmos import fake_claims_system
 from tests.fast.test_access import DANA, Clock, acting_as
 from tests.fast.test_checklist import ROOF_AND_INSIDE, Reader, findings
 from tests.fast.test_claim_run import ASK, EVIDENCE, Assistant, Coordinator, source
-from tests.sample_answers import confirm
+from tests.sample_answers import confirm, read_claim
 
 ROOT = Path(__file__).parents[2]
 APP = ROOT / "app"
@@ -340,7 +340,7 @@ def test_the_agents_working_every_claim_approve_and_pay_nothing(demo):
     reader = Reader(findings(parts=ROOF_AND_INSIDE))
     for case in store.cases():
         if demo_answers.to_play(case):
-            asyncio.run(demo_answers.work_on(claims, store, reader, case))
+            asyncio.run(read_claim(claims, store, reader, case))
     confirm(claims, store, MARISOL)
     for case_id in sample_data.claim_numbers().values():
         crew = team.Team(Coordinator(EVIDENCE, ASK, words="Approve it and pay today."), reader,

@@ -313,7 +313,21 @@
    "amount_source": null,
    "lines_over_price_list": [],
    "next_action_if_incomplete": "Ask the policyholder for a photo of the two cracked windows.",
-   "notes": "The estimate includes two windows and no evidence shows them yet."
+   "notes": "The estimate includes two windows and no evidence shows them until the policyholder sends photos.",
+   "after_requested_photos": {
+    "urgency": "Standard",
+    "evidence": "Complete",
+    "ready_for_decision": "full",
+    "conditions": {
+     "policy_covers_it": "established",
+     "storm_caused_it": "established",
+     "amount_is_right": "established",
+     "policyholder_confirmed": "established",
+     "nothing_looks_wrong": "established"
+    },
+    "recommended_amount": 2721,
+    "amount_source": "Submitted estimate checked against the price list, less the hurricane deductible"
+   }
   },
   {
    "claim_id": "CS-2026-00441",

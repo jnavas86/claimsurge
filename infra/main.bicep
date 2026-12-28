@@ -34,8 +34,8 @@ param principalType string = 'User'
 param modelName string = 'gpt-6-luna'
 param modelVersion string = '2026-09-22'
 
-@description('Model rate limit, in thousands of tokens per minute.')
-param modelCapacity int = 50
+@description('Model rate limit, in thousands of tokens per minute. 150 lets the demo control work four claims at once.')
+param modelCapacity int = 150
 
 @description('Web app plan. F1 is free, with daily limits and no Always On. B1 costs about $12.40 a month and stays on.')
 @allowed(['F1', 'B1'])

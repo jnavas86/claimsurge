@@ -12,8 +12,8 @@ GROUPS = ("ready", "not_ready", "unchecked", "sent_back", "decided", "no_claim")
 def checked(case: dict) -> bool:
     """True once the case has a labeled checklist and the evidence agent's latest run on it gave an answer."""
     runs = [entry for entry in case.get("agent_log", []) if entry.get("agent") == "evidence"]
-    failed = bool(runs) and runs[-1]["outcome"].startswith("No answer")
-    return "labels" in (case.get("checklist") or {}) and not failed
+    answered = bool(runs) and not runs[-1]["outcome"].startswith("No answer")
+    return "labels" in (case.get("checklist") or {}) and answered
 
 
 def line(case: dict, record: dict | None = None) -> dict:

@@ -1,4 +1,5 @@
-"""The policyholder's side of a case: the first message when the case opens, and their answer.
+"""The policyholder's side of a case: the first message when the case opens, their answer, and the photos they're asked
+for afterwards.
 
 No real text message or email is sent. Messages are kept on the case and shown in the app's phone view.
 """
@@ -9,13 +10,16 @@ from app import storm
 from app.connector import ClaimsSystem, ClaimsSystemError
 from app.store.working_store import WorkingStore
 
-# The demo's policyholder, Marisol Vega, whom the role switcher shows.
-POLICY_ID = "HO-3 884120"
+# The demo's policyholders with a phone view, by their role switcher id. Marisol Vega is the approved design's, and
+# Lucia Ibarra (CS-2026-00440) the worked example of a photo request. The others answer only through the demo control.
+POLICY_ID = "HO-3 884120"  # Marisol Vega's
+PHONES = {"policyholder": POLICY_ID, "policyholder-lucia": "HO-3 880380"}
 # The catastrophe desk supervisor, named on every message until a claim is assigned to an adjuster. The name,
 # license number and phone number are made up (555-0100 is a number set aside for fiction).
 ADJUSTER = "Renee Okafor"
 LICENSE = "DEMO-0001"
 PHONE = "(941) 555-0100"
+NOT_SENT = "Demo: this message isn’t really sent, because this policyholder has no phone here. No reply will come."
 
 
 def status(case: dict) -> str:
@@ -46,7 +50,8 @@ def answer(
     if damaged:
         _file(claims, case, livable, photos)
     at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    reply = {"from": "policyholder", "at": at, "paragraphs": _said(damaged, livable, photos)}
+    reply = {"from": "policyholder", "at": at, "paragraphs": _said(damaged, livable, photos),
+             "photos": [photo["name"] for photo in photos]}
     case = {
         **case,
         "answer": {"damaged": damaged, "livable": livable, "photos": photos, "at": at},
@@ -78,8 +83,12 @@ def _said(damaged: bool, livable: bool | None, photos: list[dict]) -> list[str]:
     if not damaged:
         return ["My home has no damage."]
     home = "I can still live there." if livable else "I can’t live there right now."
-    added = f"I added {len(photos)} photo{'' if len(photos) == 1 else 's'}." if photos else "No photos yet."
+    added = _added(len(photos)) if photos else "No photos yet."
     return [f"Yes, my home is damaged. {home}", added]
+
+
+def _added(photos: int) -> str:
+    return f"I added {photos} photo{'' if photos == 1 else 's'}."
 
 
 def _next_steps(case_id: str, damaged: bool) -> list[str]:
@@ -115,12 +124,43 @@ def _from_assistant(at: str, paragraphs: list[str]) -> dict:
 
 
 def request(case: dict, at: str, ask: str, asks_for: str) -> dict:
-    """The case with a new message from the assistant asking for something. Nothing is sent."""
+    """The case with a new message from the assistant asking for something. Nothing is sent, and a message to a
+    policyholder with no phone view says so."""
     about = "claim" if status(case) == "filed" else "case"
-    message = _from_assistant(at, [
+    paragraphs = [
         f"Hi {case['policy']['holder'].split()[0]}, this is the ClaimSurge AI assistant. I’m writing about your "
         f"{about} {case['case_id']}, because something is still needed before an adjuster, a person, can decide.",
         ask,
         _adjuster(),
-    ])
-    return {**case, "messages": [*case["messages"], {**message, "asks_for": asks_for, "link": case["case_id"]}]}
+    ]
+    marked = {}
+    if case["policy_id"] not in PHONES.values():
+        paragraphs.append(NOT_SENT)
+        marked = {"not_sent": True}
+    message = {**_from_assistant(at, paragraphs), "asks_for": asks_for, "link": case["case_id"], **marked}
+    return {**case, "messages": [*case["messages"], message]}
+
+
+def open_request(case: dict) -> dict | None:
+    """The message asking for something that hasn't been answered, or None. The first message isn't one: the answer
+    form answers it."""
+    for message in reversed(case.get("messages", [])):
+        if message["from"] == "policyholder":
+            return None
+        if message.get("asks_for"):
+            return message
+    return None
+
+
+def send_photos(store: WorkingStore, case: dict, photos: list[dict]) -> dict:
+    """Adds the photos the assistant asked for to the policyholder's answer."""
+    at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    reply = {"from": "policyholder", "at": at, "paragraphs": [_added(len(photos))],
+             "photos": [photo["name"] for photo in photos]}
+    case = {
+        **case,
+        "answer": {**case["answer"], "photos": [*case["answer"]["photos"], *photos]},
+        "messages": [*case["messages"], reply],
+    }
+    store.save_case(case)
+    return case
