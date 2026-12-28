@@ -13,6 +13,8 @@ import { ask, Refused, type Case, type Part, type Turn } from './api';
 import { useButtonStyles } from './buttons';
 import { moment } from './format';
 import { WorkingDot } from './labels';
+import { stoppedForToday } from './LimitNotice';
+import { useModelLimit } from './modelLimit';
 import { usePageStyles } from './pageStyles';
 import { SourceLink, sourceOf, type Target } from './sources';
 import { color } from './theme';
@@ -62,6 +64,9 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: color.soft, ...shorthands.borderColor(color.outline) },
   },
   working: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: color.gray },
+  // At the day's limit, the box gives way to why: design.md's status, a dot and words.
+  stopped: { display: 'flex', alignItems: 'baseline', gap: '10px', marginTop: '8px', fontSize: '14px' },
+  dot: { flexShrink: 0, width: '10px', height: '10px', backgroundColor: color.amber, ...shorthands.borderRadius('999px') },
   problem: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '12px' },
   // The design's question box: a soft pill with the field and a round black button.
   box: {
@@ -127,6 +132,7 @@ export function Assistant({
   const styles = useStyles();
   const page = usePageStyles();
   const button = useButtonStyles();
+  const limit = useModelLimit();
   const [question, setQuestion] = useState('');
   const [pending, setPending] = useState('');
   const [failed, setFailed] = useState<{ question: string; why: string; again: boolean }>();
@@ -190,7 +196,7 @@ export function Assistant({
               <li key={turn.id} className={styles.turn} ref={index === turns.length - 1 ? newest : undefined}>
                 <p className={styles.asked}>{turn.question}</p>
                 <Reply turn={turn} found={found} onShow={onShow} />
-                {turn.offer && index === turns.length - 1 && !pending && (
+                {turn.offer && index === turns.length - 1 && !pending && !limit && (
                   <div>
                     <Button className={mergeClasses(button.pill, styles.offer)} onClick={() => send(turn.offer!)}>
                       {turn.offer}
@@ -207,7 +213,7 @@ export function Assistant({
                     <WorkingDot />
                     Reading the claim…
                   </p>
-                ) : (
+                ) : limit ? null : ( // at the day's limit, the message below says why
                   <div className={styles.problem}>
                     <p>{failed!.why}</p>
                     {failed!.again && (
@@ -222,33 +228,40 @@ export function Assistant({
           </ol>
         )}
       </div>
-      <form className={styles.box} onSubmit={submit}>
-        <label htmlFor="ask" className={styles.label}>
-          Ask a question or give an instruction
-        </label>
-        <Input
-          id="ask"
-          className={styles.field}
-          appearance="filled-lighter"
-          placeholder="Ask, or tell the agents what to get"
-          maxLength={500}
-          autoComplete="off"
-          value={question}
-          onChange={(_, data) => setQuestion(data.value)}
-        />
-        <Button type="submit" aria-label="Send" className={styles.send} disabledFocusable={!!pending}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <path
-              d="M8 13V3M3.5 7.5L8 3l4.5 4.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </Button>
-      </form>
+      {limit ? (
+        <p className={styles.stopped}>
+          <span className={styles.dot} aria-hidden="true" />
+          <span>{stoppedForToday(limit)}</span>
+        </p>
+      ) : (
+        <form className={styles.box} onSubmit={submit}>
+          <label htmlFor="ask" className={styles.label}>
+            Ask a question or give an instruction
+          </label>
+          <Input
+            id="ask"
+            className={styles.field}
+            appearance="filled-lighter"
+            placeholder="Ask, or tell the agents what to get"
+            maxLength={500}
+            autoComplete="off"
+            value={question}
+            onChange={(_, data) => setQuestion(data.value)}
+          />
+          <Button type="submit" aria-label="Send" className={styles.send} disabledFocusable={!!pending}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 13V3M3.5 7.5L8 3l4.5 4.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </Button>
+        </form>
+      )}
     </section>
   );
 }

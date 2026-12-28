@@ -31,19 +31,31 @@ def prepared() -> dict[str, dict]:
 
 def can_open(case: dict, record: dict | None) -> bool:
     """True when there is prepared work for the case and it has none of its own to lose: no answer yet, or a claim
-    the agents haven't checked, with no decision on it. `record` is the claim in the claims system."""
+    the agents haven't checked, with no decision on it and nothing the adjuster's assistant had the agents do.
+    `record` is the claim in the claims system."""
     if case["case_id"] not in prepared() or case.get("prepared_earlier"):
         return False
     status = policyholder.status(case)
-    if status == "closed" or (record and record["decisions"]):
+    if status == "closed" or (record and record["decisions"]) or _done_for_the_adjuster(case):
         return False
     return status == "open" or not claim_queue.checked(case)
 
 
+def _done_for_the_adjuster(case: dict) -> bool:
+    """True when the adjuster's assistant had the agents read, write or record something on the case."""
+    return any(
+        entry.get("requested_by")
+        and (entry["agent"] in ("evidence", "policyholder_assistant") or entry.get("action") == "record_order")
+        for entry in case.get("agent_log", [])
+    )
+
+
 def with_work(case: dict) -> dict:
-    """The case as the prepared agents left it."""
+    """The case as the prepared agents left it. What the adjuster asked its assistant stays in the log."""
     saved = prepared()[case["case_id"]]
-    return {**case, **{key: saved[key] for key in WORK}, "prepared_earlier": saved["prepared_at"]}
+    asked = [entry for entry in case.get("agent_log", []) if entry.get("requested_by")]
+    return {**case, **{key: saved[key] for key in WORK}, "agent_log": [*saved["agent_log"], *asked],
+            "prepared_earlier": saved["prepared_at"]}
 
 
 def open_on(claims: ClaimsSystem, store: WorkingStore, case: dict) -> None:

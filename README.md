@@ -24,6 +24,7 @@
 > The desk adjuster opens only the claims assigned to her, for 30 days, and every open and refusal is logged. To see a refusal, end the address with `#CS-2026-01001`, a case that isn't hers.
 > A Results page shows adjuster minutes for today's path (132, assumed) and with ClaimSurge (33, projected), the minutes timed in the demo, model cost from the agents' log, an adjustable projection to 180,000 claims, the image test (59 of 60 readings matched) and the adjuster's corrections, kept as test cases.
 > The demo has safeguards: every button that changes something needs the header saying who is acting, three claims the same agents prepared earlier can be opened, labeled as such, if a live run is slow or fails, and the app stops its agents at $0.50 of model use a day ([screenshots](docs/screenshots/task-18/)).
+> The adjuster can ask about the open claim and tell the agents what to get, from an assistant that answers from the claim's records with each fact's source and can't decide or pay. It handled 29 of 30 made-up test questions as expected, after two sentences of its instructions were changed on seeing the first results ([both runs and every miss](docs/evaluation/assistant-questions.md); `python -m tests.model.ask_questions` re-runs them, under $0.01).
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
 
@@ -64,6 +65,10 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 **The adjuster decides from a prepared package.** A claim opens on what there is to decide and where its amount comes from, then what must be true, each piece of evidence with a link to its source, and what the agents did. The adjuster approves, changes the amount with a reason, or sends it back. A home that can't be lived in gets its living-expense advance as a decision of its own, and no agent can approve, deny or pay.
 
 ![The decision view: a living-expense advance with Approve, Change amount and Send back, and its repair payment as a separate decision](docs/screenshots/task-14b/desktop-approve-1-action.jpg)
+
+**The adjuster can ask about a claim.** Beside the decision, a question box answers from the open claim's policy, checklist, evidence, messages and agents' log, with a link to each fact's source. It can ask the policyholder for a photo, have the evidence read again or request a visit, each logged as an agent's decision at the adjuster's request. It can't approve, deny or pay, and won't look at other claims or the investigator's notes.
+
+<img src="docs/screenshots/task-16/phone-conversation.jpg" width="300" alt="The question box: answers with source links, a question the records can't answer, and a request for a photo">
 
 **The insurer keeps its own claims system.** Claims, decisions, their documents and payment requests are written to it through one connector, and appear on its own screen without anyone typing them in. It is a stand-in here.
 
@@ -107,7 +112,7 @@ Then open http://localhost:8000. This is local mode: there is no sign-in, and on
 
 A local run keeps its made-up data in memory, so every screen works without Azure and nothing in Azure is read or written. Everything starts over when you stop it.
 
-The one exception is the agents, which the policyholder's phone view and the supervisor's demo control start. With Azure set up in this folder (`azd env refresh` and `azd auth login`), a local run connects to them: a claim costs about $0.001 to $0.002, and playing all the sample answers about $0.013, in about a minute and a half. Without Azure, nothing is sent to the agents and the control says they aren't connected.
+The one exception is the agents, which the policyholder's phone view, the supervisor's demo control and the adjuster's question box start. With Azure set up in this folder (`azd env refresh` and `azd auth login`), a local run connects to them: a claim costs about $0.001 to $0.002, and playing all the sample answers about $0.013, in about a minute and a half. Without Azure, nothing is sent to the agents and the control says they aren't connected.
 
 The claims prepared earlier (`data\prepared-claims.json`) are the agents' real runs, made with `.venv\Scripts\python.exe scripts\prepare_claims.py` for about $0.0025. A fast check says when the file is out of date.
 
@@ -156,6 +161,7 @@ This is a demo. These are simulated or left for later:
 - One sign-in guards the hosted copy, for invited people; the tenant's Global Administrators can always get in. Real sign-in for each adjuster is a later phase.
 - Sending a claim back records the adjuster's reason. The agents don't act on it yet.
 - There is no deny button: version one approves, changes an amount or sends back.
+- The adjuster's assistant can put a question to the policyholder, but in the demo they can reply only with photos, or by phone. The policyholder can't ask the assistant questions yet.
 - The adjuster minutes on the Results page are assumed for both paths. The demo's own timing is someone deciding made-up claims, not a real review.
 
 <!-- Add each new gap here as it is found. -->

@@ -321,6 +321,7 @@ export async function ask(caseId: string, question: string): Promise<{ case: Cas
     headers: { 'Content-Type': 'application/json', 'x-claimsurge-person': person },
     body: JSON.stringify({ question }),
   });
+  noteModelLimit(response); // so the box says when the agents have stopped for today
   if (response.ok) return response.json();
   // A sentence saying why, with nothing to try again, unless the assistant just gave no answer.
   const why = (await response.json().catch(() => null))?.detail;

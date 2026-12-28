@@ -10,7 +10,7 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from app import access, assistant_records, checklist, claim_run, policyholder
+from app import access, assistant_records, checklist, claim_run, model_use, policyholder
 from app.agents.cost import total_usage, usage_log
 from app.assistant_records import CHECKLIST, LOG
 from app.checklist import THREAD
@@ -39,6 +39,10 @@ NOTHING_DONE = "Nothing was done. Please ask again, or check what the agents did
 
 class NoAnswer(Exception):
     """The assistant gave no answer. It is logged, never guessed."""
+
+
+class Stopped(Exception):
+    """The day's limit on model use is reached (capability 11). The log says so."""
 
 
 class Reset(Exception):
@@ -165,16 +169,20 @@ class _Requested(claim_run._Run):
 async def ask(case_id: str, store: WorkingStore, team: "Team", work: Work, who: dict, question: str,
               view: Callable[[dict], dict], now: datetime) -> dict:
     """Answers `question` from `who`, the adjuster, and returns what it adds to the claim's conversation. `view` gives
-    the claim's payments and decisions from the claims system. Raises NoAnswer, or Reset."""
+    the claim's payments and decisions from the claims system. Raises NoAnswer, Stopped or Reset."""
     from app.agents.adjuster_assistant import Reply, question_message  # on first use: loading Agent Framework is slow
 
     start = time.perf_counter()
     run = _Requested(case_id, store, team, work, who["name"], question, view)
+    if run.stopped_at_limit():
+        raise Stopped
     history = run.case().get("conversation", [])[-HISTORY:]
-    reply, outcome = None, "Answered"
+    reply, outcome, cut_short = None, "Answered", False
     try:
         message = question_message(case_id, who["name"], question, history)
         reply = Reply.model_validate_json(await team.adjuster.run(message, run.tools(), run.calls))
+    except model_use.LimitReached:  # the limit came up part way: what it spent is logged, and why it stopped
+        cut_short, outcome = True, "No answer: the day’s limit on model use was reached."
     except Exception as problem:  # a failed call or a wrongly formed answer: logged, never guessed
         outcome = f"No answer: {type(problem).__name__}: {problem}"[:600]
     run.case()  # raises Reset when the demo was reset meanwhile
@@ -182,6 +190,9 @@ async def ask(case_id: str, store: WorkingStore, team: "Team", work: Work, who: 
     if reply:
         shown, outcome = checked(reply, run.seen, any(action["done"] for action in run.actions))
     run.answer_step(shown and shown["kind"], outcome)
+    if cut_short:
+        run.stopped_at_limit()
+        raise Stopped
     if shown is None:
         raise NoAnswer
     if (refused := REFUSED.get(shown["kind"])) and refused[1]:

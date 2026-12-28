@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app import access, assistant_run, decisions
+from app import access, assistant_run, decisions, model_use
 from app.api.cases import acting_as, agent_team, case_view, working_store
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem
@@ -49,6 +49,8 @@ async def ask(
         )
     except assistant_run.NoAnswer:
         raise HTTPException(502, "The assistant gave no answer.")
+    except assistant_run.Stopped:
+        raise HTTPException(429, model_use.STOPPED)
     except assistant_run.Reset:
         raise HTTPException(409, "The demo was reset while the assistant was working.")
     return {"case": case_view(case_id, request, claims, store), "changed": bool(turn["actions"])}

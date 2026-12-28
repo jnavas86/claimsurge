@@ -83,7 +83,8 @@ def test_at_the_daily_limit_every_screen_says_why(page, stormed, size):
     url, app = stormed
     app.state.model_use.add(model_use.DAILY_LIMIT_USD)
     page.goto(url)
-    notice = page.get_by_text("The AI agents have stopped for today: this demo spends at most $0.50 a day")
+    # The banner's own words: the adjuster's question box says the first part too.
+    notice = page.get_by_text("They start again at midnight UTC. Claims already checked, or prepared earlier,")
     expect(notice).to_be_visible()
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "limit-adjuster", full_page=False)

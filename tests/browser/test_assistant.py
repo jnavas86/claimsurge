@@ -13,7 +13,7 @@ import pytest
 import uvicorn
 from playwright.sync_api import expect
 
-from app import cases, sample_data
+from app import cases, model_use, sample_data
 from app.agents import team
 from app.agents.adjuster_assistant import Part, Reply
 from app.agents.policyholder_assistant import Written
@@ -127,6 +127,7 @@ def chat():
         run(fill_checklist(case_id, store, Benchmarked()))
     assistant = Answering()
     app = create_app(True, claims=claims, store=store)
+    assistant.app = app  # so a check can bring the day's limit on model use
     agents = team.Team(ScriptedCoordinator(), Reading(), Writer(), assistant)
     app.dependency_overrides[agent_team] = lambda: agents
     port = free_port()
@@ -231,6 +232,26 @@ def test_what_she_sent_is_reported_back(page, chat, size):
     page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth)")
     assert page.evaluate(DESIGN_PROBLEMS) == []
     conversation_shot(page, size, "conversation-reported-back")
+
+
+def test_at_the_days_limit_the_box_says_the_agents_have_stopped(page, chat, size):
+    url, _, assistant = chat
+    open_case(page, url, MARISOL)
+    assistant.app.state.model_use.add(model_use.DAILY_LIMIT_USD)
+
+    ask(page, "Does her policy cover living expenses?")
+
+    stopped = ("The AI agents have stopped for today: this demo spends at most $0.50 a day on AI models. They start "
+               "again at midnight UTC.")
+    expect(box(page)).to_contain_text(stopped)
+    expect(question_field(page)).to_have_count(0)
+    expect(box(page)).not_to_contain_text("gave no answer")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    conversation_shot(page, size, "conversation-stopped")
+
+    page.reload()  # the claim says so as soon as it opens
+    expect(box(page)).to_contain_text(stopped)
+    assert assistant.asked == []
 
 
 def test_no_answer_says_so_with_a_way_out(page, chat, size):
