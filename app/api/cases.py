@@ -5,7 +5,7 @@ from functools import cache
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
-from app import access, assistant_run, case_records, cases, claim_queue, decisions, photos, prepared, storm
+from app import access, assistant_run, case_records, cases, claim_queue, claim_run, decisions, photos, prepared, storm
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem, imagery
 from app.settings import azure_credential
@@ -178,6 +178,8 @@ def case_view(case_id: str, request: Request, claims: ClaimsSystem, store: Worki
         "now": case_records.now_doing(case) if working else None,
         **decisions.view(case, record),
         **{key: shown[key] for key in ("status", "group", "urgency", "evidence")},
+        "filed_at": record["filed_at"] if record else None,
+        "askable": claim_run.askable(case),
         "conversation": assistant_run.conversation(case),
     }
 

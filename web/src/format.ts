@@ -17,3 +17,5 @@ export const messageTime = (time: string) =>
     : moment(time);
 
 export const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+export const initials = (name: string) => name.split(' ').map((part) => part[0]).join('');

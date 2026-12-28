@@ -8,7 +8,7 @@ Approved by Jose on December 23, 2026. Every screen follows this file. Use the `
 
 | File | What it is |
 | --- | --- |
-| `decision-view.png` | The adjuster's decision view, approved. Match it |
+| `decision-view.png` | The adjuster's decision view, approved. Match it. For the assistant and the claim history, the sections below replace what it shows |
 | `design-tokens.png` | Colors, type and parts on one sheet |
 | `decision-view.reference.html` | The markup of the approved design, with every style written inline. Read it for exact values. It is a design reference, not app code, and it does not run by itself |
 
@@ -57,7 +57,7 @@ Body line height is 1.55. Headings are sentence case. Nothing is set in capitals
 - Spacing in steps of 8. Use 56 between sections and 64 between the two columns.
 - Page padding: 48 at the sides, 48 above, 72 below. At phone width (600 or less), 24 at the sides, in the top bar too. Content is at most 1280 wide.
 - Corners: full (999) for buttons, chips and the question box. 20 for panels and message bubbles. 16 for images.
-- Lines: 1 px hairlines between rows only. Never a border around a box.
+- Lines: 1 px hairlines between rows only. Never a border around a box, except the assistant's card, its question field and outline buttons (1 px `#D4D4D8`). The claim history's marks are joined by a 1 px hairline.
 - No shadows.
 
 ## Parts
@@ -73,16 +73,44 @@ Body line height is 1.55. Headings are sentence case. Nothing is set in capitals
 
 ## Layout
 
-- Two columns on a wide screen: the main column for the decision, the checklist and the evidence; a narrower column for the assistant and the agents' log.
+- Two columns on a wide screen: the main column for the decision, the checklist and the evidence; a narrower column for the assistant's card and the claim history.
 - On a narrow screen the second column moves below the first. Nothing scrolls sideways.
 - The policyholder view is a single column at phone width, using the same parts.
+
+## The assistant's card
+
+Jose's change from his try-out on December 28 (task 16b).
+
+- One card holds the whole assistant: 1 px outline `#D4D4D8`, corner radius 20, padding 24, white. No shadow, and no second soft panel.
+- Header: a 32 px agent mark (the claim history's), then the title "Ask the assistant" (20, medium), then one gray line: "It answers from this claim's records and can ask the agents to get more. It can't approve, deny or pay."
+- Under the header, three starter questions as outline pill buttons (1 px `#D4D4D8`, at least 44 tall, 13 medium): "Why this amount?", "What is still missing?" and "Ask her for a photo", with the policyholder's first name in place of "her" where the claim has one. Pressing one sends it. A starter that makes no sense for the claim's state is hidden. They stay after the conversation starts.
+- The question field: white, 1 px outline `#D4D4D8`, a pill, with the black round send button inside it.
+- Messages and source links are as in "Parts".
+
+## Claim history
+
+It replaces "What the agents did" and the separate list of decisions (task 16b).
+
+- Title "Claim history", with the agents' total time and model cost at the right ("Agents: 27 seconds · $0.0018") and one gray line under it: "Everything that happened on this claim, in order: rules, agents and people."
+- One timeline, oldest first, joined by a 1 px `#ECECEE` line through the marks. Each row: a 28 px round mark, the actor's name (14, medium), at the right a 12 px gray tag with the kind and the time ("Agent · 10:51 PM"), then the text (14, gray) with its "Why:" where there is one.
+- It holds: the case being opened, what the policyholder did (confirmed, sent photos), every rule and agent step in the log, requests waiting for the supervisor, the adjuster's questions to the assistant, the adjuster's decisions, and each write to the claims system with its blue source link.
+- An adjuster's decision is the one row whose text is ink and medium weight. Nothing else is emphasized.
+
+Marks are simple inline line shapes, with no emoji and no product logos. They're decoration for screen readers: the tag says the kind in words.
+
+| Who | Mark |
+| --- | --- |
+| Agent | White circle, 1.5 px ink outline, a four-point spark inside: `M7 1.5L8.3 5.7L12.5 7L8.3 8.3L7 12.5L5.7 8.3L1.5 7L5.7 5.7Z` on a 14 by 14 box, stroke ink 1.3, no fill. The assistant's 32 px header mark is the same shape |
+| Rule | White circle, 1 px `#D4D4D8` outline, a gray check (`#6B6F76`) |
+| Policyholder | Circle filled `#F6F6F7`, their initials in ink |
+| Adjuster, supervisor and SIU investigator | Circle filled ink, white initials, like the role button at the top right |
 
 ## States every screen needs
 
 - **Loading:** soft gray blocks in the shape of the content.
 - **Empty:** one gray sentence saying what will appear and what causes it. No illustration.
 - **Error:** one sentence in ink saying what went wrong and one action to fix it.
-- **Agent is working:** the newest row of the log shows a gently pulsing dot and what the agent is doing now. Rows appear one at a time as steps finish.
+- **Agent is working:** the newest row of the claim history shows what the agent is doing now, with a gently pulsing dot in place of its mark's content. Rows appear one at a time as steps finish.
 
 ## Accessibility
 

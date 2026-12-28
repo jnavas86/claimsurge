@@ -86,6 +86,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 14b | Decisions and write-back | First | Dec 30 | done |
 | 15 | Access limited to assigned claims | First | Dec 30 | done |
 | 16 | Adjuster assistant | First | Dec 30 | done |
+| 16b | Assistant card and claim history | First | Dec 30 | done |
 | 17 | Results view | First | Dec 30 | done |
 | 18 | Demo safeguards | First | Dec 30 | done |
 | 18b | Keep-awake test (switch off after Jan 6, in task 29) | Hosted | Jan 1 | done |
@@ -272,6 +273,15 @@ Closed on December 25, 2026, without a separate session. Task 3a showed that edi
 - **Build:** a question box in the decision view. The assistant answers by calling tools that read the open claim's policy, checklist, evidence, messages and log, and shows the source of each fact. It can carry out a request within the agents' limits. It refuses to decide, and refuses questions about other claims or SIU notes.
 - **Done when:** the adjuster criteria of capability 14 pass, and at least 27 of the 30 test questions are handled correctly, with every miss listed.
 - **Not in this task:** the policyholder's open questions (task 21).
+
+### Task 16b: Assistant card and claim history
+
+Jose's change from his try-out on December 28: the assistant was hard to tell apart from the rest of the page, and "What the agents did" should read as the claim's history. No capability changes: the same information, shown differently.
+
+- **Read:** spec capabilities 6, 13 and 14, `docs/design/design.md` ("The assistant's card" and "Claim history").
+- **Build:** the whole assistant in one outlined card, with three starter questions; one claim history, oldest first, in place of "What the agents did" and the list of decisions.
+- **Done when:** both match `design.md`, the history shows everything listed there, steps still appear as they happen (task 12b), nothing new is logged or decided, and the earlier checks pass. Screenshots of Lucia Ibarra's claim after her photos and a decision, and of a claim mid-run, at phone and desktop size, in `docs/screenshots/task-16b`. The data one claim visit sends is measured before and after.
+- **Not in this task:** the Your claims screen (task 22's), apart from one change: once task 22 is merged and Jose says so, update from `main` and rename its "What the agents did" heading and sentence to match the claim history. Nothing else on that screen. Deploying.
 
 ### Task 17: Results view
 

@@ -1,11 +1,10 @@
 import { makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@fluentui/react-components';
 import { useState } from 'react';
-import { AgentLog, LogLoading } from './AgentLog';
 import { getCase, type Case } from './api';
 import { Assistant, AssistantLoading } from './Assistant';
+import { ClaimHistory, HistoryLoading } from './ClaimHistory';
 import { useDecisionClock } from './decisionClock';
 import { DecisionPanel } from './DecisionPanel';
-import { Decisions } from './Decisions';
 import { EvidenceRecords } from './EvidenceRecords';
 import { EvidenceStatus, UrgencyLabel } from './labels';
 import { useLinkStyles } from './links';
@@ -19,7 +18,7 @@ import { WhatMustBeTrue } from './WhatMustBeTrue';
 
 const useStyles = makeStyles({
   column: { gap: '56px' },
-  // The second column: the question box, then what the agents did.
+  // The second column: the assistant's card, then the claim's history.
   aside: { gap: '56px' },
   top: { display: 'flex', flexDirection: 'column', gap: '28px' },
   heading: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '10px' },
@@ -49,7 +48,7 @@ const useStyles = makeStyles({
 const RECORDS: Target[] = ['policy', 'storm', 'estimate', 'messages', 'statement', 'files'];
 
 /** The adjuster's decision view: what there is to decide, what must be true, the evidence with its sources, the
- * decisions made, the question box and what the agents did. Only the decision panel decides anything. */
+ * assistant and the claim's history. Only the decision panel decides anything. */
 export function CaseView({ caseId, onDecided }: { caseId: string; onDecided: () => void }) {
   const styles = useStyles();
   const page = usePageStyles();
@@ -102,7 +101,6 @@ export function CaseView({ caseId, onDecided }: { caseId: string; onDecided: () 
         </div>
         {found && (
           <>
-            <Decisions decisions={found.decisions} />
             {found.checklist && found.status !== 'closed' && (
               <WhatMustBeTrue found={found} list={found.checklist} onShow={show} />
             )}
@@ -115,12 +113,12 @@ export function CaseView({ caseId, onDecided }: { caseId: string; onDecided: () 
           {found ? (
             <>
               <Assistant key={found.case_id} found={found} onShow={show} onAnswer={answered} />
-              <AgentLog steps={found.steps} now={found.now} />
+              <ClaimHistory found={found} />
             </>
           ) : (
             <>
               <AssistantLoading />
-              <LogLoading />
+              <HistoryLoading />
             </>
           )}
         </aside>
