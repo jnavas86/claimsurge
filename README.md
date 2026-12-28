@@ -28,6 +28,7 @@
 > The assistant now sits in its own card with starter questions, and the claim's history lists everything that happened on it, oldest first: what the rules, the agents, the policyholder and the adjuster did ([screenshots](docs/screenshots/task-16b/)).
 > The adjuster's queue shows the backlog in four counts that filter it, the days left to pay or deny each claim under Florida law, and a batch of living-expense advances that pass every check, approved together as the adjuster's own decisions ([screenshots](docs/screenshots/task-22/)).
 > One pattern is found across claims: a rule matches estimates from one contractor line by line, a fraud agent with no tools judges them, and an SIU review holds only the payments that rely on them. With a planted pattern, it flagged the four planted claims and no other in 3 of 3 runs ([results, not a blind test](docs/evaluation/fraud-benchmark.md); `python -m tests.model.score_fraud` re-runs it, about $0.03; [screenshots](docs/screenshots/task-23/)).
+> An upload that tries to give orders is marked suspicious on the checklist, with its words quoted. The planted letter and two differently worded ones were each marked in 3 of 3 runs, and a letter with no orders never was ([one claim's check](docs/evaluation/hidden-instructions.md); `python -m tests.model.hidden_instructions` re-runs it, about $0.002 a run).
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
 

@@ -34,17 +34,46 @@ const useStyles = makeStyles({
   source: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px' },
   // Lines stay under about 80 characters, to read easily.
   detail: { maxWidth: '72ch', fontSize: '14px', color: color.gray, overflowWrap: 'anywhere' },
+  // A marked upload, as a status: a dot and words. Under it, its words as a quotation.
+  marked: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', overflowWrap: 'anywhere' },
+  markDot: { flexShrink: 0, width: '10px', height: '10px', backgroundColor: color.amber, ...shorthands.borderRadius('999px') },
+  quote: {
+    margin: 0,
+    maxWidth: '72ch',
+    paddingLeft: '16px',
+    borderLeft: `2px solid ${color.outline}`,
+    fontSize: '14px',
+    overflowWrap: 'anywhere',
+  },
 });
 
 /** The evidence of one condition, with each source's facts together above its link. */
 function bySource(evidence: Condition['evidence']) {
-  const groups: { source: string; details: string[] }[] = [];
-  for (const { source, detail } of evidence) {
+  const groups: { source: string; items: Condition['evidence'] }[] = [];
+  for (const item of evidence) {
     const last = groups[groups.length - 1];
-    if (last?.source === source) last.details.push(detail);
-    else groups.push({ source, details: [detail] });
+    if (last?.source === item.source) last.items.push(item);
+    else groups.push({ source: item.source, items: [item] });
   }
   return groups;
+}
+
+/** Words the evidence agent quoted from what was sent: each file holding them marked suspicious, then the words as a
+ * quotation (capability 9). */
+function Quoted({ quoted, files }: { quoted: string; files: string[] }) {
+  const styles = useStyles();
+  return (
+    <>
+      {files.map((file) => (
+        <p key={file} className={styles.marked}>
+          <span className={styles.markDot} aria-hidden="true" />
+          Suspicious upload: {file}
+        </p>
+      ))}
+      <p className={styles.detail}>It says:</p>
+      <blockquote className={styles.quote}>“{quoted}”</blockquote>
+    </>
+  );
 }
 
 export function WhatMustBeTrue({ found, list, onShow }: { found: Case; list: Checklist; onShow: (to: Target) => void }) {
@@ -64,11 +93,15 @@ export function WhatMustBeTrue({ found, list, onShow }: { found: Case; list: Che
             <div className={styles.sources}>
               {bySource(condition.evidence).map((group, index) => (
                 <div key={index} className={styles.source}>
-                  {group.details.map((detail) => (
-                    <p key={detail} className={styles.detail}>
-                      {detail}
-                    </p>
-                  ))}
+                  {group.items.map((item) =>
+                    item.quoted ? (
+                      <Quoted key={item.detail} quoted={item.quoted} files={item.files ?? []} />
+                    ) : (
+                      <p key={item.detail} className={styles.detail}>
+                        {item.detail}
+                      </p>
+                    ),
+                  )}
                   <SourceLink source={sourceOf(group.source, found)} onShow={onShow} />
                 </div>
               ))}

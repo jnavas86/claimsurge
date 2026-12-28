@@ -91,7 +91,8 @@ export type Condition = {
   id: string;
   title: string;
   status: ConditionStatus;
-  evidence: { source: string; detail: string }[];
+  // Where the evidence agent quoted words from: those words, and the uploaded files that hold them.
+  evidence: { source: string; detail: string; quoted?: string; files?: string[] }[];
 };
 export type Checklist = {
   conditions: Condition[];
