@@ -287,10 +287,6 @@ def test_a_claim_counts_60_days_from_when_the_insurer_was_told(stormed):
     assert sorted(case_id for case_id, line in lines.items() if (line["days_left"] or 99) <= 10) == [
         "CS-2026-00437", "CS-2026-00447", "CS-2026-00448"]
     assert lines[NOT_REACHED]["days_left"] is None, "no claim, so no clock"
-    # Among claims as urgent and as ready, the one the insurer was told of first comes first.
-    queue = client.get("/api/cases").json()
-    ready = [line["days_left"] for line in queue if line["group"] == "ready" and line["urgency"] == "Standard"]
-    assert ready == sorted(ready)
     assert [claim["claim_id"] for claim in claims.claims() if "notice_received" not in claim] == [MARISOL]
 
 

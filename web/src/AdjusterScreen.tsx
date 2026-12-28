@@ -28,6 +28,7 @@ const PARTS: { group: CaseLine['group']; title: string }[] = [
 const URGENCY: Urgency[] = ['Destroyed', 'Unlivable', 'Standard'];
 // Claims with no clock running go last. The sort keeps the queue's order among those with the same number.
 const daysFirst = (line: CaseLine) => line.days_left ?? Number.MAX_SAFE_INTEGER;
+const uncounted = (claims: number) => (claims === 1 ? '1 is a claim that isn’t' : `${claims} are claims that aren’t`);
 
 const useStyles = makeStyles({
   gray: { color: color.gray },
@@ -126,6 +127,9 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
   const together = cases?.filter(inBatch) ?? [];
   const shown = (filter ? cases?.filter((line) => line.count === filter) : cases) ?? [];
   const clocks = cases?.some((line) => line.days_left !== null);
+  // The four numbers leave out claims that aren't ready and have nothing open with the policyholder.
+  const openCases = (cases?.length ?? 0) - closed;
+  const counted = cases?.filter((line) => line.count).length ?? 0;
 
   // A case opens at its top, and going back returns to the same place in the list.
   useEffect(() => {
@@ -158,7 +162,9 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
             ) : cases.length ? (
               <>
                 <p className={styles.gray}>
-                  {cases.length - closed} cases are open for {cases[0].storm}.
+                  {openCases} cases are open for {cases[0].storm}.
+                  {openCases > counted &&
+                    ` The numbers below cover ${counted}; the other ${uncounted(openCases - counted)} ready yet.`}
                   {closed > 0 && ` ${closed} closed with no damage.`}
                 </p>
                 {run.running && (
@@ -189,7 +195,10 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
                 )}
                 {clocks && (
                   <div className={styles.deadline}>
-                    <DeadlineNote />
+                    <p className={styles.gray}>
+                      Notice dates on simulated claims are made up, as if the policyholder told the insurer earlier, to
+                      show how the deadline works.
+                    </p>
                     <SortBy byDays={byDays} onChange={setByDays} />
                   </div>
                 )}
@@ -213,6 +222,7 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
           <aside className={page.side}>
             <h2 className={page.section}>What the agents did</h2>
             <p className={page.empty}>Open a claim to see each step the agents take on it, as they take it.</p>
+            {clocks && <DeadlineNote />}
             {offered.length > 0 && <Prepared lines={offered} onOpened={changed} />}
           </aside>
         </>

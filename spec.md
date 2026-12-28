@@ -159,6 +159,8 @@ Drone flights and visits are simulated requests. Photo requests to the policyhol
   - *Sent back:* the adjuster sent a payment back, and nothing else is waiting.
   - *Decided:* the repair or the policy limit is approved, and nothing else is waiting.
   - *Waiting on the policyholder:* none of the above, and the policyholder hasn’t answered the first message or a later request.
+
+  The line under the title says how many open claims are in none of them, so the numbers agree.
 - **Given** the counts, **when** the adjuster selects one, **then** the list shows only those claims. Selecting it again shows all.
 - **Given** a filed claim that isn’t decided, **when** it is listed, **then** it shows the days left to pay or deny it: 60 days from when the insurer received notice of the claim ([Florida Statutes 627.70131(7)(a)](https://m.flsenate.gov/statutes/627.70131), with the link on the screen). A claim with 10 days or fewer is marked, and one past the 60 days says so.
 - **Given** the list, **when** the adjuster sorts by days left, **then** the claims with the fewest days come first.

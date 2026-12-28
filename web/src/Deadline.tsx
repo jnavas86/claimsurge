@@ -1,5 +1,6 @@
 import { makeStyles, mergeClasses, shorthands } from '@fluentui/react-components';
 import { useLinkStyles } from './links';
+import { usePageStyles } from './pageStyles';
 import { color } from './theme';
 
 const STATUTE = 'https://m.flsenate.gov/statutes/627.70131';
@@ -9,8 +10,9 @@ const useStyles = makeStyles({
   days: { display: 'inline-flex', alignItems: 'center', gap: '10px', fontVariantNumeric: 'tabular-nums' },
   close: { color: color.ink, fontWeight: 500 },
   dot: { flexShrink: 0, width: '10px', height: '10px', ...shorthands.borderRadius('999px'), backgroundColor: color.red },
-  note: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', fontSize: '13px', color: color.gray },
-  madeUp: { fontSize: '14px' },
+  note: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', marginTop: '48px', color: color.gray },
+  title: { color: color.ink, marginBottom: '8px' },
+  modeled: { fontSize: '13px' },
 });
 
 /** The days left to pay or deny a claim, marked in its last days. */
@@ -28,25 +30,25 @@ export function DaysLeft({ days }: { days: number }) {
   );
 }
 
-/** What the days count, what isn't modeled, and that the simulated claims' notice dates are made up. */
+/** What the days count, under which law, and what isn't modeled. */
 export function DeadlineNote() {
   const styles = useStyles();
+  const page = usePageStyles();
   const link = useLinkStyles();
   return (
-    <div className={styles.note}>
-      <p>
-        Days left count down the 60 days an insurer has to pay or deny a claim, from when it received notice of it.
+    <section className={styles.note} aria-labelledby="deadline-title">
+      <h2 id="deadline-title" className={mergeClasses(page.section, styles.title)}>
+        Days left to pay or deny
+      </h2>
+      <p>60 days from when the insurer received notice of the claim.</p>
+      <a className={link.source} href={STATUTE} target="_blank" rel="noreferrer">
+        Florida Statutes 627.70131(7)(a) →
+      </a>
+      <p className={styles.modeled}>
         Not modeled: up to 30 more days that regulators can order in a declared emergency; pauses during mediation or
         other dispute resolution, and while a policyholder is late with requested information; and the excuse for a
         policyholder’s fraud or lack of cooperation.
       </p>
-      <a className={link.source} href={STATUTE} target="_blank" rel="noreferrer">
-        Florida Statutes 627.70131(7)(a) →
-      </a>
-      <p className={styles.madeUp}>
-        Notice dates on simulated claims are made up, as if the policyholder told the insurer earlier, to show how the
-        deadline works.
-      </p>
-    </div>
+    </section>
   );
 }

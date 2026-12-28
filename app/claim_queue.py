@@ -71,19 +71,15 @@ def line(case: dict, record: dict | None = None) -> dict:
 
 def lines(cases: list[dict], records: dict[str, dict] | None = None, now: datetime | None = None) -> list[dict]:
     """Every case's line, in queue order, with the count it's in and, with the app's clock (`now`), the days left to
-    pay or deny it. Among claims as urgent as each other, the one the insurer was told of first comes first. `records`
-    are the claims system's claims, by claim number."""
+    pay or deny it. Among claims as urgent as each other, the longest waiting comes first. `records` are the claims
+    system's claims, by claim number."""
     records = records or {}
 
     def order(pair):
         case, shown = pair
         urgency = URGENCY.index(shown["urgency"]) if shown["urgency"] else len(URGENCY)
-        since = ("", "")
-        if shown["group"] != "no_claim":
-            record, answered = records.get(case["case_id"]), case["answer"]["at"]
-            told = deadline.notice_day(record) if record else deadline.day(answered)
-            since = (told.isoformat(), answered)
-        return GROUPS.index(shown["group"]), urgency, since, shown["case_id"]
+        waiting_since = "" if shown["group"] == "no_claim" else case["answer"]["at"]
+        return GROUPS.index(shown["group"]), urgency, waiting_since, shown["case_id"]
 
     shown = ((case, _listed(case, records.get(case["case_id"]), now)) for case in cases)
     return [each for _, each in sorted(shown, key=order)]

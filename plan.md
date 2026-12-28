@@ -85,13 +85,13 @@ Update this table at the end of every session. Status is one of: not started, in
 | 14a | Decision view, read-only | First | Dec 30 | done |
 | 14b | Decisions and write-back | First | Dec 30 | done |
 | 15 | Access limited to assigned claims | First | Dec 30 | done |
-| 16 | Adjuster assistant | First | Dec 30 | waiting for approval |
+| 16 | Adjuster assistant | First | Dec 30 | done |
 | 17 | Results view | First | Dec 30 | done |
 | 18 | Demo safeguards | First | Dec 30 | done |
 | 19 | Final check of the hosted copy | Hosted | Jan 1 | not started |
 | 20 | Demo run by someone else | Hosted | Jan 1 | not started |
 | 21 | Policyholder assistant answers open questions | Second | Jan 3 | not started |
-| 22 | The adjuster's queue | Second | Jan 3 | in progress |
+| 22 | The adjuster's queue | Second | Jan 3 | waiting for approval |
 | 23 | Fraud flag and the SIU hold | Second | Jan 3 | not started |
 | 24 | Guided tour | Second | Jan 3 | not started |
 | 25 | Hidden instructions in an upload | Second | Jan 3 | not started |

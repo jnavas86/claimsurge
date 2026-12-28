@@ -1,5 +1,5 @@
 import { Button, makeStyles, mergeClasses, shorthands } from '@fluentui/react-components';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { approveBatch, type CaseLine, Refused } from './api';
 import { useButtonStyles } from './buttons';
 import { DaysLeft } from './Deadline';
@@ -40,6 +40,7 @@ const useStyles = makeStyles({
   },
   check: { display: 'inline-flex', alignItems: 'center', gap: '8px' },
   dot: { flexShrink: 0, width: '10px', height: '10px', ...shorthands.borderRadius('999px'), backgroundColor: color.green },
+  unsure: { backgroundColor: color.amber },
   hidden: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' },
   actions: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' },
   removed: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '16px', color: color.gray },
@@ -71,6 +72,19 @@ export function BatchApproval({
   const link = useLinkStyles();
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState('');
+  // A button that replaces itself leaves keyboard focus somewhere: the item just removed or added back keeps it,
+  // and otherwise the heading takes it.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [toggled, setToggled] = useState('');
+  const toggle = (caseId: string, out: boolean) => {
+    setToggled(caseId);
+    onRemove(caseId, out);
+  };
+  const show = (shown: boolean) => {
+    setToggled('');
+    onOpen(shown);
+    heading.current?.focus();
+  };
   const kept = lines.filter((line) => !removed.has(line.case_id));
   const total = kept.reduce((sum, line) => sum + line.advance.amount, 0);
   const advances = (count: number) => `${count} ${count === 1 ? 'advance' : 'advances'}`;
@@ -82,6 +96,7 @@ export function BatchApproval({
     try {
       await approveBatch(kept.map((line) => ({ case_id: line.case_id, amount: line.advance.amount })));
       onResult(`${advances(kept.length)} approved as your decisions, ${money(total)} in all.`);
+      show(false); // closed, so what was just approved can't be sent again while the list is read
     } catch (error) {
       setProblem(error instanceof Refused ? error.message : 'That didn’t work. Check the list and try again.');
       onResult(null);
@@ -92,7 +107,7 @@ export function BatchApproval({
   return (
     <section className={styles.batch} aria-labelledby="batch-title">
       <div className={styles.heading}>
-        <h2 id="batch-title" className={page.section}>
+        <h2 id="batch-title" ref={heading} tabIndex={-1} className={page.section}>
           Approve together
         </h2>
         {lines.length > 0 && <span className={styles.count}>{lines.length}</span>}
@@ -108,7 +123,7 @@ export function BatchApproval({
       {lines.length > 0 && !open && (
         <Button
           className={mergeClasses(button.pill, button.secondary, styles.review)}
-          onClick={() => onOpen(true)}
+          onClick={() => show(true)}
           aria-expanded={false}
         >
           Review {advances(lines.length)}
@@ -123,8 +138,9 @@ export function BatchApproval({
                   <span>{line.holder} is out of this batch.</span>
                   <Button
                     className={mergeClasses(button.pill, button.secondary)}
-                    onClick={() => onRemove(line.case_id, false)}
+                    onClick={() => toggle(line.case_id, false)}
                     aria-label={`Add ${line.holder} back to the batch`}
+                    autoFocus={toggled === line.case_id}
                   >
                     Add back
                   </Button>
@@ -150,6 +166,13 @@ export function BatchApproval({
                       </li>
                     ))}
                   </ul>
+                  {/* An advance needs everything but the repair amount, so only that can leave the claim incomplete. */}
+                  {line.evidence === 'Incomplete' && (
+                    <p className={mergeClasses(styles.small, styles.check)}>
+                      <span className={mergeClasses(styles.dot, styles.unsure)} aria-hidden="true" />
+                      Evidence incomplete for the repair, which is reviewed separately.
+                    </p>
+                  )}
                   <p className={styles.small}>No fraud review is open.</p>
                   <div className={styles.actions}>
                     <a className={link.source} href={`#${line.case_id}`} aria-label={`Open ${line.holder}’s claim`}>
@@ -157,8 +180,9 @@ export function BatchApproval({
                     </a>
                     <Button
                       className={mergeClasses(button.pill, button.secondary)}
-                      onClick={() => onRemove(line.case_id, true)}
+                      onClick={() => toggle(line.case_id, true)}
                       aria-label={`Remove ${line.holder} from the batch`}
+                      autoFocus={toggled === line.case_id}
                     >
                       Remove
                     </Button>
@@ -179,7 +203,7 @@ export function BatchApproval({
                   ? `Approve ${advances(kept.length)}, ${money(total)}`
                   : 'Nothing to approve'}
             </Button>
-            <Button className={mergeClasses(button.pill, button.secondary)} onClick={() => onOpen(false)}>
+            <Button className={mergeClasses(button.pill, button.secondary)} onClick={() => show(false)}>
               Close
             </Button>
           </div>
