@@ -1,6 +1,6 @@
 import { createCustomFocusIndicatorStyle, makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@fluentui/react-components';
-import { useEffect, useRef } from 'react';
-import { getCases, type CaseLine } from './api';
+import { useEffect, useRef, useState } from 'react';
+import { getCases, type CaseLine, type PaymentKind } from './api';
 import { CaseView } from './CaseView';
 import { money } from './format';
 import { evidenceColor, UrgencyLabel, WorkingDot } from './labels';
@@ -17,6 +17,8 @@ const PARTS: { group: CaseLine['group']; title: string }[] = [
   { group: 'ready', title: 'Ready for your decision' },
   { group: 'not_ready', title: 'Not ready yet' },
   { group: 'unchecked', title: 'Not checked yet' },
+  { group: 'sent_back', title: 'Sent back' },
+  { group: 'decided', title: 'Decided' },
   { group: 'no_claim', title: 'No claim filed' },
 ];
 
@@ -64,8 +66,9 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
   const styles = useStyles();
   const page = usePageStyles();
   const run = useSampleAnswers();
-  // Read again after each claim the demo control checks, so the queue fills while you watch.
-  const { data: cases, failed, error, retry } = useLoad(getCases, '', run.done);
+  const [decisions, setDecisions] = useState(0);
+  // Read again after each claim the demo control checks, so the queue fills while you watch, and after a decision.
+  const { data: cases, failed, error, retry } = useLoad(getCases, '', `${run.done}-${decisions}`);
   const caseId = useAddressHash();
   const listPosition = useRef(0);
   const closed = cases?.filter((line) => line.status === 'closed').length ?? 0;
@@ -79,7 +82,7 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
   return (
     <main className={page.page} aria-busy={!caseId && !cases && !failed}>
       {caseId ? (
-        <CaseView key={caseId} caseId={caseId} />
+        <CaseView key={caseId} caseId={caseId} onDecided={() => setDecisions((count) => count + 1)} />
       ) : (
         <>
           <div className={page.main}>
@@ -159,15 +162,29 @@ function Part({ title, lines }: { title: string; lines: CaseLine[] }) {
   );
 }
 
-/** What an adjuster can decide now, with its amount. Otherwise why there's nothing to decide yet. */
-function toDecide({ group, ready, amount, why_no_amount }: CaseLine) {
-  if (ready === 'adjuster_review') return 'A coverage question for you to decide';
-  if (group === 'ready' && amount !== null) {
-    if (ready === 'advance') return `Living-expense advance: ${money(amount)}`;
-    if (ready === 'policy_limit') return `Policy limit: ${money(amount)}`;
-    return amount ? `Repair: ${money(amount)}` : 'Repair: $0, below the deductible';
+const PAYMENT: Record<PaymentKind, string> = {
+  advance: 'Living-expense advance',
+  repair: 'Repair',
+  limit: 'Policy limit',
+  coverage: 'Coverage question',
+};
+
+/** What an adjuster can decide now, with its amounts, or what was decided. Otherwise why there's nothing yet. */
+function toDecide({ group, waiting, approved, sent_back, why_no_amount }: CaseLine) {
+  const paid = approved.map((p) => `${PAYMENT[p.kind].toLowerCase()} ${money(p.amount)}`).join(' and ');
+  if (group === 'ready') {
+    if (waiting.some((p) => p.kind === 'coverage')) return 'A coverage question for you to decide';
+    const asked = waiting
+      .map((p, i) => {
+        const name = i ? PAYMENT[p.kind].toLowerCase() : PAYMENT[p.kind];
+        return `${name}: ${p.amount ? money(p.amount) : '$0, below the deductible'}`;
+      })
+      .join(' and ');
+    return paid ? `${asked}. Approved already: ${paid}` : asked;
   }
-  return why_no_amount;
+  if (group === 'sent_back') return `Sent back: ${sent_back}`;
+  if (group === 'decided') return `Approved: ${paid}`;
+  return paid ? `Approved: ${paid}. The repair is still open` : why_no_amount;
 }
 
 /** The claim's or case's state, after its number. */

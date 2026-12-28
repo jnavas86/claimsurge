@@ -16,7 +16,8 @@
 > The 20 sample claims have made-up, AI-generated pictures. [How they were made, what they cost and their limits](data/images/README.md).
 > Each claim can get a checklist of five conditions with their evidence, and an amount with its source. Rules decide what they can, and one agent with no tools reads the pictures and uploads. On the 20 made-up benchmark claims, four conditions were right on all 20 and "the amount is right" on 18 or 19, after one picture and one expected answer were changed ([benchmark, not a blind test](docs/evaluation/checklist-benchmark.md); `python -m tests.model.score_checklist` re-runs it, about $0.01).
 > A coordinator agent chooses each claim's next step and asks a specialist. Every step is logged with whether a rule or an agent decided it, why and its cost, and no agent has a tool that approves, denies, reduces or pays. Two sample claims took under 20 seconds and $0.001 each ([both logs side by side](docs/evaluation/coordinator.md); `python -m tests.model.work_claims CS-2026-00435 CS-2026-00440` re-runs them). No screen starts it yet.
-> The adjuster's decision view shows what there is to decide and where its amount comes from, the checklist, each piece of evidence with its source, and what the agents did. It has no decision buttons yet. On the hosted copy a claim's log holds only the evidence agent's read so far.
+> The adjuster's decision view shows what there is to decide and where its amount comes from, the checklist, each piece of evidence with its source, and what the agents did. On the hosted copy a claim's log holds only the evidence agent's read so far.
+> The adjuster approves, changes the amount or sends back, one payment at a time, and nothing is approved or paid without that. The decision and its documents arrive in the claims system with a payment request. A home that can't be lived in gets the living-expense advance as its own decision, besides the repair.
 > The insurer's claims system is a stand-in in Azure Cosmos DB, without keys, reached only through one connector. Its records are listed at `/claims-system`.
 > The desk adjuster opens only the claims assigned to her, for 30 days, and every open and refusal is logged. To see a refusal, end the address with `#CS-2026-01001`, a case that isn't hers.
 
@@ -48,9 +49,13 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 
 ![The adjuster's queue: claims ready to decide, the most urgent first, each with its labels and amount](docs/screenshots/task-13/desktop-queue-top.png)
 
-**The adjuster decides from a prepared package.** A claim opens on what there is to decide and where its amount comes from, then what must be true, each piece of evidence with a link to its source, and what the agents did. Only the adjuster decides; the buttons come next.
+**The adjuster decides from a prepared package.** A claim opens on what there is to decide and where its amount comes from, then what must be true, each piece of evidence with a link to its source, and what the agents did. The adjuster approves, changes the amount with a reason, or sends it back. A home that can't be lived in gets its living-expense advance as a decision of its own, and no agent can approve, deny or pay.
 
-![The decision view: a living-expense advance ready to decide, its checklist with sources, and the agents' log](docs/screenshots/task-14a/desktop-decision-view.jpg)
+![The decision view: a living-expense advance with Approve, Change amount and Send back, and its repair payment as a separate decision](docs/screenshots/task-14b/desktop-approve-1-action.jpg)
+
+**The insurer keeps its own claims system.** Claims, decisions, their documents and payment requests are written to it through one connector, and appear on its own screen without anyone typing them in. It is a stand-in here.
+
+![The claims system's list: an advance and a repair approved by the adjuster, with their documents and payment requests](docs/screenshots/task-14b/desktop-claims-system-records.jpg)
 
 **Adjusters see only their claims, for a limited time.** The list holds only the adjuster's own claims. Opening any other, or one whose assignment has ended, is refused. Every open and refusal is logged with who and when. The demo's rules apply to the made-up person you choose to act as.
 
@@ -133,6 +138,9 @@ This is a demo. These are simulated or left for later:
 - Only Florida's rules are modeled.
 - No real text message or email is ever sent.
 - One sign-in guards the hosted copy, for invited people; the tenant's Global Administrators can always get in. Real sign-in for each adjuster is a later phase.
+- Sending a claim back records the adjuster's reason. The agents don't act on it yet.
+- There is no deny button: version one approves, changes an amount or sends back.
+- Reset demo, Load storm, the demo control and the policyholder's answer don't yet check where a request comes from, so another website could press them. Task 18 fixes that.
 
 <!-- Add each new gap here as it is found. -->
 

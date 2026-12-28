@@ -217,8 +217,8 @@ def test_evidence_complete(page, stormed, size, monkeypatch):
     open_case(page, url, COMPLETE)
 
     panel = page.locator(PANEL)
-    for words in ("Ready for your decision", "Repair payment", "$8,147", "less the hurricane deductible",
-                  "Only you can decide."):
+    for words in ("Ready for your decision", "Living-expense advance", "$2,400",
+                  "The repair payment of $8,147 is a separate decision.", "Only you can decide."):
         expect(panel).to_contain_text(words)
     must = page.get_by_role("region", name="What must be true").get_by_role("listitem")
     expect(must).to_have_count(5)

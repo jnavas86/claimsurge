@@ -90,14 +90,34 @@ function Row({ dot, title, details, status }: { dot: string; title: string; deta
       <span className={styles.title}>{title}</span>
       <span className={styles.status}>{status}</span>
       <div className={styles.details}>
-        {details.map((line) => (
-          <span key={line} className={styles.detail}>
+        {details.map((line, i) => (
+          <span key={i} className={styles.detail}>
             {line}
           </span>
         ))}
       </div>
     </li>
   );
+}
+
+const PAYMENT: Record<string, string> = {
+  advance: 'living-expense advance',
+  repair: 'repair payment',
+  limit: 'policy limit',
+  coverage: 'coverage question',
+};
+
+/** One decision's lines: what was decided and by whom, then its reason and the documents behind it. */
+function decisionLines(d: Claim['decisions'][number]) {
+  const about = PAYMENT[d.kind] ? `, for the ${PAYMENT[d.kind]}` : '';
+  const done = d.outcome === 'approved' ? `Approved ${money(d.amount)}` : capitalized(d.outcome);
+  const changed = d.outcome === 'approved' && d.recommended_amount !== null && d.amount !== d.recommended_amount;
+  return [
+    `${done} by ${d.decided_by}, ${moment(d.decided_at)}${about}`,
+    ...(changed ? [`Changed from the recommended ${money(d.recommended_amount!)}`] : []),
+    ...(d.reason ? [`Reason: ${d.reason}`] : []),
+    ...(d.documents.length ? [`Documents: ${d.documents.join('; ')}`] : []),
+  ];
 }
 
 function ClaimRow({ claim, policy }: { claim: Claim; policy?: Policy }) {
@@ -113,9 +133,7 @@ function ClaimRow({ claim, policy }: { claim: Claim; policy?: Policy }) {
       details={[
         `${claim.claim_id} on policy ${claim.policy_id}, loss on ${day(claim.loss_date)}, filed ${moment(claim.filed_at)}`,
         ...(claim.description.startsWith('Simulated answer') ? ['Simulated answer, played by the demo control'] : []),
-        ...claim.decisions.map(
-          (d) => `${capitalized(d.outcome)} ${money(d.amount)} by ${d.decided_by}, ${moment(d.decided_at)}`,
-        ),
+        ...claim.decisions.flatMap(decisionLines),
         ...claim.payment_requests.map((p) => `Payment of ${money(p.amount)} requested, ${moment(p.requested_at)}`),
       ]}
     />
