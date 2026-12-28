@@ -3,7 +3,8 @@ who decided it, what was asked, what came back, why and what it cost. app/work.p
 
 Plain code keeps the rules: every checklist status (app/checklist.py), how often each specialist is asked, that no
 second message goes while one is unanswered, that what a policyholder sends is read, what evidence an agent may order
-by itself, and that a failed read is "unsure", never a "no". Nothing here touches the insurer's claims system.
+by itself, that a failed read is "unsure", never a "no", and that no model is called past the day's limit
+(app/model_use.py). Nothing here touches the insurer's claims system.
 """
 
 import logging
@@ -12,7 +13,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
-from app import checklist, policyholder
+from app import checklist, model_use, policyholder
 from app.agents.cost import total_usage, usage_log
 from app.checklist_run import fill_checklist
 from app.claim_file import ClaimFile, claim_file, inputs_read
@@ -61,6 +62,8 @@ async def work_claim(case_id: str, store: WorkingStore, team: "Team", started_by
     if policyholder.status(case) == "closed":
         run.rule("stop", "The policyholder reported no damage, so there is nothing to work.")
         return run.steps()
+    if run.stopped_at_limit():  # the claim stays unchecked, so it can be worked another day
+        return run.steps()
 
     claim = claim_file(case)
     result = _checklist_now(case, claim)
@@ -69,7 +72,7 @@ async def work_claim(case_id: str, store: WorkingStore, team: "Team", started_by
     run.rule("read_records", "The rules filled the checklist from the claim's records.", came_back=_summary(result),
              **started)
 
-    words, outcome = "", "Answered"
+    words, outcome, cut_short = "", "Answered", False
     try:
         words = await team.coordinator.run(
             briefing(store.case(case_id), claim, result),
@@ -78,11 +81,16 @@ async def work_claim(case_id: str, store: WorkingStore, team: "Team", started_by
              "order_evidence": run.order_evidence},
             run.calls,
         )
+    except model_use.LimitReached:
+        cut_short = True
     except Exception as problem:  # logged, never guessed
         outcome = f"No answer: {type(problem).__name__}: {problem}"[:600]
-    run.coordinator_step("stop", "", words or outcome, outcome=outcome)
+    if not cut_short:
+        run.coordinator_step("stop", "", words or outcome, outcome=outcome)
     await run.read_what_was_missed()
     run.mark_unread_unsure()
+    if cut_short or needs_work(store.case(case_id)):
+        run.stopped_at_limit()  # says why, when the limit cut the run short or left something unread
     return run.steps()
 
 
@@ -134,6 +142,14 @@ class _Run:
         self.rule("refuse", why, asked=action)
         return f"Not done. {why}"
 
+    def stopped_at_limit(self) -> bool:
+        """A rule: at the day's limit on model use the agents stop, and the log says why, once a run."""
+        if not model_use.reached():
+            return False
+        if not any(step.get("reason") == model_use.STOPPED for step in self.steps()):
+            self.rule("stop", model_use.STOPPED)
+        return True
+
     def save_checklist(self, result: dict) -> None:
         case = self.store.case(self.case_id)
         case["checklist"] = result
@@ -144,6 +160,8 @@ class _Run:
     async def ask_evidence_agent(self, reason: str) -> str:
         self.coordinator_step("ask_evidence_agent", ASK_EVIDENCE, reason)
         case = self.store.case(self.case_id)
+        if model_use.reached():
+            return self.refuse("ask_evidence_agent", model_use.STOPPED)
         if not claim_file(case).has_something_to_read():
             return self.refuse("ask_evidence_agent", "Nothing has arrived, and there are no pictures to read.")
         if not self.requested_by and read_already(case):
@@ -173,6 +191,8 @@ class _Run:
     async def ask_policyholder_assistant(self, what: str, reason: str) -> str:
         self.coordinator_step("ask_policyholder_assistant", what, reason)
         case = self.store.case(self.case_id)
+        if model_use.reached():
+            return self.refuse("ask_policyholder_assistant", model_use.STOPPED)
         if self.asked_policyholder or _waiting_for_reply(case):
             return self.refuse("ask_policyholder_assistant", "The policyholder was already asked and hasn't replied.")
         if not self.requested_by and _nothing_missing(case):
@@ -217,14 +237,15 @@ class _Run:
 
     async def read_what_was_missed(self) -> None:
         """A rule: what arrived on a filed claim is read, even when the coordinator didn't ask."""
-        if not self.evidence_tries and needs_work(self.store.case(self.case_id)):
+        if not self.evidence_tries and needs_work(self.store.case(self.case_id)) and not model_use.reached():
             self.rule("read_arrivals", "Something arrived that hadn't been read, so it is read now.")
             await self._read_evidence("rule")
 
     def mark_unread_unsure(self) -> None:
-        """A rule: when the evidence agent was asked and never answered, what it would settle is unsure."""
+        """A rule: when the evidence agent was asked and never answered, what it would settle is unsure. At the
+        day's limit it stays unchecked instead."""
         case = self.store.case(self.case_id)
-        if not self.evidence_tries or read_already(case):
+        if not self.evidence_tries or read_already(case) or model_use.reached():
             return
         result = checklist.build(claim_file(case), None, NO_ANSWER)
         for condition in result["conditions"]:

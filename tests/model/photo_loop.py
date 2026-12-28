@@ -96,7 +96,8 @@ def main():
     retries.addHandler(Retries())
 
     claims, store = in_memory(), working_store.in_memory()
-    with TestClient(create_app(True, claims=claims, store=store)) as client:
+    with TestClient(create_app(True, claims=claims, store=store),
+                    headers={"x-claimsurge-person": "supervisor"}) as client:
         client.post("/api/storm")
         waits = {}
         if args.demo_control:

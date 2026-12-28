@@ -109,10 +109,26 @@ class WorkingStore:
             if item["case_id"] == case_id:
                 self._results.delete_item(item=item["id"], partition_key=case_id)
 
+    def model_use(self, day: str) -> float:
+        """What the models cost on `day`, in US dollars, kept for the daily limit (app/model_use.py)."""
+        item = self.result(_use_id(day), _use_id(day))
+        return item["usd"] if item else 0.0
+
+    def save_model_use(self, day: str, usd: float) -> None:
+        self.save_result({"id": _use_id(day), "case_id": _use_id(day), "type": "model_use", "usd": usd})
+
+    def remove_model_use(self, day: str) -> None:
+        self.remove_results(_use_id(day))
+
     def clear(self) -> None:
         for case in self.cases():
             self.remove_case(case["case_id"])
         for entry in self.access_log():
             self._access_log.delete_item(item=entry["id"], partition_key=entry["case_id"])
         for item in self.results():
-            self._results.delete_item(item=item["id"], partition_key=item["case_id"])
+            if item["type"] != "model_use":  # a reset doesn't give the day's model use back
+                self._results.delete_item(item=item["id"], partition_key=item["case_id"])
+
+
+def _use_id(day: str) -> str:
+    return f"model-use-{day}"

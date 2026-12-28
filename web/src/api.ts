@@ -1,4 +1,5 @@
 import { secondsOn } from './decisionClock';
+import { noteModelLimit } from './modelLimit';
 import type { Message } from './policyholderApi';
 
 export type Role = { id: string; role: string; name: string };
@@ -69,6 +70,9 @@ export type CaseLine = {
   approved: { kind: PaymentKind; amount: number }[];
   sent_back: string | null;
   simulated: boolean; // the answer was played by the supervisor's demo control
+  prepared_earlier: string | null; // when the same agents worked it before the demo, if this is their work
+  // What the work prepared earlier shows, while it can still be put on this claim.
+  prepared_version: Pick<CaseLine, 'urgency' | 'waiting'> | null;
 };
 export type Picture = { name: 'aerial_before' | 'aerial_after'; taken: string; url: string };
 
@@ -200,6 +204,7 @@ export type SampleAnswers = {
   checked: number;
   not_reached: number;
   cost_usd: number;
+  limit_reached: boolean; // the day's limit on model use
 };
 export type Worked = { claim: { case_id: string; holder: string; answered: boolean } | null };
 
@@ -258,6 +263,7 @@ export async function call(path: string, init?: RequestInit) {
   const headers = new Headers(init?.headers);
   headers.set('x-claimsurge-person', person);
   const response = await fetch(`/api/${path}`, { ...init, headers });
+  noteModelLimit(response);
   if (response.status === 403) throw new Refused((await response.json()).detail);
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   return response;
@@ -279,6 +285,11 @@ export const getCases = async (): Promise<CaseLine[]> => (await call('cases')).j
 
 export const getCase = async (caseId: string): Promise<Case> =>
   (await call(`cases/${encodeURIComponent(caseId)}`)).json();
+
+/** Puts the work the same agents did before the demo on the claim, unless it has work of its own by now. */
+export const openPrepared = async (caseId: string) => {
+  await call(`cases/${encodeURIComponent(caseId)}/prepared`, { method: 'POST' });
+};
 
 /** The agents' new steps on an open claim. It isn't logged as another open of it. */
 export const getProgress = async (caseId: string, after: number): Promise<Progress> =>

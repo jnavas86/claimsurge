@@ -38,7 +38,7 @@ def check() -> str:
     return (
         f"{checks.check_claims_system(claims)}; {checks.check_working_store(store, claims)}; "
         f"{checks.check_policyholder_answers(store, claims)}; {checks.check_access_log(store)}; "
-        f"{checks.check_results(store)}"
+        f"{checks.check_results(store)}; {checks.check_model_use(store)}"
     )
 
 
