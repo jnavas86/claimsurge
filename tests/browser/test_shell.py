@@ -738,7 +738,7 @@ def test_the_demo_control_says_what_is_wrong(page, insurer, agent, size):
     agent.reader = None
     switch_to(page, "Supervisor")
     control = demo_control(page)
-    expect(control).to_contain_text("The evidence agent isn’t connected here")
+    expect(control).to_contain_text("The agents aren’t connected here")
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "supervisor-demo-not-connected")
 

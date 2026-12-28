@@ -132,12 +132,22 @@ export type Estimate = {
 // One step of the agents' log, in words.
 export type Step = {
   who: string;
+  decided_by: 'rule' | 'agent';
   what: string;
+  why: string | null; // the reason of whoever decided it
   run: string;
   run_started: string;
   after_s: number; // seconds into its run
   seconds: number;
   cost_usd: number;
+};
+// What the agents are doing now, while they work on a claim.
+export type Now = { who: string; what: string };
+export type Progress = {
+  working: boolean;
+  now: Now | null;
+  steps: Step[]; // the ones after those already read
+  count: number; // all of them
 };
 export type Case = {
   case_id: string;
@@ -160,6 +170,8 @@ export type Case = {
   uploads: { name: string; text: string }[];
   photos: { name: string; label: string; url: string }[];
   steps: Step[];
+  working: boolean; // the agents are working on the claim
+  now: Now | null;
   payments: Payment[];
   decisions: Decided[];
 };
@@ -208,6 +220,10 @@ export const getCases = async (): Promise<CaseLine[]> => (await call('cases')).j
 
 export const getCase = async (caseId: string): Promise<Case> =>
   (await call(`cases/${encodeURIComponent(caseId)}`)).json();
+
+/** The agents' new steps on an open claim. It isn't logged as another open of it. */
+export const getProgress = async (caseId: string, after: number): Promise<Progress> =>
+  (await call(`cases/${encodeURIComponent(caseId)}/progress?after=${after}`)).json();
 
 /** The adjuster's decision on one payment. Only the header can say who is deciding. */
 export async function decide(

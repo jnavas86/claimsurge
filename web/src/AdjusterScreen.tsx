@@ -122,7 +122,7 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
           </div>
           <aside className={page.side}>
             <h2 className={page.section}>What the agents did</h2>
-            <p className={page.empty}>Each step the agents take on your claims will appear here as they work.</p>
+            <p className={page.empty}>Open a claim to see each step the agents take on it, as they take it.</p>
           </aside>
         </>
       )}
