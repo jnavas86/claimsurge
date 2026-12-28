@@ -128,7 +128,11 @@
    "photos": [
     "Roof"
    ],
-   "uploads": []
+   "uploads": [],
+   "later_photos": [
+    "Front side window",
+    "Back side window"
+   ]
   },
   {
    "claim_id": "CS-2026-00441",

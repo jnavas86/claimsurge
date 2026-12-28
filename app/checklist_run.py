@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime, timezone
 
 from app import checklist
-from app.claim_file import claim_file
+from app.claim_file import claim_file, inputs_read
 from app.store.working_store import WorkingStore
 
 log = logging.getLogger(__name__)
@@ -16,12 +16,14 @@ REASON = "Read the pictures, photos, estimate and uploads for the claim's checkl
 
 async def fill_checklist(case_id: str, store: WorkingStore, reader) -> dict:
     """Fills the case's checklist. `reader` is the evidence agent (app/agents/evidence.py)."""
-    claim = claim_file(store.case(case_id))
+    case = store.case(case_id)
+    claim = claim_file(case)
     entry = {
         "run_id": uuid.uuid4().hex,
         "agent": "evidence",
         "reason": REASON,
         "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "inputs": inputs_read(case),  # what was read, so nothing is paid for twice
     }
     findings, no_reading = None, "Nothing has been received to read."
     if claim.has_something_to_read():

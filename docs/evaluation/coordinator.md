@@ -18,12 +18,28 @@ They start the same: both have pictures, photos, an estimate and a confirmed cla
 
 Over three runs each, both claims took the same steps every time: 11.3 to 19.9 s for CS-2026-00435 and 16.6 to 19.5 s for CS-2026-00440, at $0.0009 each. A claim's time includes a few seconds to look up the agents the first time.
 
+## The photo request loop (task 12c)
+
+December 27, 2026, with the coordinator's new version published from the code. `python -m tests.model.photo_loop` runs it on CS-2026-00440 from the policyholder's phone, about $0.002. With `--demo-control`, the demo control first works every sample claim, about $0.02.
+
+| On CS-2026-00440 | What happened | Time and cost |
+| --- | --- | --- |
+| Lucia Ibarra confirms damage with a roof photo | The coordinator has the evidence agent read what arrived. "The amount is right" is unsure, because no picture shows the two windows the estimate charges for. It asks her for photos of both and stops | 34 s from filing to the request on her phone, including connecting the agents for the first time |
+| She sends the two window photos | The coordinator starts again by itself and has them read. All five conditions are established, and $2,721 is recommended | 12 s from sending to the updated checklist |
+| Whole loop | No model call was retried | 34 s of model calls, $0.0018 |
+
+Model speed varies. Another run the same day, the one in the screenshots, took 13 s of model calls for about the same cost.
+
+On CS-2026-00434, where the pictures can't tell wind from flood, the coordinator ordered a site visit. $400 is above the $150 limit, so the app recorded it for the supervisor, and it waits (23 s, $0.0008). No sample claim made it choose a drone flight: each already has pictures from above.
+
+The demo control worked all 18 sample claims, four at a time, in 80 s for $0.013, with none unanswered and no call retried. That needed the model's limit raised to 150,000 tokens a minute: at 50,000, the same run had 14 calls retried and one claim unanswered.
+
 ## Who decides what
 
 | Decided by | What |
 | --- | --- |
-| Rules | Every checklist status and the recommended amount. No re-reading when nothing has arrived. No second message while one is unanswered, the first message included. Nothing asked when nothing is missing. When the evidence agent gives no answer, what it would settle is "unsure". |
-| Coordinator (agent) | Which specialist to ask next, what to ask the policyholder for, when to stop, and why |
+| Rules | Every checklist status and the recommended amount. No re-reading when nothing has arrived. No second message while one is unanswered, the first message included. Nothing asked when nothing is missing. At most four specialist calls a claim, one of them kept to read a reply. What a policyholder sends is read even if the coordinator doesn't ask. Evidence above $150 waits for the supervisor. When the evidence agent gives no answer, what it would settle is "unsure". |
+| Coordinator (agent) | Which specialist to ask next, what to ask the policyholder for, whether to order a drone flight or a site visit, when to stop, and why |
 | Evidence agent | What the pictures, photos and uploads show. Its one judgment is "nothing looks wrong" |
 | Policyholder assistant | The words of the message |
 
@@ -45,5 +61,5 @@ On the first run, the coordinator sent CS-2026-00433 a second "please confirm" m
 ## Limits
 
 - These are made-up claims. The same choices each time on two claims is not a measure across many.
-- A photo the policyholder is asked for can't be sent yet. Task 12c builds that.
-- Nothing in the app starts the coordinator yet. Tasks 12b and 12c connect it.
+- The screens don't show the agents working as it happens yet. Task 12b adds that.
+- The supervisor can't answer a request for a drone flight or site visit yet. Task 27 adds that.

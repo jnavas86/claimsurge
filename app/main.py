@@ -11,7 +11,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import sample_data
+from app import demo_answers, sample_data
 from app.api import cases, claims_system, demo, policyholder
 from app.api import decisions
 from app.api import results
@@ -19,6 +19,7 @@ from app.connector import ClaimsSystem, connect, in_memory
 from app.settings import local_mode
 from app.store import working_store
 from app.store.working_store import WorkingStore
+from app.work import Work
 
 SCREENS = Path(__file__).parent / "static"  # built from web/ by `npm run build`
 
@@ -48,6 +49,8 @@ def create_app(
     app.state.claims = claims
     app.state.store = store
     app.state.now = now
+    app.state.work = Work()
+    app.state.control = demo_answers.Control(app.state.work)
 
     if not local:
 

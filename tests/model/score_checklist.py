@@ -33,7 +33,7 @@ from tests.sample_answers import confirm
 ROOT = Path(__file__).parents[2]
 EXPECTED = ROOT / "data" / "benchmark-expected.json"
 RESULTS = ROOT / "docs" / "evaluation" / "checklist-results.json"
-TOKENS_A_MINUTE = 40_000  # stays under the deployment's 50,000, so no call waits for a retry
+TOKENS_A_MINUTE = 40_000  # well under the deployment's limit, so no call waits for a retry
 # Besides the five conditions: the amount recommended, the estimate lines the price list flags, and the labels
 # (capability 5) with what's ready to decide, which orders the queue.
 AMOUNT_ROWS = {"recommended_amount": "Recommended amount", "lines_over_price_list": "Lines well above the price list"}

@@ -15,7 +15,7 @@ const SCREENS: Record<string, { title: string; empty: string }> = {
 export function RoleScreen({ roleId, onSwitch }: { roleId: string; onSwitch: (roleId: string) => void }) {
   const styles = usePageStyles();
 
-  if (roleId === 'policyholder') return <PolicyholderScreen />;
+  if (roleId.startsWith('policyholder')) return <PolicyholderScreen />; // Marisol Vega's phone or Lucia Ibarra's
   if (roleId === 'adjuster') return <AdjusterScreen onSwitch={onSwitch} />;
   if (roleId === 'supervisor') return <SupervisorScreen onSwitch={onSwitch} />;
 

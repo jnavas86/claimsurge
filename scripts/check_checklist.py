@@ -1,5 +1,5 @@
-"""Has the supervisor's demo control work one sample claim with the published evidence agent, inside the web app with
-its own identity, without a key. About $0.001. It works on a case held in memory, so the demo's data isn't touched.
+"""Has the coordinator work one sample claim, as the supervisor's demo control does, inside the web app with its own
+identity, without a key. About $0.001. It works on a case held in memory, so the demo's data isn't touched.
 
 check-azure.ps1 runs it on the web app. It prints one line that starts with OK or ERROR.
 """
@@ -32,8 +32,8 @@ def run_in_web_app() -> None:
 
 def check() -> str:
     sys.path.append(str(Path(__file__).resolve().parents[1]))  # the repository, when run from scripts\
-    from app import cases, demo_answers, sample_data
-    from app.agents.evidence import EvidenceAgent
+    from app import cases, claim_queue, claim_run, demo_answers, sample_data
+    from app.agents import team
     from app.connector import in_memory
     from app.settings import azure_credential
     from app.store import working_store
@@ -41,18 +41,21 @@ def check() -> str:
     claims, store = in_memory(), working_store.in_memory()
     sample_data.load(claims)
     cases.open_cases(claims, store)
-    agent = EvidenceAgent(os.environ["FOUNDRY_PROJECT_ENDPOINT"], os.environ["FOUNDRY_MODEL"], azure_credential())
-    # As the supervisor's demo control does: it plays the sample policyholder's answer, then checks the claim.
-    answered = asyncio.run(demo_answers.work_on(claims, store, agent, store.case(CLAIM)))
+    agents = team.connect(os.environ["FOUNDRY_PROJECT_ENDPOINT"], os.environ["FOUNDRY_MODEL"], azure_credential())
+    # As the supervisor's demo control does: it plays the sample policyholder's answer, and the coordinator works it.
+    demo_answers.play(claims, store, store.case(CLAIM))
+    asyncio.run(claim_run.work_claim(CLAIM, store, agents, "A check played the policyholder's answer."))
     case = store.case(CLAIM)
-    result, run = case["checklist"], case["agent_log"][-1]
-    if not answered or len(result["conditions"]) != 5 or not run["cost_usd"] > 0:
-        raise RuntimeError(run["outcome"])
+    result, log = case["checklist"], case["agent_log"]
+    run = next((entry for entry in reversed(log) if entry["agent"] == "evidence"), None)
+    cost = sum(entry["cost_usd"] for entry in log)
+    if not claim_queue.checked(case) or len(result["conditions"]) != 5 or not cost > 0:
+        raise RuntimeError(run["outcome"] if run else log[-1].get("outcome", "no agent read the claim"))
     if not case["answer"]["simulated"]:
         raise RuntimeError("the played answer isn't marked as simulated")
     statuses = ", ".join(f"{c['id']} {c['status']}" for c in result["conditions"])
     labels = f"{result['labels']['urgency']}, evidence {result['labels']['evidence']}"
-    return f"{CLAIM}, agent version {run['agent_version']}, ${run['cost_usd']:.5f}: {statuses}; {labels}"
+    return f"{CLAIM}, {len(log)} steps, ${cost:.5f}: {statuses}; {labels}"
 
 
 if os.environ.get("WEBSITE_SITE_NAME") and "--in-app" not in sys.argv:

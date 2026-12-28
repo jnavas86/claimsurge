@@ -8,8 +8,9 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from app import claim_run, demo_answers
+from app import claim_run
 from app.agents import team
+from app.checklist_run import fill_checklist
 from app.main import create_app
 from app.store import working_store
 from tests.fake_cosmos import fake_claims_system
@@ -53,7 +54,7 @@ def test_a_claims_records_come_with_it_only_once_damage_is_confirmed(stormed):
 def test_only_the_photos_the_policyholder_sent_are_served(stormed):
     client, *_ = stormed
     sent = {"damaged": True, "livable": False, "photos": ["photo_roof-from-the-back-yard"]}
-    client.post("/api/policyholder/answer", json=sent)
+    client.post("/api/policyholder/answer", json=sent, headers={"x-claimsurge-person": "policyholder"})
     [photo] = read(client, MARISOL)["photos"]
 
     reply = client.get(f"{photo['url']}&width=344", headers={"x-claimsurge-person": ""})  # as an <img> asks
@@ -99,7 +100,7 @@ def test_a_failed_read_and_a_stop_with_no_words_say_so_without_the_error(stormed
 def test_a_later_run_is_timed_from_its_own_start(stormed, monkeypatch):
     client, claims, store = stormed
     confirm(claims, store, MARISOL)
-    asyncio.run(demo_answers.work_on(claims, store, Reader(findings(parts=ROOF_AND_INSIDE)), store.case(MARISOL)))
+    asyncio.run(fill_checklist(MARISOL, store, Reader(findings(parts=ROOF_AND_INSIDE))))
     times = iter(["2030-01-01T10:00:00+00:00", "2030-01-01T10:00:07+00:00"])
     monkeypatch.setattr(claim_run, "_now", lambda: next(times))
     asyncio.run(claim_run.work_claim(MARISOL, store, team.Team(Coordinator(), None, None)))

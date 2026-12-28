@@ -15,6 +15,11 @@ ESTABLISHED, UNSURE, MISSING = "established", "unsure", "missing"
 URGENCY = ("Destroyed", "Unlivable", "Standard")
 COMPLETE, INCOMPLETE = "Complete", "Incomplete"
 
+# Evidence that costs the insurer money, with its made-up price, and the most an agent may order by itself. Above
+# that, the app records the request for the supervisor, and it waits (capability 4). Nothing is really ordered.
+PAID_EVIDENCE = {"drone_flight": ("drone flight", 250), "site_visit": ("site visit", 400)}
+ORDER_LIMIT = 150
+
 # What each status means. The checklist and the evidence agent's instructions use these words.
 CONDITIONS = {
     "policy_covers_it": ("The policy covers it", {

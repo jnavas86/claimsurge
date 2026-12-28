@@ -145,6 +145,17 @@ PHOTO_EXTRA = {
                                    "is left standing anywhere, only a few short broken wall stubs rise from the "
                                    "floor slab, the roof pieces lie on the ground, and the line of debris lies far "
                                    "beyond the house.",
+    ("00440", "Front side window"): " A close-up taken in the side yard, a few steps from the right-hand side wall, "
+                                    "so that one window fills the middle of the frame with gray lap siding around it: "
+                                    "the side window nearest the front of the house, with the same white frame as in "
+                                    "the other pictures. Its glass is clearly cracked, with several long jagged cracks "
+                                    "running across the pane. The glass stays in the frame.",
+    ("00440", "Back side window"): " A close-up taken in the side yard, a few steps from the right-hand side wall, so "
+                                   "that one window fills the middle of the frame with gray lap siding around it: the "
+                                   "side window nearest the back of the house, by the screened patio, with the same "
+                                   "white frame as in the other pictures. Its glass is clearly broken by one impact: a "
+                                   "star-shaped break with cracks spreading out to the frame. The glass stays in the "
+                                   "frame.",
 }
 
 

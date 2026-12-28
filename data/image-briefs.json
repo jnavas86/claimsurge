@@ -120,6 +120,16 @@
     {
      "name": "Roof",
      "shows": "Small area of missing shingles"
+    },
+    {
+     "name": "Front side window",
+     "shows": "The side window nearest the front, its glass cracked",
+     "on_request": true
+    },
+    {
+     "name": "Back side window",
+     "shows": "The side window nearest the back, its glass cracked",
+     "on_request": true
     }
    ]
   },

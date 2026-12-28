@@ -7,6 +7,7 @@ Run:
 Screenshots go to test-results\\screenshots, or to the folder named in CLAIMSURGE_SCREENSHOTS.
 """
 
+import asyncio
 import json
 import os
 import re
@@ -25,8 +26,10 @@ import uvicorn
 from playwright.sync_api import expect, sync_playwright
 
 from app import access, sample_data
+from app.agents import team
 from app.agents.evidence import Reading
-from app.api import demo
+from app.agents.policyholder_assistant import Written
+from app.api.cases import agent_team
 from app.connector import APPROVED
 from app.findings import Findings
 from app.main import create_app
@@ -113,9 +116,38 @@ class SilentAgent:
         return Reading(None, "recorded", "gpt-6-luna", 0.1, {}, "TimeoutError: made up")
 
 
+class ScriptedCoordinator:
+    """Has what arrived read, then asks for the window photos while no picture shows the windows damaged, as the
+    published coordinator did on CS-2026-00440 (docs/evaluation/coordinator.md)."""
+
+    model, version = "gpt-6-luna", "recorded"
+
+    async def run(self, briefing, implementations, calls):
+        calls.append({"seconds": 1.9, "input_token_count": 1200, "output_token_count": 120})
+        heard = await implementations["ask_evidence_agent"](
+            reason="Something has arrived that hasn't been read, so the evidence agent should read it.")
+        words = ("Nothing is missing or unsure, so it's ready for an adjuster's decision."
+                 if "unsure" not in heard and "missing" not in heard else "What's left needs a person.")
+        if "No picture shows damage to the windows" in heard:
+            calls.append({"seconds": 3.7, "input_token_count": 400, "output_token_count": 100})
+            await implementations["ask_policyholder_assistant"](
+                what="Photos of the two cracked windows.",
+                reason="The estimate charges for window repairs, but no picture shows window damage.")
+            words = "Waiting for the policyholder's photos of the windows."
+        calls.append({"seconds": 2.3, "input_token_count": 300, "output_token_count": 40})
+        return words
+
+
+class ScriptedAssistant:
+    async def write(self, what, case):
+        return Written("Please send clear photos of the two cracked windows you mentioned. They’ll help us document "
+                       "the damage from Hurricane Calista.",
+                       {"model": "gpt-6-luna", "seconds": 1.0, "cost_usd": 0.00004, "outcome": "Answered"})
+
+
 @pytest.fixture
 def agent():
-    """The evidence agent the app in `insurer` calls. A test can put another in `.reader`, or None."""
+    """The evidence agent the app in `insurer` calls. A test can put another in `.reader`, or None for no agents."""
     return SimpleNamespace(reader=RecordedAgent())
 
 
@@ -133,7 +165,8 @@ def insurer(agent, clock):
     app = create_app(
         True, claims=claims, store=working_store.in_memory(), now=lambda: datetime.now(timezone.utc) + clock.ahead
     )
-    app.dependency_overrides[demo.evidence_agent] = lambda: agent.reader
+    app.dependency_overrides[agent_team] = lambda: agent.reader and team.Team(
+        ScriptedCoordinator(), agent.reader, ScriptedAssistant())
     served = []
 
     @app.middleware("http")
@@ -197,14 +230,14 @@ def test_every_role_and_the_design_rules(page, url, size):
         expect(page.locator(part)).to_have_css("padding-right", side)
 
     role_button(page).click()
-    expect(page.get_by_role("menuitemradio")).to_have_count(4)
+    expect(page.get_by_role("menuitemradio")).to_have_count(5)
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "role-menu")
     page.keyboard.press("Escape")
 
     for role, heading in ROLES.items():
         role_button(page).click()
-        page.get_by_role("menuitemradio", name=re.compile(f"^{role}")).click()
+        page.get_by_role("menuitemradio", name=re.compile(f"^{role}")).first.click()
         expect(page.get_by_role("menu")).to_be_hidden()
         expect(role_button(page)).to_have_text(re.compile(role, re.I), use_inner_text=True)
         expect(page.get_by_role("heading", level=1)).to_have_text(heading)
@@ -291,7 +324,7 @@ def test_a_claims_system_load_error_with_a_way_out(page, insurer, size):
 
 def switch_to(page, role):
     role_button(page).click()
-    page.get_by_role("menuitemradio", name=re.compile(f"^{role}")).click()
+    page.get_by_role("menuitemradio", name=re.compile(f"^{role}")).first.click()  # Marisol Vega comes first
     expect(page.get_by_role("menu")).to_be_hidden()
 
 
@@ -541,12 +574,92 @@ def shot_down_to(page, size, name, last):
     page.screenshot(path=SHOTS / f"{size}-{name}.png", full_page=True, clip=clip)
 
 
+class SeesWindowPhotos(RecordedAgent):
+    """The benchmark's answer, seeing the windows damaged once photos of them arrive. It takes a moment, so the phone
+    can be seen waiting."""
+
+    async def read(self, claim):
+        await asyncio.sleep(1.5)
+        reading = await super().read(claim)
+        if any("window" in photo.name for photo in claim.photos):
+            windows = next(part for part in reading.findings.estimate_parts if part.part == "windows")
+            windows.shown, windows.seen = True, "The glass of both side windows is cracked."
+        return reading
+
+
+def test_the_policyholder_sends_the_photos_asked_for_and_the_checklist_updates(page, insurer, agent, size):
+    url, claims, _ = insurer
+    agent.reader = SeesWindowPhotos()
+    page.goto(url)
+    page.request.post(f"{url}/api/storm")
+    role_button(page).click()
+    page.get_by_role("menuitemradio", name=re.compile("^Policyholder Lucia Ibarra")).click()
+    open_my_home(page)
+    page.get_by_role("radio", name="Yes, it’s damaged").check()
+    page.get_by_role("radio", name="Yes, I can stay there").check()
+    page.get_by_role("checkbox", name="Roof").check()
+    page.get_by_role("button", name="File my claim").click()
+    checking = page.get_by_role("status").filter(has_text="checking your claim")
+    expect(checking).to_be_visible()
+    pictures_shown(page)
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "photos-checking")
+
+    # The request arrives on the phone by itself, without a reload.
+    expect(page.get_by_role("heading", name="We need more photos")).to_be_visible(timeout=20000)
+    expect(page.get_by_role("main")).to_contain_text("two cracked windows")
+    expect(page.get_by_role("checkbox", name="Front side window")).to_be_visible()
+    page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth)")
+    assert page.evaluate(DESIGN_PROBLEMS) == [] and page.evaluate(SHORT_CHOICES) == []
+    shot(page, size, "photos-asked")
+
+    page.get_by_role("link", name="← Messages").click()
+    expect(page.get_by_role("link", name="Send photos")).to_be_visible()
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "photos-asked-message")
+    page.get_by_role("link", name="Send photos").click()
+
+    page.get_by_role("button", name="Send photos").click()
+    expect(page.get_by_role("alert")).to_have_text("Pick a photo, then send.")
+    page.get_by_role("checkbox", name="Front side window").check()
+    page.get_by_role("checkbox", name="Back side window").check()
+    page.get_by_role("button", name="Send photos").click()
+    expect(page.get_by_role("heading", name="Your claim is filed")).to_be_focused()
+    expect(page.get_by_text("Thanks, your photos are in.")).to_be_visible()
+    expect(checking).to_be_visible()
+    expect(checking).to_be_hidden(timeout=20000)
+    page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth)")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "photos-sent")
+
+    page.get_by_role("link", name="← Messages").click()
+    last = page.get_by_role("list", name="Messages").get_by_role("listitem").last
+    expect(last).to_contain_text("I added 2 photos.")
+    expect(last.get_by_role("img")).to_have_count(2)
+    assert claims.claims()[0]["claim_id"] == "CS-2026-00440"
+
+    switch_to(page, "Desk adjuster")
+    page.goto(f"{url}/#CS-2026-00440")
+    must = page.get_by_role("region", name="What must be true").get_by_role("listitem")
+    expect(must).to_have_count(5)
+    for row in must.all():
+        expect(row).to_contain_text("Established")
+    expect(page.locator("section[aria-labelledby=decision-title]")).to_contain_text("$2,721")
+    log = page.get_by_role("region", name="What the agents did")
+    for words in ("The requested photos arrived.", "Asked the policyholder assistant for"):
+        expect(log).to_contain_text(words)
+    page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth)")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "photos-checklist")
+
+
 def test_the_demo_control_fills_the_queue(page, insurer, size):
     url, claims, _ = insurer
     page.goto(url)
     page.request.post(f"{url}/api/storm")
     photos = ["photo_roof-from-the-back-yard", "photo_living-room-ceiling"]
-    page.request.post(f"{url}/api/policyholder/answer", data={"damaged": True, "livable": False, "photos": photos})
+    page.request.post(f"{url}/api/policyholder/answer", headers={"x-claimsurge-person": "policyholder"},
+                      data={"damaged": True, "livable": False, "photos": photos})
     switch_to(page, "Supervisor")
     control = demo_control(page)
     expect(control.get_by_role("button", name="Play the sample answers")).to_be_visible()
@@ -555,14 +668,14 @@ def test_the_demo_control_fills_the_queue(page, insurer, size):
 
     _, held = hold_step(page, 3)
     control.get_by_role("button", name="Play the sample answers").click()
-    expect(control.get_by_role("status")).to_contain_text("Claim 3 of 19.")
+    expect(control.get_by_role("status")).to_contain_text("Claim 3 of 18.")  # hers was worked when she answered
     expect(control.get_by_role("button", name="Playing the sample answers…")).to_be_visible()
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "supervisor-demo-running")
 
     switch_to(page, "Desk adjuster")  # the control carries on, and the queue fills
     working = page.get_by_role("main").get_by_role("status")
-    expect(working).to_contain_text("2 of 19 done")
+    expect(working).to_contain_text("2 of 18 done")
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "queue-filling", full_page=False)
     held[0].continue_()
