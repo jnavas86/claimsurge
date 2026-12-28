@@ -29,8 +29,8 @@ export function DemoControl({ cases }: { cases: number }) {
       <h2 className={page.section}>Demo control</h2>
       <p className={styles.gray}>
         The other sample policyholders don’t answer on their own. This plays their made-up answers with their sample
-        photos, marks each as a simulated answer, and has the evidence agent check each claim. Marisol Vega answers
-        herself, in the policyholder’s view.
+        photos, marks each as a simulated answer, and runs the whole agent team on every claim. Marisol Vega and Lucia
+        Ibarra can answer for themselves, each in the policyholder’s view. If Lucia hasn’t, this plays her answer too.
       </p>
       {failed ? (
         <ScreenError message="The demo control couldn’t be read." onRetry={retry} />
@@ -40,8 +40,7 @@ export function DemoControl({ cases }: { cases: number }) {
         </Skeleton>
       ) : !data.connected ? (
         <p className={page.empty}>
-          The evidence agent isn’t connected here, so the sample claims can’t be checked. The README says how to
-          connect it.
+          The agents aren’t connected here, so the sample claims can’t be checked. The README says how to connect them.
         </p>
       ) : !data.cases ? (
         <p className={page.empty}>Load the storm first.</p>

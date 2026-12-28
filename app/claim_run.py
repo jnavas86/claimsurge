@@ -146,20 +146,20 @@ class _Run:
             return self.refuse("ask_evidence_agent", "The evidence agent gave no answer twice.")
         if specialist_calls(case) >= SPECIALIST_CALLS:
             return self.refuse("ask_evidence_agent", "This claim has had its four specialist calls.")
-        return await self._read_evidence()
+        return await self._read_evidence("agent")
 
-    async def _read_evidence(self) -> str:
+    async def _read_evidence(self, decided_by: str) -> str:
+        """Has the evidence agent read the claim. `decided_by` says whether the coordinator ("agent") or a rule asked."""
         self.evidence_tries += 1
-        result = await fill_checklist(self.case_id, self.store, self.team.evidence)
+        answered = False
 
-        # fill_checklist logged the evidence agent's run. This makes that entry a step of this run.
-        case = self.store.case(self.case_id)
-        step = self._numbered()
-        entry = case["agent_log"][-1]
-        answered = entry["findings"] is not None
-        entry.update(step, decided_by="agent", action="read_evidence", asked=ASK_EVIDENCE,
-                     came_back=_summary(result) if answered else entry["outcome"])
-        self.store.save_case(case)
+        def as_step(entry: dict, result: dict) -> dict:
+            nonlocal answered
+            answered = entry.get("findings") is not None
+            came_back = _summary(result) if answered else entry["outcome"]
+            return {**self._numbered(), "decided_by": decided_by, "asked": ASK_EVIDENCE, "came_back": came_back}
+
+        result = await fill_checklist(self.case_id, self.store, self.team.evidence, as_step)
         if not answered:
             return f"The evidence agent gave no answer. The checklist now:\n{_checklist_text(result)}"
         return f"The evidence agent has read it. The checklist now:\n{_checklist_text(result)}"
@@ -213,7 +213,7 @@ class _Run:
         """A rule: what arrived on a filed claim is read, even when the coordinator didn't ask."""
         if not self.evidence_tries and needs_work(self.store.case(self.case_id)):
             self.rule("read_arrivals", "Something arrived that hadn't been read, so it is read now.")
-            await self._read_evidence()
+            await self._read_evidence("rule")
 
     def mark_unread_unsure(self) -> None:
         """A rule: when the evidence agent was asked and never answered, what it would settle is unsure."""

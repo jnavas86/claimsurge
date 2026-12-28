@@ -3,7 +3,7 @@
 import os
 from functools import cache
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from app import access, case_records, cases, claim_queue, decisions, photos, storm
 from app.api.claims_system import claims_system
@@ -128,10 +128,14 @@ def picture_links(case: dict, person: str = "adjuster") -> list[dict]:
 
 @router.get("/cases/{case_id}")
 def one_case(
-    case_id: str, claims: ClaimsSystem = Depends(claims_system), store: WorkingStore = Depends(working_store)
+    case_id: str,
+    request: Request,
+    claims: ClaimsSystem = Depends(claims_system),
+    store: WorkingStore = Depends(working_store),
 ) -> dict:
-    """The case with what the adjuster's decision view needs: its records, its agents' steps, its place and the
-    decisions on it."""
+    """The case with what the adjuster's decision view needs: its records, its agents' steps and what they're doing
+    now, its place and the decisions on it."""
+    working = request.app.state.work.busy(case_id)  # asked first, so "not working" means the log is complete
     case = _case(store, case_id)
     record = claims.claim(case_id)
     shown = claim_queue.line(case, record)
@@ -140,8 +144,28 @@ def one_case(
         **case_records.records(case),
         "pictures": picture_links(case),
         "steps": case_records.steps(case),
+        "working": working,
+        "now": case_records.now_doing(case) if working else None,
         **decisions.view(case, record),
         **{key: shown[key] for key in ("status", "group", "urgency", "evidence")},
+    }
+
+
+@router.get("/cases/{case_id}/progress")
+def case_progress(
+    case_id: str, request: Request, after: int = Query(0, ge=0), store: WorkingStore = Depends(working_store)
+) -> dict:
+    """The agents' steps after the first `after`, and what they're doing now. The decision view asks while it's open,
+    so this isn't logged as another open. A refusal is, and only the assigned adjuster gets it."""
+    working = request.app.state.work.busy(case_id)
+    case = _case(store, case_id)
+    admit(request, case, "case", opens=False)  # the guard on every address would let in the policyholder's phone
+    steps = case_records.steps(case)
+    return {
+        "working": working,
+        "now": case_records.now_doing(case) if working else None,
+        "steps": steps[after:],
+        "count": len(steps),
     }
 
 

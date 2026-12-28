@@ -12,6 +12,7 @@ import { LoadFailure } from './LoadFailure';
 import { usePageStyles } from './pageStyles';
 import type { Target } from './sources';
 import { color, PHONE } from './theme';
+import { useAgentProgress } from './useAgentProgress';
 import { useLoad } from './useLoad';
 import { WhatMustBeTrue } from './WhatMustBeTrue';
 
@@ -50,6 +51,7 @@ export function CaseView({ caseId, onDecided }: { caseId: string; onDecided: () 
   const { data: found, failed, error, retry, setData } = useLoad(() => getCase(caseId), caseId);
   useDecisionClock(found); // times the adjuster on this claim, for the results view
   const [open, setOpen] = useState<Target[]>([]);
+  useAgentProgress(found, setData, reload);
 
   /** After a decision, or a refused one: the claim as it now stands, and the list behind it read again. */
   async function reload() {
@@ -95,7 +97,7 @@ export function CaseView({ caseId, onDecided }: { caseId: string; onDecided: () 
           </>
         )}
       </div>
-      {!failed && <aside className={page.side}>{found ? <AgentLog steps={found.steps} /> : <LogLoading />}</aside>}
+      {!failed && <aside className={page.side}>{found ? <AgentLog steps={found.steps} now={found.now} /> : <LogLoading />}</aside>}
     </>
   );
 }

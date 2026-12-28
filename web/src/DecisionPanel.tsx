@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import type { Case, Checklist, Payment } from './api';
 import { DecisionActions } from './DecisionActions';
 import { money } from './format';
+import { WorkingDot } from './labels';
 import { useLinkStyles } from './links';
 import { usePageStyles } from './pageStyles';
 import { SourceLink, type Source, type Target } from './sources';
@@ -40,11 +41,22 @@ const useStyles = makeStyles({
   problem: { display: 'flex', alignItems: 'baseline', gap: '10px' },
   dot: { flexShrink: 0, width: '10px', height: '10px', ...shorthands.borderRadius('999px') },
   claims: { marginTop: '-12px', marginBottom: '-12px' },
+  // The agents are working: a pulsing dot and a few words. Where the log sits below, a way down to it, under the words.
+  working: {
+    display: 'grid',
+    gridTemplateColumns: '10px minmax(0, 1fr)',
+    alignItems: 'center',
+    justifyItems: 'start',
+    columnGap: '10px',
+    fontSize: '13px',
+    color: color.gray,
+  },
+  seeSteps: { gridColumnStart: '2', marginBottom: '-12px', '@media (min-width: 1120px)': { display: 'none' } },
 });
 
 const READY = 'Ready for your decision';
 
-type Card = { eyebrow: string; title: string; why: string; note?: string; link?: Source };
+type Card = { eyebrow?: string; title: string; why: string; note?: string; link?: Source };
 
 /** The payment to decide now: the first one waiting, the fast payment first, else the first one sent back. */
 const upNext = (payments: Payment[]) =>
@@ -67,6 +79,10 @@ function cardFor(found: Case, list: Checklist, payment: Payment | undefined): Ca
   const estimateLink: Source = { label: 'Estimate check, line by line', to: 'estimate' };
   const policyLink: Source = { label: 'Claims system, policy record', to: 'policy' };
   if (found.group === 'unchecked') {
+    if (found.working) {
+      // The line above the card already says the agents are working.
+      return { title: 'No amount yet', why: 'The recommendation appears here when the agents finish.' };
+    }
     return {
       eyebrow: 'Not checked',
       title: 'No amount yet',
@@ -158,14 +174,34 @@ export function DecisionPanel({
   if (found.status === 'closed') {
     return <p className={page.empty}>Closed: the policyholder reported no damage. No claim was filed.</p>;
   }
+
+  /** Down to the log, where it sits below on a narrow screen. */
+  function seeSteps() {
+    const log = document.getElementById('log-title');
+    log?.scrollIntoView();
+    log?.focus({ preventScroll: true });
+  }
+
+  const working = found.working && (
+    <p className={styles.working}>
+      <WorkingDot />
+      <span>The agents are working on this claim.</span>
+      <button type="button" className={mergeClasses(link.source, link.button, styles.seeSteps)} onClick={seeSteps}>
+        See the steps below
+      </button>
+    </p>
+  );
   const list = found.checklist;
   if (!list) {
     return (
-      <p className={page.empty}>
-        {found.status === 'open'
-          ? 'The recommendation and checklist will appear here once the policyholder confirms damage and the agents check the claim.'
-          : 'The recommendation and checklist will appear here once the agents have checked this claim.'}
-      </p>
+      <>
+        {working}
+        <p className={page.empty}>
+          {found.status === 'open'
+            ? 'The recommendation and checklist will appear here once the policyholder confirms damage and the agents check the claim.'
+            : 'The recommendation and checklist will appear here once the agents have checked this claim.'}
+        </p>
+      </>
     );
   }
   const payment = found.group === 'unchecked' ? undefined : upNext(found.payments);
@@ -211,9 +247,10 @@ export function DecisionPanel({
           </p>
         )}
       </div>
+      {working}
       <div className={styles.top}>
         <div className={styles.what}>
-          <span className={styles.small}>{card.eyebrow}</span>
+          {card.eyebrow && <span className={styles.small}>{card.eyebrow}</span>}
           <h2 id="decision-title" ref={title} tabIndex={-1} className={styles.title}>
             {card.title}
           </h2>

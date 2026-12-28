@@ -250,6 +250,7 @@ def test_a_coordinator_that_gives_no_answer_is_logged_and_what_arrived_is_still_
 
     assert chosen(steps) == [("rules", "read_records"), ("coordinator", "stop"), ("rules", "read_arrivals"),
                              ("evidence", "read_evidence")]
+    assert steps[-1]["decided_by"] == "rule"  # the rule asked for this read, not the coordinator
     assert steps[1]["outcome"] == "No answer: TimeoutError: made up"
     assert status(store, ALL_ESTABLISHED, "storm_caused_it") == "established"
 

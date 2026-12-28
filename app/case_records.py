@@ -1,11 +1,12 @@
 """What the adjuster's decision view shows besides the case itself: the records behind its checklist (the ones
-app/claim_file.py gives it), the photos the policyholder sent, and the agents' steps in plain words. It only reads.
+app/claim_file.py gives it), the photos the policyholder sent, and the agents' steps in plain words, with what they're
+doing now. It only reads.
 """
 
 from datetime import datetime
 
 from app import checklist, photos, sample_data, storm
-from app.claim_file import claim_documents
+from app.claim_file import claim_documents, inputs_read
 
 AGENTS = {"rules": "Rules", "coordinator": "Coordinator", "evidence": "Evidence agent",
           "policyholder_assistant": "Policyholder assistant"}
@@ -66,16 +67,21 @@ def _photo_links(case: dict) -> list[dict]:
 
 
 def steps(case: dict) -> list[dict]:
-    """The case's log as the agents' steps: who, what, and how long into its run each one was."""
+    """The case's log as the agents' steps: who, what, why, whether a rule or an agent decided it, and how long into
+    its run each one was."""
     shown, run, began = [], None, None
     for entry in case.get("agent_log", []):
         at = entry.get("at") or entry["started_at"]
         key = entry.get("work_id") or entry.get("run_id")
         if key != run:
             run, began = key, at
+        what, why = _words(entry)
         shown.append({
             "who": AGENTS[entry["agent"]],
-            "what": _what(entry),
+            # Only a log written before this was recorded lacks it: the demo control's own code ran the agent then.
+            "decided_by": entry.get("decided_by", "rule"),
+            "what": what,
+            "why": why,
             "run": run,
             "run_started": began,
             "after_s": int((datetime.fromisoformat(at) - datetime.fromisoformat(began)).total_seconds()),
@@ -85,30 +91,47 @@ def steps(case: dict) -> list[dict]:
     return shown
 
 
-def _what(entry: dict) -> str:
+def now_doing(case: dict) -> dict | None:
+    """What the agents are doing on a claim they're working, told from the last step they logged. None when they've
+    stopped and only have to finish."""
+    log = case.get("agent_log", [])
+    last = (log[-1]["agent"], log[-1].get("action")) if log else None
+    if last == ("coordinator", "stop"):
+        return None
+    if last in (("coordinator", "ask_evidence_agent"), ("rules", "read_arrivals")):
+        return {"who": AGENTS["evidence"], "what": f"Reading {_listed(inputs_read(case))}…"}
+    if last == ("coordinator", "ask_policyholder_assistant"):
+        return {"who": AGENTS["policyholder_assistant"], "what": "Writing a message to the policyholder…"}
+    return {"who": AGENTS["coordinator"], "what": "Choosing the next step…"}
+
+
+def _words(entry: dict) -> tuple[str, str | None]:
+    """A step in plain words: what was done, and the reason of whoever decided it."""
     agent, action = entry["agent"], entry.get("action")
     failed = str(entry.get("outcome", "")).startswith("No answer")
     if agent == "rules":
         if action == "read_records":
-            return " ".join(filter(None, [entry.get("started_by"), "Filled the checklist from the claim’s records."]))
+            return "Filled the checklist from the claim’s records.", entry.get("started_by")
         if action == "mark_unsure":
-            return f"{entry['reason']} Marked unsure."
-        return f"Stopped a step. {entry['reason']}" if action == "refuse" else entry["reason"]
+            return "Marked what couldn’t be checked as unsure.", entry["reason"]
+        if action == "refuse":
+            return "Stopped a step.", entry["reason"]
+        return entry["reason"], None  # one sentence says what the rule did and why
     if agent == "coordinator":
         if failed:
-            return "Gave no answer, so it stopped."
+            return "Gave no answer, so it stopped.", None
         if action == "stop":  # its own words, unless it gave none
-            return "Stopped." if entry["reason"] == entry["outcome"] else entry["reason"]
+            return "Stopped.", None if entry["reason"] == entry["outcome"] else entry["reason"]
         asked = entry.get("asked", "").rstrip(".")
         chose = {
             "ask_evidence_agent": "Asked the evidence agent.",
             "ask_policyholder_assistant": f"Asked the policyholder assistant for: {asked}.",
             "order_evidence": f"Chose {asked[:1].lower()}{asked[1:]}.",
         }[action]
-        return f"{chose} {entry['reason']}"
+        return chose, entry["reason"]
     if agent == "policyholder_assistant":
-        return entry["came_back"]
-    return "Gave no answer." if failed else _read(entry)
+        return entry["came_back"], None
+    return ("Gave no answer." if failed else _read(entry)), None
 
 
 def _read(entry: dict) -> str:
@@ -116,7 +139,15 @@ def _read(entry: dict) -> str:
     findings = entry.get("findings")
     if not findings:
         return entry.get("outcome", "")  # there was nothing to read
-    inputs = entry.get("inputs")
+    words = (f"Read {_listed(entry.get('inputs'))} for the checklist. "
+             f"The house: {checklist.DWELLING[findings['dwelling']['damage']]}.")
+    if findings["nothing_looks_wrong"]["status"] == "unsure":
+        words += " Something sent needs a person’s look."
+    return words
+
+
+def _listed(inputs: dict | None) -> str:
+    """What the evidence agent reads, such as "2 pictures from above, 1 photo and the estimate"."""
     read = []
     if inputs:
         aerials = sum(name.startswith("aerial_") for name in inputs["pictures"])
@@ -126,11 +157,7 @@ def _read(entry: dict) -> str:
         read += ["the statement"] if inputs["statement"] else []
         read += ["the estimate"] if inputs["estimate"] else []
         read += [_count(len(inputs["uploads"]), "uploaded file")] if inputs["uploads"] else []
-    listed = " and ".join([", ".join(read[:-1]), read[-1]] if len(read) > 1 else read) or "what was sent"
-    words = f"Read {listed} for the checklist. The house: {checklist.DWELLING[findings['dwelling']['damage']]}."
-    if findings["nothing_looks_wrong"]["status"] == "unsure":
-        words += " Something sent needs a person’s look."
-    return words
+    return " and ".join([", ".join(read[:-1]), read[-1]] if len(read) > 1 else read) or "what was sent"
 
 
 def _count(number: int, thing: str) -> str:

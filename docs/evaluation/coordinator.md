@@ -34,6 +34,18 @@ On CS-2026-00434, where the pictures can't tell wind from flood, the coordinator
 
 The demo control worked all 18 sample claims, four at a time, in 80 s for $0.013, with none unanswered and no call retried. That needed the model's limit raised to 150,000 tokens a minute: at 50,000, the same run had 14 calls retried and one claim unanswered.
 
+## On screen as it happens (task 12b)
+
+December 27, 2026. Lucia Ibarra's claim (CS-2026-00440) with the published agents, the app on Jose's computer and the data in memory. The adjuster's claim screen was open the whole time, and a script noted when each step showed on it.
+
+| Loop | She files → the photo request on screen | Her photos → the checklist on screen | Model cost |
+| --- | --- | --- | --- |
+| 1, agents connecting for the first time | 31 s | 12 s | $0.0020 |
+| 2 | 15 s | 13 s | $0.0018 |
+| 3, with the idle check every 2 seconds | 26 s | 12 s | $0.0017 |
+
+While the agents worked, each step showed 0.2 to 1.2 seconds after it was logged. A run's first steps wait for the idle screen's next check: up to 5 seconds in loops 1 and 2, which checked every 5 seconds, and about 2 seconds in loop 3.
+
 ## Who decides what
 
 | Decided by | What |
@@ -61,5 +73,4 @@ On the first run, the coordinator sent CS-2026-00433 a second "please confirm" m
 ## Limits
 
 - These are made-up claims. The same choices each time on two claims is not a measure across many.
-- The screens don't show the agents working as it happens yet. Task 12b adds that.
 - The supervisor can't answer a request for a drone flight or site visit yet. Task 27 adds that.
