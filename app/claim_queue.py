@@ -1,6 +1,8 @@
 """The adjuster's queue (capability 5): the most urgent claims that are ready to decide come first."""
 
-from app import decisions, policyholder
+from datetime import datetime
+
+from app import batch, decisions, deadline, policyholder
 from app.checklist import URGENCY
 from app.connector import APPROVED
 
@@ -26,6 +28,7 @@ def line(case: dict, record: dict | None = None) -> dict:
     approved = [{"kind": d["kind"], "amount": d["amount"]} for d in made if d["outcome"] == APPROVED]
     held = [payment["kind"] for payment in payments if payment["state"] == "sent_back"]
     reasons = [d["reason"] for d in made if d["outcome"] == decisions.SENT_BACK and d["kind"] in held]
+    advance = next((p for p in payments if p["kind"] == "advance" and p["state"] == "waiting"), None)
     if status != "filed":
         group = "no_claim"
     elif result is None:
@@ -53,6 +56,8 @@ def line(case: dict, record: dict | None = None) -> dict:
         "amount": result and result["recommended_amount"],
         "why_no_amount": result and result["why_no_amount"],
         "waiting": [{"kind": p["kind"], "amount": p["amount"]} for p in payments if p["state"] in ("waiting", "unpaid")],
+        # An advance waiting for a decision, with the checks that say whether it can be approved in a batch.
+        "advance": advance and {"amount": advance["amount"], "checks": batch.checks(case, advance["amount"])},
         "approved": approved,
         "sent_back": reasons[-1] if reasons else None,
         "simulated": bool((case.get("answer") or {}).get("simulated")),
@@ -60,17 +65,44 @@ def line(case: dict, record: dict | None = None) -> dict:
     }
 
 
-def lines(cases: list[dict], records: dict[str, dict] | None = None) -> list[dict]:
-    """Every case's line, in queue order. Among claims as urgent as each other, the longest waiting comes first.
-    `records` are the claims system's claims, by claim number."""
+def lines(cases: list[dict], records: dict[str, dict] | None = None, now: datetime | None = None) -> list[dict]:
+    """Every case's line, in queue order, with the count it's in and, with the app's clock (`now`), the days left to
+    pay or deny it. Among claims as urgent as each other, the one the insurer was told of first comes first. `records`
+    are the claims system's claims, by claim number."""
     records = records or {}
 
     def order(pair):
         case, shown = pair
         urgency = URGENCY.index(shown["urgency"]) if shown["urgency"] else len(URGENCY)
-        waiting_since = "" if shown["group"] == "no_claim" else case["answer"]["at"]
-        return GROUPS.index(shown["group"]), urgency, waiting_since, shown["case_id"]
+        since = ("", "")
+        if shown["group"] != "no_claim":
+            record, answered = records.get(case["case_id"]), case["answer"]["at"]
+            told = deadline.notice_day(record) if record else deadline.day(answered)
+            since = (told.isoformat(), answered)
+        return GROUPS.index(shown["group"]), urgency, since, shown["case_id"]
 
-    shown = ((case, line(case, records.get(case["case_id"]))) for case in cases)
+    shown = ((case, _listed(case, records.get(case["case_id"]), now)) for case in cases)
     return [each for _, each in sorted(shown, key=order)]
+
+
+def _listed(case: dict, record: dict | None, now: datetime | None) -> dict:
+    """A line as the list shows it. The clock runs on a filed claim until it's decided, and its notice day is made up
+    when the claims system holds one apart from the filing."""
+    shown = line(case, record)
+    running = now and record and shown["status"] == "filed" and shown["group"] != "decided"
+    return {
+        **shown,
+        "count": _count(case, shown["group"]),
+        "days_left": deadline.days_left(record, now) if running else None,
+        "notice_day": deadline.notice_day(record).isoformat() if running else None,
+        "notice_made_up": bool(running and record.get("notice_received")),
+    }
+
+
+def _count(case: dict, group: str) -> str | None:
+    """Which of the four counts above the list the line is in, or None. Never more than one."""
+    if group in ("ready", "sent_back", "decided"):
+        return group
+    asked = policyholder.status(case) == "open" or policyholder.open_request(case)
+    return "waiting_on_policyholder" if asked else None
 

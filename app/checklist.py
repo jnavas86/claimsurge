@@ -277,7 +277,7 @@ def _nothing_looks_wrong(findings: Findings | None, no_reading: str):
     return answer.status, evidence
 
 
-def _advance_tier(household_size: int, schedule: dict) -> dict:
+def advance_tier(household_size: int, schedule: dict) -> dict:
     return next(t for t in schedule["tiers"] if t["household_min"] <= household_size <= t["household_max"])
 
 
@@ -287,7 +287,7 @@ def _payment(kind: str, amount: float, source: str, rule: str | None, working: l
 
 def _advance(claim: ClaimFile) -> dict:
     size = claim.policy["household_size"]
-    tier = _advance_tier(size, claim.advances)
+    tier = advance_tier(size, claim.advances)
     return _payment(
         "advance",
         tier["amount"],

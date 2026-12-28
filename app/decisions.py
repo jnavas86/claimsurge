@@ -5,7 +5,7 @@ it to pay. Whether a payment is approved or paid is read back from there and now
 Only the decision address (app/api/decisions.py) calls decide(), for the assigned adjuster. No agent code does.
 """
 
-from app import sample_data
+from app import batch, sample_data
 from app.checklist import money
 from app.claim_file import claim_documents
 from app.connector import APPROVED, ClaimsSystem
@@ -127,6 +127,10 @@ def decide(
             raise NotAllowed(f"Enter an amount above $0 and no more than {money(cover)}, the policy’s cover for it.", 422)
         if amount == payment["amount"]:
             raise NotAllowed("That is the recommended amount. Approve it instead.", 422)
-    decision = claims.record_decision(claim_id, outcome=APPROVED, amount=amount, reason=reason, **record_as)
+    decision = claims.record_decision(
+        claim_id, outcome=APPROVED, amount=amount, reason=reason,
+        # Kept with an advance's approval, alone or in a batch (capability 6).
+        checks=batch.passed(case, amount) if kind == "advance" else (), **record_as,
+    )
     if amount > 0:  # nothing to pay when a repair comes to less than the deductible
         claims.request_payment(claim_id, decision["id"])

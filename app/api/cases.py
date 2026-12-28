@@ -122,7 +122,7 @@ def case_list(
     if every and not theirs:
         raise HTTPException(403, "No claims are assigned to you now.")
     records = {claim["claim_id"]: claim for claim in claims.claims()}
-    lines = claim_queue.lines(theirs, records)
+    lines = claim_queue.lines(theirs, records, now)
     by_id = {case["case_id"]: case for case in theirs}
     for line in lines:
         case_id = line["case_id"]
