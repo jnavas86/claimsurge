@@ -88,8 +88,9 @@ def test_the_in_memory_stores_pass_the_store_checks():
     checks.check_claims_system(claims)
     checks.check_working_store(store, claims)
     checks.check_access_log(store)
+    checks.check_results(store)
     assert store.cases() == [] and claims.claims() == [], "the checks left records behind"
-    assert store.access_log() == [], "the checks left records behind"
+    assert store.access_log() == [] and store.results() == [], "the checks left records behind"
 
 
 def test_the_store_check_leaves_cases_that_were_there_before(demo):

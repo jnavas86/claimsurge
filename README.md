@@ -22,6 +22,7 @@
 > The adjuster approves, changes the amount or sends back, one payment at a time, and nothing is approved or paid without that. The decision and its documents arrive in the claims system with a payment request. A home that can't be lived in gets the living-expense advance as its own decision, besides the repair.
 > The insurer's claims system is a stand-in in Azure Cosmos DB, without keys, reached only through one connector. Its records are listed at `/claims-system`.
 > The desk adjuster opens only the claims assigned to her, for 30 days, and every open and refusal is logged. To see a refusal, end the address with `#CS-2026-01001`, a case that isn't hers.
+> A Results page shows adjuster minutes for today's path (132, assumed) and with ClaimSurge (33, projected), the minutes timed in the demo, model cost from the agents' log, an adjustable projection to 180,000 claims, the image test (59 of 60 readings matched) and the adjuster's corrections, kept as test cases.
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
 
@@ -151,6 +152,7 @@ This is a demo. These are simulated or left for later:
 - One sign-in guards the hosted copy, for invited people; the tenant's Global Administrators can always get in. Real sign-in for each adjuster is a later phase.
 - Sending a claim back records the adjuster's reason. The agents don't act on it yet.
 - There is no deny button: version one approves, changes an amount or sends back.
+- The adjuster minutes on the Results page are assumed for both paths. The demo's own timing is someone deciding made-up claims, not a real review.
 - Reset demo, Load storm and the demo control don't yet check where a request comes from, so another website could press them. Task 18 fixes that.
 
 <!-- Add each new gap here as it is found. -->

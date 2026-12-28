@@ -265,6 +265,8 @@ def test_keyboard_alone_can_switch_roles(page, url):
     page.goto(url)
     expect(role_button(page)).to_be_visible()
     page.keyboard.press("Tab")
+    expect(page.get_by_role("link", name=re.compile("^Results"))).to_be_focused()
+    page.keyboard.press("Tab")
     expect(page.get_by_role("link", name=re.compile("^Claims system"))).to_be_focused()
     page.keyboard.press("Tab")
     expect(page.get_by_role("button", name="Reset demo")).to_be_focused()

@@ -84,6 +84,21 @@ def check_working_store(store: WorkingStore, claims: ClaimsSystem) -> str:
     return f"{len(opened)} cases for {path['name']}, {pictured} with pictures; the claims system was not written to"
 
 
+def check_results(store: WorkingStore) -> str:
+    """Capability 10: a timing is kept, replaced by the next one, and given back. It removes what it adds."""
+    case_id = f"SETUP-CHECK-{uuid.uuid4().hex[:8]}"
+    item = {"id": f"time-{case_id}", "case_id": case_id, "type": "time", "seconds": 60,
+            "decided_at": "2026-10-08T12:00:00+00:00", "adjuster": "Setup check"}
+    try:
+        store.save_result(item)
+        store.save_result({**item, "seconds": 90})
+        expect(store.result(case_id, item["id"]) == {**item, "seconds": 90}, "a timing didn't read back as saved")
+        expect(sum(each["case_id"] == case_id for each in store.results()) == 1, "a timing was kept twice")
+    finally:
+        store.remove_results(case_id)
+    return "the results store kept a timing and replaced it"
+
+
 def check_access_log(store: WorkingStore) -> str:
     """Capability 7: the access log takes an entry and gives it back. It removes what it adds."""
     case_id = f"SETUP-CHECK-{uuid.uuid4().hex[:8]}"

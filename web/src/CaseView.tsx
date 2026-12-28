@@ -2,6 +2,7 @@ import { makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@f
 import { useState } from 'react';
 import { AgentLog, LogLoading } from './AgentLog';
 import { getCase, type Case } from './api';
+import { useDecisionClock } from './decisionClock';
 import { DecisionPanel } from './DecisionPanel';
 import { Decisions } from './Decisions';
 import { EvidenceRecords } from './EvidenceRecords';
@@ -48,6 +49,7 @@ export function CaseView({ caseId, onDecided }: { caseId: string; onDecided: () 
   const page = usePageStyles();
   const link = useLinkStyles();
   const { data: found, failed, error, retry, setData } = useLoad(() => getCase(caseId), caseId);
+  useDecisionClock(found); // times the adjuster on this claim, for the results view
   const [open, setOpen] = useState<Target[]>([]);
   useAgentProgress(found, setData, reload);
 
