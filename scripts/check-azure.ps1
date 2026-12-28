@@ -12,6 +12,7 @@
 #  10. The claims system and the working store pass the store checks from this computer and from the web app,
 #      without a key. The same checks run in memory in scripts\check.ps1. They remove what they write.
 #  11. The evidence agent fills a sample claim's checklist from inside the web app, without a key (about $0.001).
+#  12. When the keep-awake test is turned on, it visits the web app every 5 minutes and expects the sign-in redirect.
 #
 # Run after `azd up`, in PowerShell from the repository folder:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\check-azure.ps1
@@ -156,6 +157,19 @@ Check 'Model replies to the web app, without a key' { Invoke-InWebApp 'webapp_mo
 Check 'The app runs on the web app' { Invoke-InWebApp 'webapp_app_check.py' }
 
 Check 'The coordinator fills a checklist from the web app, without a key' { Invoke-InWebApp 'check_checklist.py' }
+
+Check 'Keep-awake test' {
+    if ($azd.USE_KEEP_AWAKE_CHECK -ne 'true') { return 'off, the default' }
+    $id = Invoke-Az resource list --resource-group $rg --resource-type Microsoft.Insights/webtests --query '[0].id' --output tsv
+    if (-not $id) { throw 'turned on, but there is no availability test' }
+    $visit = (Invoke-Az resource show --ids $id --output json | ConvertFrom-Json).properties
+    if (-not $visit.Enabled -or $visit.Frequency -ne 300) { throw 'the test is disabled, or not every 5 minutes' }
+    if ($visit.Request.RequestUrl.TrimEnd('/') -ne $azd.WEB_APP_URL.TrimEnd('/')) { throw 'the test visits another address' }
+    if ($visit.Request.FollowRedirects -or $visit.ValidationRules.ExpectedHttpStatusCode -ne 302) {
+        throw 'the test must expect the redirect to sign-in'
+    }
+    'visits the web app every 5 minutes and expects the redirect to sign-in'
+}
 
 if ($script:failed) {
     Write-Output "$($script:failed) check(s) failed."
