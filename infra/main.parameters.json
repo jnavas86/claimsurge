@@ -25,6 +25,9 @@
     },
     "allowedClientIp": {
       "value": "${CLAIMSURGE_ALLOWED_IP=}"
+    },
+    "useKeepAwakeCheck": {
+      "value": "${USE_KEEP_AWAKE_CHECK=false}"
     }
   }
 }
