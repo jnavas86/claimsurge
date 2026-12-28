@@ -37,12 +37,20 @@ class ClaimFile:
         return bool(self.photos) or any(picture.name == "aerial_after" for picture in self.aerials)
 
 
+def claim_documents(case: dict) -> dict:
+    """The statement, estimate and uploads that come with a confirmed claim, and nothing before that. They're
+    made-up sample data, since no screen collects them."""
+    if not (case.get("answer") or {}).get("damaged"):
+        return {}
+    return sample_data.sample_claims().get(case["policy_id"], {})
+
+
 def claim_file(case: dict) -> ClaimFile:
     """The case's pictures from above and, once its policyholder has confirmed damage, their answer and the claim's
-    documents. The statement, estimate and uploads are made-up sample data, since no screen collects them."""
+    documents."""
     answer = case.get("answer") or {}
     confirmed = bool(answer.get("damaged"))
-    documents = sample_data.sample_claims().get(case["policy_id"], {}) if confirmed else {}
+    documents = claim_documents(case)
     aerials = [
         Picture(
             picture["name"],

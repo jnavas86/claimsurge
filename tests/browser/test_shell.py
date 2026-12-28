@@ -410,10 +410,10 @@ def test_policyholder_errors_with_a_way_out(page, insurer, size):
     assert claims.claims() == []
 
 
-def pictures_shown(page):
-    """The two aerial pictures, once both have arrived: the address the browser asked for, and the width shown."""
+def pictures_shown(page, count=2):
+    """The pictures, once all have arrived: the address the browser asked for, and the width shown."""
     images = page.locator("figure img")
-    expect(images).to_have_count(2)
+    expect(images).to_have_count(count)
     page.wait_for_function("[...document.querySelectorAll('figure img')].every(i => i.complete && i.naturalWidth)")
     return [image.evaluate("i => [i.currentSrc, i.getBoundingClientRect().width]") for image in images.all()]
 
@@ -446,8 +446,8 @@ def test_the_supervisor_loads_the_storm_and_the_adjuster_opens_a_case(page, insu
     rows.first.get_by_role("link").click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Marisol Vega")
     expect(page.get_by_text("Case CS-2026-00417 · Policy HO-3 884120")).to_be_visible()
-    for address, shown in pictures_shown(page):
-        assert address.endswith("&width=344") and 300 <= shown <= 344, f"{address} fetched for {shown} shown"
+    for address, shown in pictures_shown(page):  # four across, as on the approved design
+        assert address.endswith("&width=344") and 150 <= shown <= 210, f"{address} fetched for {shown} shown"
     expect(page.get_by_text("All images in this demo are AI-generated.")).to_be_visible()
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "case")
@@ -582,7 +582,7 @@ def test_the_demo_control_fills_the_queue(page, insurer, size):
     expect(page.get_by_role("heading", level=1)).to_have_text("Yuki Marsh")
     for words in ("Destroyed", "Evidence complete", "Simulated answer, played by the demo control."):
         expect(page.get_by_role("main")).to_contain_text(words)
-    pictures_shown(page)
+    pictures_shown(page, count=4)  # the aerial pair and the two photos
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "case-labels", full_page=False)
 

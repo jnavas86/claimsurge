@@ -1,3 +1,5 @@
+import type { Message } from './policyholderApi';
+
 export type Role = { id: string; role: string; name: string };
 
 // The records of the stand-in claims system, as the connector returns them.
@@ -54,15 +56,74 @@ export type CaseLine = {
   simulated: boolean; // the answer was played by the supervisor's demo control
 };
 export type Picture = { name: 'aerial_before' | 'aerial_after'; taken: string; url: string };
+
+// A claim's checklist, as the rules build it (app/checklist.py).
+export type ConditionStatus = 'established' | 'unsure' | 'missing';
+export type Condition = {
+  id: string;
+  title: string;
+  status: ConditionStatus;
+  evidence: { source: string; detail: string }[];
+};
+export type Checklist = {
+  conditions: Condition[];
+  recommended_amount: number | null;
+  amount_source: string | null;
+  working: string[];
+  why_no_amount: string | null;
+  lines_over_price_list: string[];
+  ready_for_decision: NonNullable<CaseLine['ready']>;
+};
+export type EstimateLine = {
+  code: string;
+  description: string;
+  unit: string;
+  quantity: number;
+  unit_price: number;
+  line_total: number;
+  list_high: number | null; // none when the line isn't on the price list
+  well_above: boolean;
+};
+export type Estimate = {
+  contractor: string;
+  signed_date: string;
+  total: number;
+  lines: EstimateLine[];
+  counted_total: number; // each line at no more than the price list's high
+  deductible: number;
+  after_deductible: number;
+};
+// One step of the agents' log, in words.
+export type Step = {
+  who: string;
+  what: string;
+  run: string;
+  run_started: string;
+  after_s: number; // seconds into its run
+  seconds: number;
+  cost_usd: number;
+};
 export type Case = {
   case_id: string;
   policy_id: string;
+  storm: string;
   km_from_storm_center: number;
   policy: Policy;
   pictures: Picture[];
-  answer?: { damaged: boolean; livable: boolean | null; simulated?: boolean };
+  messages: Message[];
+  answer?: { damaged: boolean; livable: boolean | null; at: string; simulated?: boolean };
+  status: CaseLine['status'];
+  group: CaseLine['group'];
   urgency: Urgency | null;
   evidence: Evidence | null;
+  checklist?: Checklist;
+  // The records behind the checklist, the photos the policyholder sent and what the agents did.
+  storm_record: { name: string; category: number; landfall: string; reach_km: number };
+  statement: string | null;
+  estimate: Estimate | null;
+  uploads: { name: string; text: string }[];
+  photos: { name: string; label: string; url: string }[];
+  steps: Step[];
 };
 
 // The supervisor's demo control, which plays the sample policyholders' answers.

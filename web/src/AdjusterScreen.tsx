@@ -79,48 +79,50 @@ export function AdjusterScreen({ onSwitch }: { onSwitch: (roleId: string) => voi
   return (
     <main className={page.page} aria-busy={!caseId && !cases && !failed}>
       {caseId ? (
-        <CaseView caseId={caseId} />
+        <CaseView key={caseId} caseId={caseId} />
       ) : (
-        <div className={page.main}>
-          <h1 className={page.title}>Your claims</h1>
-          {failed ? (
-            <LoadFailure error={error} message="The cases couldn’t be read." onRetry={retry} />
-          ) : !cases ? (
-            <Skeleton aria-label="Loading">
-              {[1, 2, 3].map((block) => (
-                <SkeletonItem key={block} className={styles.block} />
-              ))}
-            </Skeleton>
-          ) : cases.length ? (
-            <>
-              <p className={styles.gray}>
-                {cases.length - closed} cases are open for {cases[0].storm}.
-                {closed > 0 && ` ${closed} closed with no damage.`}
-              </p>
-              {run.running && (
-                <p className={styles.working} role="status">
-                  <WorkingDot />
-                  The demo control is checking sample claims: {run.done} of {run.total} done.
-                </p>
-              )}
-              {!claims && (
-                <p className={styles.gray}>Claims will appear here once their policyholders confirm damage.</p>
-              )}
-              <div className={styles.queue} onClick={() => (listPosition.current = window.scrollY)}>
-                {PARTS.map(({ group, title }) => (
-                  <Part key={group} title={title} lines={cases.filter((line) => line.group === group)} />
+        <>
+          <div className={page.main}>
+            <h1 className={page.title}>Your claims</h1>
+            {failed ? (
+              <LoadFailure error={error} message="The cases couldn’t be read." onRetry={retry} />
+            ) : !cases ? (
+              <Skeleton aria-label="Loading">
+                {[1, 2, 3].map((block) => (
+                  <SkeletonItem key={block} className={styles.block} />
                 ))}
-              </div>
-            </>
-          ) : (
-            <NoStorm onSwitch={onSwitch} />
-          )}
-        </div>
+              </Skeleton>
+            ) : cases.length ? (
+              <>
+                <p className={styles.gray}>
+                  {cases.length - closed} cases are open for {cases[0].storm}.
+                  {closed > 0 && ` ${closed} closed with no damage.`}
+                </p>
+                {run.running && (
+                  <p className={styles.working} role="status">
+                    <WorkingDot />
+                    The demo control is checking sample claims: {run.done} of {run.total} done.
+                  </p>
+                )}
+                {!claims && (
+                  <p className={styles.gray}>Claims will appear here once their policyholders confirm damage.</p>
+                )}
+                <div className={styles.queue} onClick={() => (listPosition.current = window.scrollY)}>
+                  {PARTS.map(({ group, title }) => (
+                    <Part key={group} title={title} lines={cases.filter((line) => line.group === group)} />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <NoStorm onSwitch={onSwitch} />
+            )}
+          </div>
+          <aside className={page.side}>
+            <h2 className={page.section}>What the agents did</h2>
+            <p className={page.empty}>Each step the agents take on your claims will appear here as they work.</p>
+          </aside>
+        </>
       )}
-      <aside className={page.side}>
-        <h2 className={page.section}>What the agents did</h2>
-        <p className={page.empty}>Each step the agents take on your claims will appear here as they work.</p>
-      </aside>
     </main>
   );
 }
