@@ -47,6 +47,9 @@ param useNetworkSecurityPerimeter string = 'false'
 @description('With the perimeter: your computer\'s public IP address, so local mode can reach the database. Keep it out of the repository.')
 param allowedClientIp string = ''
 
+@description('"true" adds an availability test that visits the web app every 5 minutes, so a free-plan app doesn\'t fall asleep. About $4.46 a month, so it is off unless you turn it on.')
+param useKeepAwakeCheck string = 'false'
+
 @description('Other model deployments. For the image model, capacity is requests a minute.')
 param extraModels array = [
   // Makes the made-up pictures (tasks 3a and 6).
@@ -59,6 +62,7 @@ var tags = {
 var resourceToken = toLower(uniqueString(subscription().id, environmentName, location))
 // Text, because azd passes settings from its environment as text.
 var usePerimeter = toLower(useNetworkSecurityPerimeter) == 'true'
+var useKeepAwake = toLower(useKeepAwakeCheck) == 'true'
 
 resource rg 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   name: resourceGroupName
@@ -196,6 +200,17 @@ module databaseAccess './core/security/cosmos-access.bicep' = {
   }
 }
 
+module keepAwake './core/monitor/keep-awake.bicep' = if (useKeepAwake) {
+  name: 'keep-awake'
+  scope: rg
+  params: {
+    suffix: resourceToken
+    location: location
+    tags: tags
+    url: '${web.outputs.uri}/'
+  }
+}
+
 module budget './core/cost/budget.bicep' = {
   name: 'budget'
   scope: rg
@@ -221,6 +236,7 @@ output COSMOS_ENDPOINT string = database.outputs.endpoint
 output APP_SERVICE_PLAN_SKU string = appServicePlanSku
 output USE_NETWORK_SECURITY_PERIMETER string = useNetworkSecurityPerimeter
 output CLAIMSURGE_ALLOWED_IP string = allowedClientIp
+output USE_KEEP_AWAKE_CHECK string = useKeepAwakeCheck
 output WEB_APP_NAME string = web.outputs.name
 output WEB_APP_URL string = web.outputs.uri
 output SIGN_IN_CLIENT_ID string = signIn.outputs.clientId
