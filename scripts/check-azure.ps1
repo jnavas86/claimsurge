@@ -155,7 +155,7 @@ Check 'Model replies to the web app, without a key' { Invoke-InWebApp 'webapp_mo
 
 Check 'The app runs on the web app' { Invoke-InWebApp 'webapp_app_check.py' }
 
-Check 'The evidence agent fills a checklist from the web app, without a key' { Invoke-InWebApp 'check_checklist.py' }
+Check 'The coordinator fills a checklist from the web app, without a key' { Invoke-InWebApp 'check_checklist.py' }
 
 if ($script:failed) {
     Write-Output "$($script:failed) check(s) failed."

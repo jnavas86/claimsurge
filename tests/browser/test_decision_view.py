@@ -18,17 +18,17 @@ import pytest
 import uvicorn
 from playwright.sync_api import expect
 
-from app import cases, claim_run, demo_answers, sample_data
+from app import cases, claim_run, sample_data
 from app.agents import team
 from app.agents.policyholder_assistant import Written
-from app.api import demo
+from app.api.cases import agent_team
 from app.main import create_app
 from app.store import working_store
 from tests.browser.test_shell import (  # noqa: F401 (the fixtures)
     DESIGN_PROBLEMS, SHOTS, RecordedAgent, SilentAgent, browser, free_port, page, size,
 )
 from tests.fake_cosmos import fake_claims_system
-from tests.sample_answers import confirm
+from tests.sample_answers import confirm, read_claim
 
 MARISOL = "CS-2026-00417"  # unlivable, its advance ready, the repair still open
 COMPLETE = "CS-2026-00435"  # everything established: a repair amount
@@ -57,7 +57,7 @@ def stormed():
     store = working_store.in_memory()
     cases.open_cases(claims, store)
     app = create_app(True, claims=claims, store=store)
-    app.dependency_overrides[demo.evidence_agent] = lambda: Benchmarked()
+    app.dependency_overrides[agent_team] = lambda: None  # the checks work the claims themselves
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(app, port=port, log_level="warning"))
     thread = threading.Thread(target=server.run)
@@ -176,11 +176,11 @@ def asks(claims, store, monkeypatch):
 
 
 def marisol(client_url, page, store, claims):
-    """Marisol answers on her phone, and the demo control checks her claim."""
-    page.request.post(f"{client_url}/api/policyholder/answer", data={
+    """Marisol answers on her phone, and the evidence agent reads her claim."""
+    page.request.post(f"{client_url}/api/policyholder/answer", headers={"x-claimsurge-person": "policyholder"}, data={
         "damaged": True, "livable": False, "photos": ["photo_roof-from-the-back-yard", "photo_living-room-ceiling"],
     })
-    run(demo_answers.work_on(claims, store, Benchmarked(), store.case(MARISOL)))
+    run(read_claim(claims, store, Benchmarked(), store.case(MARISOL)))
 
 
 def test_loading_then_an_error_with_a_way_out(page, stormed, size):
@@ -266,7 +266,7 @@ def test_a_log_that_asked_the_policyholder(page, stormed, size, monkeypatch):
 
 def test_a_simulated_answer_says_so(page, stormed, size):
     url, claims, store = stormed
-    run(demo_answers.work_on(claims, store, Benchmarked(), store.case(SIMULATED)))
+    run(read_claim(claims, store, Benchmarked(), store.case(SIMULATED)))
     open_case(page, url, SIMULATED)
 
     expect(page.get_by_text("Simulated answer, played by the demo control.")).to_be_visible()
@@ -278,7 +278,7 @@ def test_a_simulated_answer_says_so(page, stormed, size):
 
 def test_a_check_with_no_answer_recommends_nothing(page, stormed, size):
     url, claims, store = stormed
-    run(demo_answers.work_on(claims, store, SilentAgent(), store.case(SIMULATED)))
+    run(read_claim(claims, store, SilentAgent(), store.case(SIMULATED)))
     open_case(page, url, SIMULATED)
 
     panel = page.locator(PANEL)
@@ -293,7 +293,7 @@ def test_a_check_with_no_answer_recommends_nothing(page, stormed, size):
 ])
 def test_the_panel_when_there_is_no_amount(page, stormed, size, case_id, words):
     url, claims, store = stormed
-    run(demo_answers.work_on(claims, store, Benchmarked(), store.case(case_id)))
+    run(read_claim(claims, store, Benchmarked(), store.case(case_id)))
     open_case(page, url, case_id)
     for text in words:
         expect(page.locator(PANEL)).to_contain_text(text)
@@ -301,7 +301,7 @@ def test_the_panel_when_there_is_no_amount(page, stormed, size, case_id, words):
 
 def test_each_source_link_opens_its_source(page, stormed, size):
     url, claims, store = stormed
-    run(demo_answers.work_on(claims, store, Benchmarked(), store.case("CS-2026-00444")))
+    run(read_claim(claims, store, Benchmarked(), store.case("CS-2026-00444")))
     open_case(page, url, "CS-2026-00444")
     must = page.get_by_role("region", name="What must be true")
 

@@ -1,10 +1,14 @@
 """The storm and the cases it opens, for the supervisor's and the adjuster's screens."""
 
+import os
+from functools import cache
+
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from app import access, case_records, cases, claim_queue, photos, storm
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem, imagery
+from app.settings import azure_credential
 from app.store.working_store import WorkingStore
 
 router = APIRouter()
@@ -20,6 +24,17 @@ def working_store(request: Request) -> WorkingStore:
     return store
 
 
+@cache
+def agent_team():
+    """The agents setup published (tasks 11 and 12a), or None where Azure isn't set up."""
+    endpoint, model = os.environ.get("FOUNDRY_PROJECT_ENDPOINT"), os.environ.get("FOUNDRY_MODEL")
+    if not (endpoint and model):
+        return None
+    from app.agents import team  # on first use: Agent Framework slows the app's start
+
+    return team.connect(endpoint, model, azure_credential())
+
+
 def acting_as(request: Request) -> dict | None:
     """The made-up person the viewer is acting as: a header on the screens' requests. A picture's address says it with
     `as`, since an <img> can't send a header. Only reading takes that form, so another website can't make up a change
@@ -28,12 +43,13 @@ def acting_as(request: Request) -> dict | None:
     return access.person(request.headers.get("x-claimsurge-person") or in_address)
 
 
-def admit(request: Request, case: dict, via: str) -> None:
+def admit(request: Request, case: dict, via: str, *, opens: bool = True) -> None:
     """Lets the person acting see the case, or refuses and says why. Each open of the case or the phone view is logged,
-    and so is every refusal. Pictures and photos are part of that open."""
+    and so is every refusal. Pictures and photos are part of that open. `opens` is False for a check that shows nothing
+    of the claim, so only a refusal is logged."""
     who, now = acting_as(request), request.app.state.now()
     refused = access.refusal(case, who, now, via)
-    if refused or via != "file":
+    if refused or (opens and via != "file"):
         access.record(working_store(request), case["case_id"], who, now, refused)
     if refused:
         raise HTTPException(403, refused)

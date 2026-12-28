@@ -45,6 +45,18 @@ def claim_documents(case: dict) -> dict:
     return sample_data.sample_claims().get(case["policy_id"], {})
 
 
+def inputs_read(case: dict) -> dict:
+    """What the evidence agent reads on this case, to tell whether anything has arrived since it last did."""
+    documents = claim_documents(case)
+    sent = (case.get("answer") or {}).get("photos", [])
+    return {
+        "pictures": [picture["name"] for picture in [*case["pictures"], *sent]],
+        "statement": documents.get("policyholder_statement", ""),
+        "estimate": documents.get("estimate_id"),
+        "uploads": [upload["name"] for upload in documents.get("uploads", [])],
+    }
+
+
 def claim_file(case: dict) -> ClaimFile:
     """The case's pictures from above and, once its policyholder has confirmed damage, their answer and the claim's
     documents."""

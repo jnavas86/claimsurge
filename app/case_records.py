@@ -90,7 +90,7 @@ def _what(entry: dict) -> str:
     failed = str(entry.get("outcome", "")).startswith("No answer")
     if agent == "rules":
         if action == "read_records":
-            return "Filled the checklist from the claim’s records."
+            return " ".join(filter(None, [entry.get("started_by"), "Filled the checklist from the claim’s records."]))
         if action == "mark_unsure":
             return f"{entry['reason']} Marked unsure."
         return f"Stopped a step. {entry['reason']}" if action == "refuse" else entry["reason"]
@@ -99,9 +99,11 @@ def _what(entry: dict) -> str:
             return "Gave no answer, so it stopped."
         if action == "stop":  # its own words, unless it gave none
             return "Stopped." if entry["reason"] == entry["outcome"] else entry["reason"]
+        asked = entry.get("asked", "").rstrip(".")
         chose = {
             "ask_evidence_agent": "Asked the evidence agent.",
-            "ask_policyholder_assistant": f"Asked the policyholder assistant for: {entry.get('asked', '').rstrip('.')}.",
+            "ask_policyholder_assistant": f"Asked the policyholder assistant for: {asked}.",
+            "order_evidence": f"Chose {asked[:1].lower()}{asked[1:]}.",
         }[action]
         return f"{chose} {entry['reason']}"
     if agent == "policyholder_assistant":

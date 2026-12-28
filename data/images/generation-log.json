@@ -1679,5 +1679,55 @@
    }
   },
   "usd": 0.0305
+ },
+ {
+  "picture": "CS-2026-00440/photo_front-side-window",
+  "made_from": [
+   "CS-2026-00440/aerial_before",
+   "CS-2026-00440/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Front side window' and shows: The side window nearest the front, its glass cracked. A close-up taken in the side yard, a few steps from the right-hand side wall, so that one window fills the middle of the frame with gray lap siding around it: the side window nearest the front of the house, with the same white frame as in the other pictures. Its glass is clearly cracked, with several long jagged cracks running across the pane. The glass stays in the frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 23.3,
+  "jpeg_quality": 85,
+  "bytes": 244392,
+  "usage": {
+   "input_tokens": 2319,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 271
+   },
+   "output_tokens": 439,
+   "total_tokens": 2758,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.0309
+ },
+ {
+  "picture": "CS-2026-00440/photo_back-side-window",
+  "made_from": [
+   "CS-2026-00440/aerial_before",
+   "CS-2026-00440/aerial_after"
+  ],
+  "prompt": "Two drone photographs of one house: the first before a hurricane, the second the day after. Make a new, different photograph of this same house the day after: a realistic phone photo taken at eye level from the ground, by the homeowner. It must clearly be the same house: same roof shape and shingle color, same wall color, windows, doors, garage, driveway, trees and fence. The damage and debris match the second image: the same places on the roof are damaged, to the same extent, and the same kind of debris lies in the yard. Overcast sky, wet ground. The picture is titled 'Back side window' and shows: The side window nearest the back, its glass cracked. A close-up taken in the side yard, a few steps from the right-hand side wall, so that one window fills the middle of the frame with gray lap siding around it: the side window nearest the back of the house, by the screened patio, with the same white frame as in the other pictures. Its glass is clearly broken by one impact: a star-shaped break with cracks spreading out to the frame. The glass stays in the frame. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 21.7,
+  "jpeg_quality": 85,
+  "bytes": 258835,
+  "usage": {
+   "input_tokens": 2328,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 280
+   },
+   "output_tokens": 439,
+   "total_tokens": 2767,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.031
  }
 ]

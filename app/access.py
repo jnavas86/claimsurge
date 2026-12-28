@@ -21,6 +21,7 @@ log.setLevel(logging.INFO)
 # The made-up person behind each role. The policyholder and adjuster match the approved design.
 ROLES = [
     {"id": "policyholder", "role": "policyholder", "name": "Marisol Vega"},
+    {"id": "policyholder-lucia", "role": "policyholder", "name": "Lucia Ibarra"},
     {"id": "adjuster", "role": "desk adjuster", "name": "Dana Whitfield"},
     {"id": "supervisor", "role": "supervisor", "name": "Renee Okafor"},
     {"id": "siu", "role": "SIU investigator", "name": "Victor Lam"},
@@ -47,7 +48,7 @@ def refusal(case: dict, who: dict | None, now: datetime, via: str = "case") -> s
     case_id = case["case_id"]
     if who is None:
         return f"No one was named, so {case_id} stays closed."
-    if via != "case" and who["id"] == "policyholder" and case["policy_id"] == policyholder.POLICY_ID:
+    if via != "case" and policyholder.PHONES.get(who["id"]) == case["policy_id"]:
         return None  # their own pictures and phone view
     if via == "phone":
         return f"The phone view of {case_id} is only for its policyholder."

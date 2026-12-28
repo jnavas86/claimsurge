@@ -2,7 +2,7 @@
 
 **Every picture in this folder is made up and AI-generated (`gpt-image-2.5-sunburst`). None shows a real home, person, storm or claim.** Each JPEG also carries that statement in its file comment.
 
-62 pictures for the 20 benchmark claims, made on December 25, 2026, with five redone on December 26 and two on December 27. All are 1024 by 1024 JPEGs under 300 KB.
+64 pictures for the 20 benchmark claims, made on December 25, 2026, with five redone on December 26, two on December 27, and two window photos added on December 27. All are 1024 by 1024 JPEGs under 300 KB.
 
 ## The pictures
 
@@ -19,7 +19,7 @@ One folder per claim. All files listed are made up and AI-generated.
 | CS-2026-00437 | `aerial_before`, `aerial_after` | none | minor |
 | CS-2026-00438 | `aerial_before`, `aerial_after` | `photo_west-slope` | minor |
 | CS-2026-00439 | `aerial_before`, `aerial_after` | `photo_back-fence` | none |
-| CS-2026-00440 | `aerial_before`, `aerial_after` | `photo_roof` | minor |
+| CS-2026-00440 | `aerial_before`, `aerial_after` | `photo_roof`; sent only when asked: `photo_front-side-window`, `photo_back-side-window` | minor |
 | CS-2026-00441 | `aerial_before`, `aerial_after` | none | none |
 | CS-2026-00442 | `aerial_before`, `aerial_after` | `photo_south-slope` | minor |
 | CS-2026-00443 | `aerial_before`, `aerial_after` | `photo_garage-roof` | minor |
@@ -45,9 +45,9 @@ One folder per claim. All files listed are made up and AI-generated.
 
 | What | Cost |
 | --- | --- |
-| 71 pictures (62 kept and 9 replaced) | $1.58 |
+| 73 pictures (64 kept and 9 replaced) | $1.64 |
 | 72 readings by `gpt-6-luna` | $0.02 |
-| **Total, against a $5 limit** | **$1.61** |
+| **Total, against a $5 limit** | **$1.67** |
 
 ## Can `gpt-6-luna` read the planted level?
 
@@ -100,6 +100,7 @@ Nothing was regenerated during the first run. Jose then asked for the 00432 and 
 | 2026-12-26 | The water behind the homes is left as it is, as a known limit | Jose's choice |
 | 2026-12-26 | The 00432 back yard photo is redone from the new "after" aerial | Jose's choice: the old one showed more walls standing |
 | 2026-12-27 | CS-2026-00439's aerial "after" and back fence photo are redone to show the torn pool screen | Jose's choice: the policyholder reports it and the estimate charges for it, but every picture showed it intact |
+| 2026-12-27 | Two close-up photos of cracked windows added for CS-2026-00440, sent only when the app asks for them | Task 12c's photo request loop, approved by Jose. Both were right the first time |
 
 The 00417 photo was renamed, not remade, so its prompts in `generation-log.json` still say "Roof from the street". The design screenshots in `docs/design` were not re-captured.
 

@@ -28,7 +28,7 @@ APP = Path(__file__).parents[2] / "app"
 ALL_ESTABLISHED = "CS-2026-00435"  # an estimate, two photos and aerial pictures
 WINDOW_MISSING = "CS-2026-00440"  # the estimate charges for a window
 NOT_CONFIRMED = "CS-2026-00433"  # the policyholder hasn't been reached
-EVIDENCE, ASK = "ask_evidence_agent", "ask_policyholder_assistant"
+EVIDENCE, ASK, ORDER = "ask_evidence_agent", "ask_policyholder_assistant", "order_evidence"
 
 
 class Coordinator:
@@ -46,6 +46,8 @@ class Coordinator:
             arguments = {"reason": f"Made-up reason for {choice}."}
             if choice == ASK:
                 arguments["what"] = "A photo of the window."
+            if choice == ORDER:
+                arguments.update(kind="drone_flight", what="The back of the roof.")
             self.heard.append(await implementations[choice](**arguments))
         calls.append({"seconds": 1.0, "input_token_count": 1000, "output_token_count": 100})
         return self.words
@@ -129,13 +131,58 @@ def test_two_claims_with_different_needs_call_different_specialists(world):
 
 def test_what_the_policyholder_is_asked_goes_on_their_case_with_the_ai_notice_and_a_person_to_call(world):
     _, store = world
-    work(store, WINDOW_MISSING, Coordinator(ASK))
+    work(store, WINDOW_MISSING, Coordinator(ASK), Reader(findings("minor", parts={"roof": True, "windows": False})))
 
     message = store.case(WINDOW_MISSING)["messages"][-1]
     assert message["asks_for"] == "A photo of the window."
     assert "AI assistant" in message["paragraphs"][0] and "CS-2026-00440" in message["paragraphs"][0]
     assert message["paragraphs"][1] == "Please send a photo of the window."
     assert "Renee Okafor" in message["paragraphs"][2] and message["reach"]
+    assert len(message["paragraphs"]) == 3 and "not_sent" not in message, "Lucia Ibarra has a phone view"
+
+
+def test_a_message_to_a_policyholder_with_no_phone_view_is_marked_not_sent(world):
+    claims, store = world
+    confirm(claims, store, "CS-2026-00437")
+
+    steps = work(store, "CS-2026-00437", Coordinator(EVIDENCE, ASK), Reader(findings("none")))
+
+    message = store.case("CS-2026-00437")["messages"][-1]
+    assert message["not_sent"] and message["paragraphs"][-1] == policyholder.NOT_SENT
+    assert [step["came_back"] for step in steps if step["agent"] == "policyholder_assistant"] == [
+        "Message on the case: \"Please send a photo of the window.\" Marked as not really sent."]
+
+
+def test_evidence_above_the_limit_is_recorded_for_the_supervisor_and_waits(world):
+    _, store = world
+
+    steps = work(store, WINDOW_MISSING, Coordinator(EVIDENCE, ORDER, ORDER),
+                 Reader(findings("minor", parts={"roof": True, "windows": False})))
+
+    [order] = store.case(WINDOW_MISSING)["evidence_orders"]
+    assert (order["kind"], order["price"], order["limit"]) == ("drone_flight", 250, 150)
+    assert order["status"] == "waiting for the supervisor" and order["reason"] == f"Made-up reason for {ORDER}."
+    assert [step["action"] for step in steps if step["agent"] == "rules"][1:] == ["record_order", "refuse"]
+    assert "above the $150 limit" in next(s["reason"] for s in steps if s["action"] == "record_order")
+
+
+def test_a_claim_gets_four_specialist_calls_and_a_request_only_while_one_is_left_to_read_the_reply(world):
+    _, store = world
+    case = store.case(WINDOW_MISSING)
+    used = {"run_id": "earlier", "agent": "evidence", "outcome": "No answer: made up", "findings": None,
+            "cost_usd": 0, "started_at": "2026-10-09T12:00:00+00:00"}
+    store.save_case({**case, "agent_log": [used] * 3})
+    reader, assistant = Reader(None), Assistant()
+
+    steps = work(store, WINDOW_MISSING, Coordinator(ASK, EVIDENCE, EVIDENCE), reader, assistant)
+
+    assert assistant.asked == [] and reader.calls == 1
+    assert [step["reason"] for step in steps if step["action"] == "refuse"] == [
+        "A new request would leave no specialist call to read the reply.",
+        "This claim has had its four specialist calls.",
+    ]
+    assert claim_run.specialist_calls(store.case(WINDOW_MISSING)) == 4
+    assert not claim_run.needs_work(store.case(WINDOW_MISSING)), "a fifth call would follow"
 
 
 def test_the_coordinator_cannot_ask_again_when_nothing_has_changed(world):
@@ -192,18 +239,19 @@ def test_an_evidence_agent_that_gives_no_answer_is_tried_once_more_then_what_it_
     assert store.case(ALL_ESTABLISHED)["checklist"]["recommended_amount"] is None
 
 
-def test_a_coordinator_that_gives_no_answer_is_logged_and_nothing_is_made_up(world):
+def test_a_coordinator_that_gives_no_answer_is_logged_and_what_arrived_is_still_read(world):
     _, store = world
 
     class Broken(Coordinator):
         async def run(self, briefing, implementations, calls):
             raise TimeoutError("made up")
 
-    steps = work(store, ALL_ESTABLISHED, Broken())
+    steps = work(store, ALL_ESTABLISHED, Broken(), Reader(findings(parts=ROOF_AND_INSIDE)))
 
-    assert chosen(steps) == [("rules", "read_records"), ("coordinator", "stop")]
-    assert steps[-1]["outcome"] == "No answer: TimeoutError: made up"
-    assert status(store, ALL_ESTABLISHED, "storm_caused_it") == "missing"
+    assert chosen(steps) == [("rules", "read_records"), ("coordinator", "stop"), ("rules", "read_arrivals"),
+                             ("evidence", "read_evidence")]
+    assert steps[1]["outcome"] == "No answer: TimeoutError: made up"
+    assert status(store, ALL_ESTABLISHED, "storm_caused_it") == "established"
 
 
 def test_the_coordinator_is_told_what_is_known_but_not_the_words_quoted_from_an_upload(world):
@@ -302,7 +350,7 @@ def test_the_framework_runs_the_coordinators_tools_and_logs_each_choice_with_its
 
 # Each agent's tools, which are all it can do. A new tool, or a new agent, fails here until it is looked at.
 TOOLS_ALLOWED = {
-    "claimsurge-coordinator": {EVIDENCE, ASK},  # each only asks a specialist
+    "claimsurge-coordinator": {EVIDENCE, ASK, ORDER},  # each only asks a specialist or records a request
     "claimsurge-evidence": set(),
     "claimsurge-policyholder": set(),
 }

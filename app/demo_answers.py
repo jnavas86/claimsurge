@@ -1,19 +1,22 @@
 """The supervisor's demo control: the sample policyholders who don't use the app answer as their sample claims say,
-with their sample photos, and each claim gets its checklist and labels from the evidence agent (app/checklist_run.py).
+with their sample photos, and the coordinator works each claim (app/claim_run.py), a few claims side by side.
 
-Marisol Vega answers herself, in the policyholder's view, and her claim is checked here once she has. A sample
-policyholder who hasn't been reached is left alone. Nothing here approves, denies or pays anything.
+Marisol Vega answers herself, in the policyholder's view, and her claim is worked then. Lucia Ibarra can too; if she
+hasn't, the control plays her answer. A sample policyholder who hasn't been reached is left alone. A message to a
+policyholder with no phone view is marked as not sent and stays unanswered. Nothing here approves, denies or pays.
 """
 
 import asyncio
 
-from app import claim_queue, photos, policyholder, sample_data
-from app.checklist_run import fill_checklist
-from app.claim_file import claim_file
+from app import claim_queue, claim_run, photos, policyholder, sample_data
 from app.store.working_store import WorkingStore
+from app.work import Work
 
 # Starts the description of every claim filed this way, in the insurer's claims system.
 SIMULATED = "Simulated answer (demo)."
+# Claims worked side by side. Four keeps 19 claims near 2 to 3 minutes within the model's 50 requests and 50,000
+# tokens a minute (decisions.md).
+AT_ONCE = 4
 
 
 class _SimulatedClaims:
@@ -41,13 +44,54 @@ def to_play(case: dict) -> bool:
 
 
 def to_check(case: dict) -> bool:
-    """A filed claim with no checklist yet, or whose last check got no answer from the evidence agent."""
-    return policyholder.status(case) == "filed" and not claim_queue.checked(case)
+    """A filed claim with something the agents haven't read, such as after a run that got no answer."""
+    return claim_run.needs_work(case)
 
 
-def pending(store: WorkingStore, after: str = "") -> list[dict]:
-    """The cases the control still has work for, in case number order, starting after case `after`."""
-    return [case for case in store.cases() if case["case_id"] > after and (to_play(case) or to_check(case))]
+def pending(store: WorkingStore) -> list[dict]:
+    """The cases the control still has work for, in case number order."""
+    return [case for case in store.cases() if to_play(case) or to_check(case)]
+
+
+class Control:
+    """One press of the demo control: the claims it still has, AT_ONCE of them worked side by side, and each one
+    reported once, as soon as it's done."""
+
+    def __init__(self, work: Work):
+        self.work = work
+        self.left: list[str] = []
+        self.running: dict[asyncio.Task, str] = {}
+        self.one_request_at_a_time = asyncio.Lock()
+
+    async def next(self, claims, store: WorkingStore, team, *, restart: bool) -> dict | None:
+        """The next claim done, or None when none is left. `restart` starts a new press."""
+        async with self.one_request_at_a_time:
+            if restart:
+                self.left = [case["case_id"] for case in pending(store)]
+                self.running = {}
+            while self.left and len(self.running) < AT_ONCE:
+                self._start(claims, store, team, self.left.pop(0))
+            if not self.running:
+                return None
+            done, _ = await asyncio.wait(self.running, return_when=asyncio.FIRST_COMPLETED)
+            task = done.pop()
+            case_id = self.running.pop(task)
+            case = store.case(case_id)
+            if task.cancelled() or case is None:  # reset while the agents were working
+                self.left, self.running = [], {}
+                return None
+            return {"case_id": case_id, "holder": case["policy"]["holder"], "answered": claim_queue.checked(case)}
+
+    def _start(self, claims, store: WorkingStore, team, case_id: str) -> None:
+        case = store.case(case_id)
+        if case is None:
+            return
+        if to_play(case):
+            play(claims, store, case)
+            why = "The demo control played the policyholder’s answer."
+        else:
+            why = "The demo control asked for this claim to be checked."
+        self.running[self.work.start(case_id, store, team, why)] = case_id
 
 
 def play(claims, store: WorkingStore, case: dict) -> None:
@@ -65,24 +109,8 @@ def play(claims, store: WorkingStore, case: dict) -> None:
     store.save_case(case)
 
 
-async def work_on(claims, store: WorkingStore, reader, case: dict) -> bool:
-    """Plays the case's answer if it's still to play, then checks the claim. True when the evidence agent answered."""
-    from app.claim_run import inputs_read  # on first use: it loads Agent Framework, which slows the app's start
-
-    case_id = case["case_id"]
-    if to_play(case):
-        await asyncio.to_thread(play, claims, store, case)
-    claim = claim_file(store.case(case_id))
-    await fill_checklist(case_id, store, reader)
-    case = store.case(case_id)
-    # Recorded as the coordinator records it, so it doesn't pay to read the same things again.
-    case["agent_log"][-1]["inputs"] = inputs_read(claim)
-    store.save_case(case)
-    return claim_queue.checked(case)
-
-
 def summary(store: WorkingStore) -> dict:
-    """Where the control stands, and what the evidence agent's checks have cost."""
+    """Where the control stands, and what the agents' work has cost."""
     cases = store.cases()
     samples = sample_data.sample_claims()
     filed = [case for case in cases if policyholder.status(case) == "filed"]
@@ -94,7 +122,5 @@ def summary(store: WorkingStore) -> dict:
         "not_reached": sum(
             case["policy_id"] in samples and not samples[case["policy_id"]]["policyholder_confirmed"] for case in cases
         ),
-        "cost_usd": round(
-            sum(e["cost_usd"] for case in cases for e in case.get("agent_log", []) if e.get("agent") == "evidence"), 6
-        ),
+        "cost_usd": round(sum(e["cost_usd"] for case in cases for e in case.get("agent_log", [])), 6),
     }
