@@ -61,7 +61,12 @@ def test_before_anything_is_timed(page, stormed, size):
         expect(row(page, "Desk adjusters needed")).to_contain_text(words)
     for words in ("an example", "66", "Range 37.5 to 107.5", "16.5"):
         expect(row(page, "Days to decide them all")).to_contain_text(words)
-    expect(row(page, "Model cost for all of them")).to_contain_text("None")
+    model_cost = row(page, "Model cost for all of them")
+    for words in ("estimated for production", "None", "About $5,300", "An estimate, about 3 cents a claim"):
+        expect(model_cost).to_contain_text(words)
+    expect(model_cost.get_by_role("link", name="Production estimate →")).to_have_attribute(
+        "href", re.compile(r"docs/architecture/production\.md$"))
+    expect(page.get_by_label("Model cost a claim in production (cents)")).to_have_value("2.92")
     cost = page.get_by_role("region", name="Model cost per claim")
     expect(cost).to_contain_text("Read from the agents’ log")
     expect(cost).to_contain_text("about 30 pieces of agent work a claim, about 3 cents.")
@@ -90,6 +95,11 @@ def test_the_projection_follows_the_assumptions(page, stormed, size):
     page.get_by_label("Claims from the storm").fill("90000")
     expect(page.get_by_role("heading", name="At 90,000 claims")).to_be_visible()
     expect(needed).to_contain_text("550")
+    model_cost = row(page, "Model cost for all of them")
+    expect(model_cost).to_contain_text("About $2,600")
+    page.get_by_label("Model cost a claim in production (cents)").fill("5")
+    expect(model_cost).to_contain_text("About $4,500")
+    expect(model_cost).to_contain_text("about 5 cents a claim")
     page.get_by_label("Desk adjusters on the storm").fill("")
     expect(row(page, "Days to decide them all")).to_contain_text("—")
     expect(page.get_by_text("Enter a number.")).to_be_visible()
@@ -99,6 +109,7 @@ def test_the_projection_follows_the_assumptions(page, stormed, size):
     expect(page.get_by_role("heading", name="At 180,000 claims")).to_be_visible()
     expect(needed).to_contain_text("1,100")
     expect(needed).to_contain_text("275")
+    expect(model_cost).to_contain_text("About $5,300")
 
 
 def test_only_time_on_the_claim_counts(page, stormed, size):

@@ -36,13 +36,15 @@
   "days_to_decide": 60,
   "desk_adjusters": 1000,
   "today_faster_percent": 25,
+  "production_model_cents_per_claim": 2.92,
   "basis": {
    "claims": "From the case: a major hurricane brings 180,000 claims in a week.",
    "adjuster_productive_minutes_per_day": "Assumed: six productive hours a day.",
    "days_to_decide": "Florida gives an insurer 60 days to pay or deny a claim (section 627.70131). Counts every one as a working day.",
    "desk_adjusters": "Example, set your own, no source.",
-   "today_faster_percent": "A second comparison, in case today's process is quicker than assumed."
+   "today_faster_percent": "A second comparison, in case today's process is quicker than assumed.",
+   "production_model_cents_per_claim": "The production estimate's $5,256 of model calls for a hurricane month of 180,000 claims, about 3 cents a claim."
   },
-  "note": "Adjusters needed, days to clear and total model cost are worked out from these, the two step lists and the model cost read from the agents' log."
+  "note": "Adjusters needed, days to clear and total model cost are worked out from these and the two step lists. Model cost for all the claims is the production estimate's (docs/architecture/production.md), not the demo's cost per claim."
  }
 }

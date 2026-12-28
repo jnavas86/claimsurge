@@ -7,6 +7,7 @@ import { figure, project, usable, type Assumed } from './projection';
 import { color, PHONE } from './theme';
 
 const STATUTE = 'https://m.flsenate.gov/statutes/627.70131';
+export const PRODUCTION = 'https://github.com/jnavas86/claimsurge/blob/main/docs/architecture/production.md';
 
 const useStyles = makeStyles({
   section: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '16px' },
@@ -123,7 +124,7 @@ export function Assumptions({
   const page = usePageStyles();
   const link = useLinkStyles();
   const button = useButtonStyles();
-  const { minutes } = project(values, source, null);
+  const { minutes } = project(values, source);
 
   const field = (label: string, key: keyof Omit<Assumed, 'steps' | 'newSteps'>, basis: Assumption, lowest?: 'zero or more') => (
     <Field
@@ -136,6 +137,7 @@ export function Assumptions({
         type="number"
         inputMode="decimal"
         min={lowest ? 0 : 1}
+        step="any"
         appearance="filled-lighter"
         className={styles.field}
         value={values[key]}
@@ -161,6 +163,17 @@ export function Assumptions({
         </div>
         {field('Desk adjusters on the storm', 'adjusters', 'desk_adjusters')}
         {field('Today, faster than assumed by (%)', 'faster', 'today_faster_percent', 'zero or more')}
+        <div>
+          {field(
+            'Model cost a claim in production (cents)',
+            'productionCents',
+            'production_model_cents_per_claim',
+            'zero or more',
+          )}
+          <a href={PRODUCTION} target="_blank" rel="noreferrer" className={link.source}>
+            Production estimate →
+          </a>
+        </div>
       </div>
       <div className={styles.paths}>
         <Steps

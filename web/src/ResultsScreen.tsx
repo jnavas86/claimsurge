@@ -1,17 +1,15 @@
 import { makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@fluentui/react-components';
 import { useState, type ReactNode } from 'react';
 import { getResults, type Results, type Role } from './api';
-import { Assumptions } from './Assumptions';
+import { Assumptions, PRODUCTION } from './Assumptions';
 import { PAYMENT_WORDS } from './DecisionActions';
 import { capitalized, day, money } from './format';
 import { useLinkStyles } from './links';
 import { LoadFailure } from './LoadFailure';
 import { usePageStyles } from './pageStyles';
-import { cost, figure, minutesText, project, startingAssumptions, type Assumed } from './projection';
+import { about, cost, figure, minutesText, project, startingAssumptions, type Assumed } from './projection';
 import { color, PHONE } from './theme';
 import { useLoad } from './useLoad';
-
-const PRODUCTION = 'https://github.com/jnavas86/claimsurge/blob/main/docs/architecture/production.md';
 
 const useStyles = makeStyles({
   column: { gap: '56px' },
@@ -45,6 +43,8 @@ const useStyles = makeStyles({
   first: { paddingLeft: 0 },
   value: { width: '22%', fontSize: '20px', fontWeight: 500, letterSpacing: '-0.01em' },
   range: { display: 'block', fontSize: '12px', fontWeight: 400, letterSpacing: 0, color: color.gray },
+  // A source link directly under the row it supports.
+  source: { display: 'flex', width: 'fit-content' },
   from: { fontSize: '12px', color: color.gray, borderBottomStyle: 'none' },
   list: { listStyleType: 'none', margin: 0, padding: 0 },
   // The design's row: a dot, a title and its status word, with the detail lines under them.
@@ -161,7 +161,7 @@ function Minutes({
 }) {
   const styles = useStyles();
   const link = useLinkStyles();
-  const { minutes, percent } = project(assumed, results.assumptions, null);
+  const { minutes, percent } = project(assumed, results.assumptions);
   const timed = results.timed_minutes;
   const counted = results.timed.filter((row) => !row.still_waiting).length;
   const gap = (from: number, to: number) => `${figure(Math.abs(from - to))} minutes ${from >= to ? 'less' : 'more'}`;
@@ -273,7 +273,8 @@ function Cost({ results }: { results: Results }) {
 function Projection({ results, assumed }: { results: Results; assumed: Assumed }) {
   const styles = useStyles();
   const page = usePageStyles();
-  const p = project(assumed, results.assumptions, results.cost.per_claim_usd);
+  const link = useLinkStyles();
+  const p = project(assumed, results.assumptions);
   const cell = styles.cell;
   const name = mergeClasses(styles.cell, styles.first, styles.rowName);
   const value = mergeClasses(styles.cell, styles.value);
@@ -282,6 +283,8 @@ function Projection({ results, assumed }: { results: Results; assumed: Assumed }
       Range {figure(low, digits)} to {figure(high, digits)}
     </span>
   );
+  // "3 cents", or "0.5 cents" below a cent.
+  const perClaim = p.cents === null ? '—' : figure(p.cents, p.cents < 1 ? 2 : 0);
   return (
     <section className={styles.section} aria-labelledby="projection-title">
       <h2 id="projection-title" className={page.section}>
@@ -322,10 +325,18 @@ function Projection({ results, assumed }: { results: Results; assumed: Assumed }
           </tr>
           <tr>
             <th scope="row" className={name}>
-              Model cost for all of them, at this demo’s cost per claim
+              Model cost for all of them, estimated for production
+              <a href={PRODUCTION} target="_blank" rel="noreferrer" className={mergeClasses(link.source, styles.source)}>
+                Production estimate →
+              </a>
             </th>
             <td className={value}>None</td>
-            <td className={value}>{cost(p.modelCost)}</td>
+            <td className={value}>
+              {about(p.modelCost)}
+              <span className={styles.range}>
+                An estimate, about {perClaim} {perClaim === '1' ? 'cent' : 'cents'} a claim
+              </span>
+            </td>
           </tr>
         </tbody>
         <tfoot>
@@ -334,7 +345,7 @@ function Projection({ results, assumed }: { results: Results; assumed: Assumed }
               What each column comes from
             </th>
             <td className={mergeClasses(cell, styles.from)}>Assumptions</td>
-            <td className={mergeClasses(cell, styles.from)}>Assumptions, and the cost from the log</td>
+            <td className={mergeClasses(cell, styles.from)}>Assumptions, and the production estimate</td>
           </tr>
         </tfoot>
       </table>

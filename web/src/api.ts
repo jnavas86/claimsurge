@@ -205,7 +205,8 @@ export type Assumption =
   | 'adjuster_productive_minutes_per_day'
   | 'days_to_decide'
   | 'desk_adjusters'
-  | 'today_faster_percent';
+  | 'today_faster_percent'
+  | 'production_model_cents_per_claim';
 export type Results = {
   timed: Timed[];
   timed_minutes: number | null; // the average over timed claims with nothing left to decide

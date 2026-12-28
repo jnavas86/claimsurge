@@ -1,7 +1,7 @@
 import type { Results } from './api';
 
-// The projection's arithmetic. Every input is an assumption the viewer can change, apart from the model cost per
-// claim, which is read from the agents' log. The minutes timed in the demo are never used here.
+// The projection's arithmetic. Every input is an assumption the viewer can change. Nothing measured in the demo goes
+// into it: not the minutes timed, and not the model cost per claim, since demo claims are short.
 
 /** The assumptions as typed, so a half-typed number doesn't jump around. */
 export type Assumed = {
@@ -10,6 +10,7 @@ export type Assumed = {
   days: string;
   adjusters: string;
   faster: string; // percent
+  productionCents: string; // model cost per claim, from the production estimate
   steps: string[]; // today's minutes per claim, step by step
   newSteps: string[]; // the minutes per claim with ClaimSurge
 };
@@ -21,6 +22,7 @@ export function startingAssumptions({ steps, claimsurge_steps, inputs }: Results
     days: String(inputs.days_to_decide),
     adjusters: String(inputs.desk_adjusters),
     faster: String(inputs.today_faster_percent),
+    productionCents: String(inputs.production_model_cents_per_claim),
     steps: steps.map((step) => String(step.mid)),
     newSteps: claimsurge_steps.map((step) => String(step.minutes)),
   };
@@ -39,12 +41,13 @@ function total(steps: string[]) {
   return minutes.every((each) => each !== null) ? minutes.reduce<number>((sum, each) => sum + each!, 0) : null;
 }
 
-export function project(assumed: Assumed, source: Results['assumptions'], costPerClaim: number | null) {
+export function project(assumed: Assumed, source: Results['assumptions']) {
   const claims = usable(assumed.claims);
   const perDay = usable(assumed.minutesPerDay);
   const days = usable(assumed.days);
   const adjusters = usable(assumed.adjusters);
   const percent = usable(assumed.faster, 'zero or more');
+  const cents = usable(assumed.productionCents, 'zero or more');
   const today = total(assumed.steps);
   // Today's lowest and highest in the starting assumptions, shown beside whatever the viewer makes of it.
   const low = source.steps.reduce((sum, step) => sum + step.low, 0);
@@ -71,10 +74,11 @@ export function project(assumed: Assumed, source: Results['assumptions'], costPe
     days,
     adjusters,
     percent,
+    cents,
     minutes,
     needed: each(needed),
     toClear: each(toClear),
-    modelCost: claims && costPerClaim !== null ? claims * costPerClaim : null,
+    modelCost: claims && cents !== null ? (claims * cents) / 100 : null,
   };
 }
 
@@ -98,3 +102,9 @@ export const cost = (usd: number | null) => {
     ...(small ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 0 }),
   });
 };
+
+/** An estimate, to two figures: "About $5,300", not "$5,256". */
+export const about = (usd: number | null) =>
+  usd === null
+    ? '—'
+    : `About ${usd.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumSignificantDigits: 2 })}`;

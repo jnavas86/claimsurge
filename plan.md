@@ -275,7 +275,7 @@ Closed on December 25, 2026, without a separate session. Task 3a showed that edi
 ### Task 17: Results view
 
 - **Read:** spec capability 10, "Why these sizes", open points on the baseline.
-- **Build:** adjuster minutes per claim, assumed step by step for today's path and for ClaimSurge's, with the minutes timed in the decision view shown beside them and never used in the projection. Model cost per claim from the log. The projection to 180,000 claims with every assumption listed and adjustable. The image test results. Adjuster corrections stored as test cases.
+- **Build:** adjuster minutes per claim, assumed step by step for today's path and for ClaimSurge's, with the minutes timed in the decision view shown beside them and never used in the projection. Model cost per claim from the log. The projection to 180,000 claims with every assumption listed and adjustable, its model cost from the production estimate. The image test results. Adjuster corrections stored as test cases.
 - **Done when:** the criteria of capability 10 pass, except the surge replay (task 26).
 
 ### Task 18: Demo safeguards
