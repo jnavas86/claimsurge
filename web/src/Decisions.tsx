@@ -6,7 +6,7 @@ import { usePageStyles } from './pageStyles';
 import { color, PHONE } from './theme';
 
 const useStyles = makeStyles({
-  section: { display: 'flex', flexDirection: 'column' },
+  section: { display: 'flex', flexDirection: 'column', scrollMarginTop: '24px' },
   list: { listStyleType: 'none', margin: 0, padding: 0, marginTop: '8px' },
   // The design's row: a dot, a title, its detail lines, the status at the right and a hairline below.
   row: {
@@ -43,7 +43,7 @@ export function Decisions({ decisions }: { decisions: Decided[] }) {
   const page = usePageStyles();
   if (!decisions.length) return null;
   return (
-    <section className={styles.section} aria-labelledby="decisions-title">
+    <section id="record-decisions" tabIndex={-1} className={styles.section} aria-labelledby="decisions-title">
       <h2 id="decisions-title" className={page.section}>
         Decisions
       </h2>

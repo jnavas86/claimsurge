@@ -386,6 +386,9 @@ TOOLS_ALLOWED = {
     "claimsurge-coordinator": {EVIDENCE, ASK, ORDER},  # each only asks a specialist or records a request
     "claimsurge-evidence": set(),
     "claimsurge-policyholder": set(),
+    # Five tools read the open claim. Three only ask for evidence, within the coordinator's limits.
+    "claimsurge-adjuster": {"read_policy", "read_checklist", "read_evidence", "read_messages", "read_log",
+                            "ask_policyholder", "read_evidence_again", "order_evidence"},
 }
 # The claims system's writes, and the decision outcome. Only a named adjuster's action may use them (task 14b).
 MONEY_AND_DECISIONS = {"record_decision", "request_payment", "file_claim", "ClaimsSystem", "APPROVED"}
@@ -419,7 +422,8 @@ def test_there_is_no_other_way_to_make_an_agent():
     assert publishing.count("publish.publish(") == 1 and "for agent in AGENTS:" in publishing
 
 
-@pytest.mark.parametrize("path", [*sorted((APP / "agents").glob("*.py")), APP / "claim_run.py"],
+@pytest.mark.parametrize("path", [*sorted((APP / "agents").glob("*.py")), APP / "claim_run.py",
+                                  APP / "assistant_run.py", APP / "assistant_records.py"],
                          ids=lambda path: path.name)
 def test_no_code_an_agent_runs_can_reach_a_decision_a_payment_or_the_claims_system(path):
     names, modules = source(path)

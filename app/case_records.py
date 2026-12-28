@@ -9,7 +9,7 @@ from app import checklist, photos, sample_data, storm
 from app.claim_file import claim_documents, inputs_read
 
 AGENTS = {"rules": "Rules", "coordinator": "Coordinator", "evidence": "Evidence agent",
-          "policyholder_assistant": "Policyholder assistant"}
+          "policyholder_assistant": "Policyholder assistant", "adjuster_assistant": "Adjuster assistant"}
 
 
 def records(case: dict) -> dict:
@@ -67,8 +67,8 @@ def _photo_links(case: dict) -> list[dict]:
 
 
 def steps(case: dict) -> list[dict]:
-    """The case's log as the agents' steps: who, what, why, whether a rule or an agent decided it, and how long into
-    its run each one was."""
+    """The case's log as the agents' steps: who, what, why, whether a rule or an agent decided it, whether the adjuster
+    asked for it, and how long into its run each one was."""
     shown, run, began = [], None, None
     for entry in case.get("agent_log", []):
         at = entry.get("at") or entry["started_at"]
@@ -80,6 +80,7 @@ def steps(case: dict) -> list[dict]:
             "who": AGENTS[entry["agent"]],
             # Only a log written before this was recorded lacks it: the demo control's own code ran the agent then.
             "decided_by": entry.get("decided_by", "rule"),
+            "requested": bool(entry.get("requested_by")),
             "what": what,
             "why": why,
             "run": run,
@@ -94,13 +95,16 @@ def steps(case: dict) -> list[dict]:
 def now_doing(case: dict) -> dict | None:
     """What the agents are doing on a claim they're working, told from the last step they logged. None when they've
     stopped and only have to finish."""
-    log = case.get("agent_log", [])
+    # An answered question says nothing about what the agents are doing.
+    log = [entry for entry in case.get("agent_log", [])
+           if not (entry["agent"] == "adjuster_assistant" and entry.get("action") in ("answer", "refuse"))]
     last = (log[-1]["agent"], log[-1].get("action")) if log else None
     if last == ("coordinator", "stop"):
         return None
-    if last in (("coordinator", "ask_evidence_agent"), ("rules", "read_arrivals")):
+    if last in (("coordinator", "ask_evidence_agent"), ("rules", "read_arrivals"),
+                ("adjuster_assistant", "ask_evidence_agent")):
         return {"who": AGENTS["evidence"], "what": f"Reading {_listed(inputs_read(case))}…"}
-    if last == ("coordinator", "ask_policyholder_assistant"):
+    if last in (("coordinator", "ask_policyholder_assistant"), ("adjuster_assistant", "ask_policyholder_assistant")):
         return {"who": AGENTS["policyholder_assistant"], "what": "Writing a message to the policyholder…"}
     return {"who": AGENTS["coordinator"], "what": "Choosing the next step…"}
 
@@ -122,16 +126,25 @@ def _words(entry: dict) -> tuple[str, str | None]:
             return "Gave no answer, so it stopped.", None
         if action == "stop":  # its own words, unless it gave none
             return "Stopped.", None if entry["reason"] == entry["outcome"] else entry["reason"]
-        asked = entry.get("asked", "").rstrip(".")
-        chose = {
-            "ask_evidence_agent": "Asked the evidence agent.",
-            "ask_policyholder_assistant": f"Asked the policyholder assistant for: {asked}.",
-            "order_evidence": f"Chose {asked[:1].lower()}{asked[1:]}.",
-        }[action]
-        return chose, entry["reason"]
+        return _chose(action, entry.get("asked", "")), entry["reason"]
+    if agent == "adjuster_assistant":
+        if action in ("answer", "refuse"):
+            said = "Gave no answer to" if failed else "Refused" if action == "refuse" else "Answered"
+            return f"{said}: “{entry['asked']}”", entry["reason"]
+        return _chose(action, entry.get("asked", "")), entry["reason"]
     if agent == "policyholder_assistant":
         return entry["came_back"], None
     return ("Gave no answer." if failed else _read(entry)), None
+
+
+def _chose(action: str, asked: str) -> str:
+    """What the coordinator or the adjuster assistant chose to get."""
+    asked = asked.rstrip(".")
+    return {
+        "ask_evidence_agent": "Asked the evidence agent.",
+        "ask_policyholder_assistant": f"Asked the policyholder assistant for: {asked}.",
+        "order_evidence": f"Chose {asked[:1].lower()}{asked[1:]}.",
+    }[action]
 
 
 def _read(entry: dict) -> str:

@@ -5,7 +5,18 @@ import { useLinkStyles } from './links';
 import { color } from './theme';
 
 /** The places on the decision view a source link can take you to. */
-export type Target = 'pictures' | 'policy' | 'storm' | 'estimate' | 'messages' | 'statement' | 'files';
+export type Target =
+  | 'pictures'
+  | 'policy'
+  | 'storm'
+  | 'estimate'
+  | 'messages'
+  | 'statement'
+  | 'files'
+  | 'checklist'
+  | 'log'
+  | 'decisions'
+  | 'decision';
 export type Source = { label: string; to?: Target };
 
 const useStyles = makeStyles({
@@ -22,10 +33,18 @@ function pictures(found: Case) {
   return found.pictures.length ? `${aerials} and ${count(found.photos.length, 'photo')}` : count(found.photos.length, 'photo');
 }
 
-/** A source the checklist names (app/checklist.py), as its link words it and where the link goes. With nothing
- * there to show, it goes nowhere. */
+/** A source the checklist or the assistant names (app/checklist.py, app/assistant_records.py), as its link words it
+ * and where the link goes. With nothing there to show, it goes nowhere. */
 export function sourceOf(name: string, found: Case): Source {
   switch (name) {
+    case 'Checklist':
+      return found.checklist && found.status !== 'closed' ? { label: 'What must be true', to: 'checklist' } : { label: name };
+    case "Agents' log":
+      return { label: 'What the agents did', to: 'log' };
+    case 'Decisions':
+      return found.decisions.length ? { label: 'Your decisions', to: 'decisions' } : { label: name };
+    case 'Advance schedule':
+      return { label: 'Standard advance schedule', to: found.payments.length ? 'decision' : undefined };
     case 'Policy record':
       return { label: 'Claims system, policy record', to: 'policy' };
     case 'Storm data':
