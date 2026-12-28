@@ -37,7 +37,8 @@ def check() -> str:
         raise RuntimeError("COSMOS_ENDPOINT is not set")
     return (
         f"{checks.check_claims_system(claims)}; {checks.check_working_store(store, claims)}; "
-        f"{checks.check_policyholder_answers(store, claims)}; {checks.check_access_log(store)}"
+        f"{checks.check_policyholder_answers(store, claims)}; {checks.check_access_log(store)}; "
+        f"{checks.check_results(store)}"
     )
 
 

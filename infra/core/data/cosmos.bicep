@@ -85,5 +85,18 @@ resource accessLog 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/container
   }
 }
 
+// What the results view keeps: each claim's timing and the adjuster's corrections. The partition key matches
+// PARTITION_FIELDS in app/store/working_store.py.
+resource results 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15' = {
+  parent: workingStore
+  name: 'results'
+  properties: {
+    resource: {
+      id: 'results'
+      partitionKey: { paths: ['/case_id'], kind: 'Hash' }
+    }
+  }
+}
+
 output name string = account.name
 output endpoint string = account.properties.documentEndpoint

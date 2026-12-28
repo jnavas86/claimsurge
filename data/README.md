@@ -15,7 +15,7 @@ All files except `baseline-assumptions.json` are created by `scripts/make_data.p
 | `advance-schedule.json` | The living-expense advance by household size, and the $2,500 limit for batch approval |
 | `image-briefs.json` | What each made-up image must show, for creating the images |
 | `test-questions.json` | 30 questions for the assistants, with how each must be handled |
-| `baseline-assumptions.json` | Assumed minutes for today's process, used as the benchmark baseline |
+| `baseline-assumptions.json` | Assumed adjuster minutes per step, today's and ClaimSurge's, and the projection's other inputs, used by the results view |
 
 ## The 20 benchmark claims
 

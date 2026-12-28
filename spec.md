@@ -50,12 +50,12 @@ All data is made up or public. No customer or confidential data is used.
 | Benchmark claims | 20 claims with a known correct outcome, covering every combination of urgency and evidence | Made up |
 | Contractor estimates | Estimates for the sample claims, with one fraud pattern planted across several claims | Made up |
 | Simulated policyholders | Scripted responses for the surge replay, including some who can’t be reached | Made up |
-| Today’s process timings | Minutes per step for the baseline in the benchmark | Simulated from sourced assumptions |
+| Adjuster minutes per step | Today’s process and ClaimSurge’s, for the results view’s projection | Assumed, today’s sized to the case’s statement |
 | Rules | Florida’s claim-handling law, [section 627.70131](https://m.flsenate.gov/statutes/627.70131), and its law on destroyed homes | Public law |
 
 **Why made-up images.** The public xBD image set is licensed for non-commercial use with a share-alike condition ([CC BY-NC-SA 4.0](https://huggingface.co/datasets/hannan022/xview2-xbd)), so it stays out of a public repository. Made-up images let each test case be planted on purpose. They prove the process handles each case correctly, including saying when it is unsure. They do not prove accuracy on real storm damage, and the README says so.
 
-**Why these sizes.** The sample sizes cover variety, not volume. Twenty claims cover every combination of urgency and evidence, and 200 policies show many cases moving at once. The demo measures adjuster minutes per claim and model cost per claim. A projection then shows what those two numbers mean at 180,000 claims.
+**Why these sizes.** The sample sizes cover variety, not volume. Twenty claims cover every combination of urgency and evidence, and 200 policies show many cases moving at once. The demo measures model cost per claim, and times whoever decides the made-up claims. A projection then shows what assumed adjuster minutes, for today’s path and for ClaimSurge’s, and the production estimate’s model cost mean at 180,000 claims.
 
 The insurer’s claims system is a stand-in: a small separate system in the demo that holds policies, claims, decisions and payments. The solution reaches it only through a connector, the same way it would reach a real one.
 
@@ -201,9 +201,10 @@ The flag holds the suspicious evidence, not the policyholder. In contractor sche
 ### 10. Results are measured and shown
 
 - **Given** the surge replay of about 200 simulated policies, **when** it finishes, **then** the results view shows the share contacted within 24 hours, the share who responded, and who couldn’t be reached.
-- **Given** the 20 benchmark claims, **when** they have run through today’s path and the new one, **then** the view shows adjuster minutes per claim for each and the difference.
-- **Given** any run, **when** it finishes, **then** the view shows the model cost per claim.
-- **Given** the measured minutes and cost per claim, **when** the viewer opens the projection, **then** it shows adjusters needed, days to clear and total model cost at 180,000 claims, with every assumption listed and adjustable.
+- **Given** today’s path and ClaimSurge’s, each as assumed minutes step by step, **when** the results view is opened, **then** it shows adjuster minutes per claim for each, today’s range and the difference, labeled as a projection and not a measured saving. It says these are the desk adjuster’s minutes, with field work and contractors on top.
+- **Given** the claims decided in the demo, **when** the results view is opened, **then** it shows beside the projection the minutes timed per claim and on how many claims, by whoever played the adjuster on made-up claims, or “not timed yet”. The projection never uses them.
+- **Given** any run, **when** it finishes, **then** the view shows the model cost per claim from the log, and says that a real claim needs more agent work than a demo claim (about 3 cents, from the production estimate).
+- **Given** the assumed minutes and the production estimate’s model cost per claim (about 3 cents), **when** the viewer opens the projection, **then** it shows adjusters needed, days to clear and total model cost at 180,000 claims, with every assumption listed and adjustable. The model cost is labeled an estimate and links to the production estimate. The demo’s cost per claim is shown above it, as what the log measured.
 - **Given** an adjuster who changes an agent’s recommendation, **when** they save, **then** the correction is stored as a test case for the agents.
 - **Given** the image test on made-up images with planted damage levels, **when** it has run, **then** the view shows how often the agent matched the planted level, how often it said it was unsure, and each miss.
 
@@ -387,7 +388,7 @@ Version one is finished when a person who did not build it completes this run on
 5. Switch to the desk adjuster, open the prepared claim, check the evidence, ask the assistant one question it can answer and one it can’t, and approve.
 6. Open the stand-in claims system and see the claim, the decision and the payment request arrive.
 7. Try to open a claim that is not assigned to you. Access is refused and logged.
-8. Open the results: adjuster minutes for today’s path and the new one, cost per claim, and the projection to 180,000 claims.
+8. Open the results: adjuster minutes for today’s path and ClaimSurge’s (projected), the demo’s own timing beside them, cost per claim, and the projection to 180,000 claims.
 
 In the presentation the point must land within two minutes: one agent run is shown live, then a claim the same agents prepared earlier is opened for the decision. The full run takes longer, and it is what a judge does alone. With the second tier built, the run adds a batch approval and the SIU flag.
 
@@ -460,9 +461,9 @@ A skeptical tester would press on eight points. Each has an answer the panel can
 | --- | --- |
 | First contact is a message, not a conversation | Florida requires an insurer to acknowledge a claim communication within 7 days, to be responsive, and to give forms, instructions and a phone number ([section 627.70131](https://m.flsenate.gov/statutes/627.70131)). The first message meets that content standard, in hours. A conversation depends on the policyholder, who may be evacuated or without power, so responses are reported separately |
 | The message comes from an AI | The same law lets a representative communicate for the insurer, and requires the adjuster’s name and license number on claim communications. Each message names a responsible licensed adjuster and says an AI assistant sent it. A lawyer must confirm this reading before production |
-| The demo is small and the problem is 180,000 claims | The demo measures two per-claim numbers: adjuster minutes and model cost. Adjuster time is the scarce resource, and agent work grows with computing, not with people. The projection applies both numbers to 180,000 claims with its assumptions shown. It is a projection and not a load test, and the README says so |
-| The benchmark baseline is simulated | Every assumption is stated with its source, and the results show how the gain changes if today’s process is 25% faster than assumed |
-| The new path’s minutes need a real person | Jose, or a colleague, decides the 20 prepared claims in the decision view while the app times each one |
+| The demo is small and the problem is 180,000 claims | The demo measures model cost per claim, but demo claims are short, so the projection uses the production estimate’s cost. Adjuster minutes are assumed for both paths, step by step. Adjuster time is the scarce resource, and agent work grows with computing, not with people. The projection applies the minutes and the cost to 180,000 claims with its assumptions shown. It is a projection and not a load test, and the README says so |
+| The adjuster minutes are assumed | Every step is listed with its basis and can be changed. Today’s range is shown, and how the gain changes if today’s process is 25% faster than assumed |
+| The demo’s own timing is not a real review | It is shown as what it is, beside the projection and never in it: by whoever played the adjuster on made-up claims. A real review takes longer |
 | Made-up images don’t prove accuracy | The image test proves that planted cases are handled correctly, including “unsure”. Accuracy on real damage is the first test production needs. If time allows, about 20 homes from [NOAA’s public-domain storm photos](https://storms.ngs.noaa.gov/), labeled by hand, give a first real check |
 | Batch approval could become a rubber stamp | Only payments that pass every check enter a batch, each check is shown, and the adjuster can open or remove any item. Whether a regulator accepts it is an assumption |
 | The Destroyed lane rests on Florida law | The package cites the rule and the adjuster decides. The spec makes no legal claim |

@@ -16,7 +16,7 @@ APP = "http://127.0.0.1:8000"
 SIGNED_IN = {"x-ms-client-principal-id": "check-azure"}
 AS_POLICYHOLDER = {**SIGNED_IN, "x-claimsurge-person": "policyholder"}  # only she sees her phone view
 DATA_FILES = {"policies.json", "storm.json", "benchmark-claims.json", "estimates.json", "price-list.json",
-              "advance-schedule.json"}  # besides the pictures
+              "advance-schedule.json", "baseline-assumptions.json"}  # besides the pictures
 PICTURES = ("images/CS-*/aerial_*.jpg", "images/CS-*/photo_*.jpg")
 
 

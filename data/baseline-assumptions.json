@@ -1,5 +1,5 @@
 {
- "note": "Assumptions for today's process, used as the baseline in the benchmark. These minutes are assumed, not measured. No public time study of desk adjuster work during a catastrophe was found. Change them here and the results view follows.",
+ "note": "Assumptions for today's process and for ClaimSurge's, used by the results view. These minutes are assumed, not measured. No public time study of desk adjuster work during a catastrophe was found. Change them here and the results view follows.",
  "what_is_counted": "Desk adjuster minutes per claim, from the claim arriving to a decision. Field inspection time and waiting time are not counted, because they are not the desk adjuster's minutes.",
  "anchor": {
   "statement": "The case states that adjusters spend about half their time on documents and photos.",
@@ -20,10 +20,31 @@
  ],
  "totals": {"low": 75, "mid": 132, "high": 215},
  "sensitivity": "The results view must also show the gain when today's process is 25% faster than the middle column, which is 99 minutes per claim.",
- "new_path": "Measured, not assumed: the app times a person deciding each prepared claim in the decision view.",
+ "new_path": "Projected from claimsurge_steps, which are assumed. The demo also times whoever decides the made-up claims in the decision view. That time is shown beside the projection and never used in it.",
+ "claimsurge_steps": [
+  {"step": "Read the summary and labels", "minutes": 1, "basis": "Assumed"},
+  {"step": "Confirm with the policyholder", "minutes": 3, "basis": "Assumed"},
+  {"step": "Documents and photos", "minutes": 2, "basis": "Assumed"},
+  {"step": "Review evidence and sources", "minutes": 8, "basis": "Assumed"},
+  {"step": "Estimate check", "minutes": 5, "basis": "Assumed"},
+  {"step": "File notes", "minutes": 4, "basis": "Assumed"},
+  {"step": "Decide and enter", "minutes": 10, "basis": "Assumed"}
+ ],
  "projection_inputs": {
   "claims": 180000,
   "adjuster_productive_minutes_per_day": 360,
-  "note": "Six productive hours a day is assumed. Adjusters needed, days to clear and total model cost are worked out from these and from the measured minutes and cost per claim."
+  "days_to_decide": 60,
+  "desk_adjusters": 1000,
+  "today_faster_percent": 25,
+  "production_model_cents_per_claim": 2.92,
+  "basis": {
+   "claims": "From the case: a major hurricane brings 180,000 claims in a week.",
+   "adjuster_productive_minutes_per_day": "Assumed: six productive hours a day.",
+   "days_to_decide": "Florida gives an insurer 60 days to pay or deny a claim (section 627.70131). Counts every one as a working day.",
+   "desk_adjusters": "Example, set your own, no source.",
+   "today_faster_percent": "A second comparison, in case today's process is quicker than assumed.",
+   "production_model_cents_per_claim": "The production estimate's $5,256 of model calls for a hurricane month of 180,000 claims, about 3 cents a claim."
+  },
+  "note": "Adjusters needed, days to clear and total model cost are worked out from these and the two step lists. Model cost for all the claims is the production estimate's (docs/architecture/production.md), not the demo's cost per claim."
  }
 }

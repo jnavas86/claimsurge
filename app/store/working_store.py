@@ -1,5 +1,5 @@
-"""ClaimSurge's own working store: the cases it opens and works on, and the log of who opened them. It is not the
-insurer's claims system."""
+"""ClaimSurge's own working store: the cases it opens and works on, the log of who opened them, and what the results
+view keeps. It is not the insurer's claims system."""
 
 import os
 import uuid
@@ -13,7 +13,7 @@ from app.store.memory import MemoryDatabase
 
 DATABASE = "working-store"
 # Each container and the field Cosmos DB partitions it by. infra/core/data/cosmos.bicep creates them.
-PARTITION_FIELDS = {"cases": "id", "access-log": "case_id"}
+PARTITION_FIELDS = {"cases": "id", "access-log": "case_id", "results": "case_id"}
 
 
 def connect(env: Mapping[str, str] = os.environ) -> "WorkingStore | None":
@@ -42,6 +42,10 @@ class WorkingStore:
     @cached_property
     def _access_log(self):
         return self._database.get_container_client("access-log")
+
+    @cached_property
+    def _results(self):
+        return self._database.get_container_client("results")
 
     def cases(self) -> list[dict]:
         """Every case, in case number order."""
@@ -86,8 +90,29 @@ class WorkingStore:
             if entry["case_id"] == case_id:
                 self._access_log.delete_item(item=entry["id"], partition_key=case_id)
 
+    def save_result(self, item: dict) -> None:
+        """Stores a claim's timing or a correction (app/results.py), replacing the one with the same id."""
+        self._results.upsert_item(item)
+
+    def result(self, case_id: str, item_id: str) -> dict | None:
+        try:
+            return clean(self._results.read_item(item=item_id, partition_key=case_id))
+        except CosmosResourceNotFoundError:
+            return None
+
+    def results(self) -> list[dict]:
+        items = self._results.query_items("SELECT * FROM c", enable_cross_partition_query=True)
+        return [clean(item) for item in items]
+
+    def remove_results(self, case_id: str) -> None:
+        for item in self.results():
+            if item["case_id"] == case_id:
+                self._results.delete_item(item=item["id"], partition_key=case_id)
+
     def clear(self) -> None:
         for case in self.cases():
             self.remove_case(case["case_id"])
         for entry in self.access_log():
             self._access_log.delete_item(item=entry["id"], partition_key=entry["case_id"])
+        for item in self.results():
+            self._results.delete_item(item=item["id"], partition_key=item["case_id"])
