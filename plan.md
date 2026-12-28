@@ -314,7 +314,7 @@ Each follows the spec's criteria for its capability.
 ### Task 29: Time the benchmark and finish the README
 
 - **Do:** a person decides the 20 prepared claims while the app times them. Write the results, final pictures and every gap into the README. Someone new to the project reads it through.
-- **Switch off the keep-awake test** (task 18) after January 6: `azd env set USE_KEEP_AWAKE_CHECK false`, and delete the availability test, since setup never deletes (`az resource delete`, with Jose's approval). Left on, it costs $4.46 a month.
+- **The keep-awake test (task 18b) is switched off and deleted after January 6:** `azd env set USE_KEEP_AWAKE_CHECK false`, delete the availability test, since setup never deletes (`az resource delete`, with Jose's approval), and remove its line from the local Azure notes file, so no later session creates it again. Left on, it costs $4.46 a month.
 
 ### Task 30: Video and rehearsal
 
