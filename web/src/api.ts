@@ -138,6 +138,7 @@ export type Estimate = {
 export type Step = {
   who: string;
   decided_by: 'rule' | 'agent';
+  requested: boolean; // the adjuster asked for it, through her assistant
   what: string;
   why: string | null; // the reason of whoever decided it
   run: string;
@@ -145,6 +146,17 @@ export type Step = {
   after_s: number; // seconds into its run
   seconds: number;
   cost_usd: number;
+};
+// The adjuster's questions about the claim and the assistant's answers (app/assistant_run.py).
+export type Part = { text: string; source: string | null }; // a source as the checklist names them
+export type Turn = {
+  id: string;
+  at: string;
+  question: string;
+  kind: string;
+  parts: Part[];
+  offer: string | null; // something she can have the assistant do next
+  reports: { at: string; parts: Part[] }[]; // what came back since, for what it asked the policyholder
 };
 // What the agents are doing now, while they work on a claim.
 export type Now = { who: string; what: string };
@@ -180,6 +192,7 @@ export type Case = {
   now: Now | null;
   payments: Payment[];
   decisions: Decided[];
+  conversation: Turn[];
 };
 
 // The supervisor's demo control, which plays the sample policyholders' answers.
@@ -299,6 +312,21 @@ export async function decide(
   if (response.ok) return;
   const why = (await response.json().catch(() => null))?.detail;
   throw new Refused(typeof why === 'string' ? why : 'The decision couldn’t be saved. Try again.');
+}
+
+/** Asks the assistant about the open claim, or has it get something. Returns the claim as it then stands. */
+export async function ask(caseId: string, question: string): Promise<{ case: Case; changed: boolean }> {
+  const response = await fetch(`/api/cases/${encodeURIComponent(caseId)}/questions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-claimsurge-person': person },
+    body: JSON.stringify({ question }),
+  });
+  noteModelLimit(response); // so the box says when the agents have stopped for today
+  if (response.ok) return response.json();
+  // A sentence saying why, with nothing to try again, unless the assistant just gave no answer.
+  const why = (await response.json().catch(() => null))?.detail;
+  if (response.status !== 502 && typeof why === 'string') throw new Refused(why);
+  throw new Error(`questions: HTTP ${response.status}`);
 }
 
 export const resetDemo = async () => {

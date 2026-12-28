@@ -2,6 +2,7 @@ import { makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@f
 import { useState } from 'react';
 import { AgentLog, LogLoading } from './AgentLog';
 import { getCase, type Case } from './api';
+import { Assistant, AssistantLoading } from './Assistant';
 import { useDecisionClock } from './decisionClock';
 import { DecisionPanel } from './DecisionPanel';
 import { Decisions } from './Decisions';
@@ -18,6 +19,8 @@ import { WhatMustBeTrue } from './WhatMustBeTrue';
 
 const useStyles = makeStyles({
   column: { gap: '56px' },
+  // The second column: the question box, then what the agents did.
+  aside: { gap: '56px' },
   top: { display: 'flex', flexDirection: 'column', gap: '28px' },
   heading: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '10px' },
   // The way back sits in the space above the page, so the claim starts where the design puts it.
@@ -42,8 +45,11 @@ const useStyles = makeStyles({
   square: { width: '100%', height: 'auto', aspectRatio: '1', ...shorthands.borderRadius('16px') },
 });
 
+// The places a source link opens: the records that fold open.
+const RECORDS: Target[] = ['policy', 'storm', 'estimate', 'messages', 'statement', 'files'];
+
 /** The adjuster's decision view: what there is to decide, what must be true, the evidence with its sources, the
- * decisions made and what the agents did. Only the decision panel acts on the claim. */
+ * decisions made, the question box and what the agents did. Only the decision panel decides anything. */
 export function CaseView({ caseId, onDecided }: { caseId: string; onDecided: () => void }) {
   const styles = useStyles();
   const page = usePageStyles();
@@ -61,12 +67,19 @@ export function CaseView({ caseId, onDecided }: { caseId: string; onDecided: () 
 
   /** A source link: opens the record it names, and takes you there. */
   function show(to: Target) {
-    if (to !== 'pictures') setOpen((now) => (now.includes(to) ? now : [...now, to]));
+    const record = RECORDS.includes(to);
+    if (record) setOpen((now) => (now.includes(to) ? now : [...now, to]));
     requestAnimationFrame(() => {
-      const record = document.getElementById(`record-${to}`);
-      record?.scrollIntoView();
-      (record?.querySelector('button') ?? record)?.focus({ preventScroll: true });
+      const place = document.getElementById(`record-${to}`);
+      place?.scrollIntoView();
+      (record ? place?.querySelector('button') : place)?.focus({ preventScroll: true });
     });
+  }
+
+  /** After a question: the claim as it now stands, and the list behind it read again if something was asked for. */
+  function answered(next: Case, changed: boolean) {
+    setData(next);
+    if (changed) onDecided();
   }
 
   return (
@@ -97,7 +110,21 @@ export function CaseView({ caseId, onDecided }: { caseId: string; onDecided: () 
           </>
         )}
       </div>
-      {!failed && <aside className={page.side}>{found ? <AgentLog steps={found.steps} now={found.now} /> : <LogLoading />}</aside>}
+      {!failed && (
+        <aside className={mergeClasses(page.side, styles.aside)}>
+          {found ? (
+            <>
+              <Assistant key={found.case_id} found={found} onShow={show} onAnswer={answered} />
+              <AgentLog steps={found.steps} now={found.now} />
+            </>
+          ) : (
+            <>
+              <AssistantLoading />
+              <LogLoading />
+            </>
+          )}
+        </aside>
+      )}
     </>
   );
 }

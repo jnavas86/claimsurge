@@ -17,6 +17,7 @@ const useStyles = makeStyles({
     gap: '28px',
     padding: '32px',
     backgroundColor: color.soft,
+    scrollMarginTop: '24px',
     ...shorthands.borderRadius('20px'),
     [PHONE]: { padding: '24px' },
   },
@@ -232,7 +233,7 @@ export function DecisionPanel({
   }
 
   return (
-    <section className={styles.panel} aria-labelledby="decision-title">
+    <section id="record-decision" tabIndex={-1} className={styles.panel} aria-labelledby="decision-title">
       {/* Always there, so a screen reader hears what appears in it. */}
       <div role="status" className={styles.announce}>
         {done && (

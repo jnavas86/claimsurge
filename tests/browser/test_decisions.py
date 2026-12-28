@@ -18,9 +18,11 @@ from tests.sample_answers import confirm, read_claim
 MARISOL = "CS-2026-00417"  # unlivable: the advance is ready
 OWEN = "CS-2026-00435"  # unlivable: the advance and the repair are both ready
 STANDARD = "CS-2026-00445"  # a livable home with its repair ready
-# The design: one black button at a time.
+# The design: one black button at a time, besides the question box's round send button, which the approved design
+# also shows black (docs/design/decision-view.png).
 BLACK_BUTTONS = """() => [...document.querySelectorAll('button')]
     .filter(b => getComputedStyle(b).backgroundColor === 'rgb(17, 17, 20)' && b.offsetHeight)
+    .filter(b => b.getAttribute('aria-label') !== 'Send')
     .map(b => b.textContent)"""
 
 
