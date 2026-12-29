@@ -29,6 +29,7 @@
 > The adjuster's queue shows the backlog in four counts that filter it, the days left to pay or deny each claim under Florida law, and a batch of living-expense advances that pass every check, approved together as the adjuster's own decisions ([screenshots](docs/screenshots/task-22/)).
 > One pattern is found across claims: a rule matches estimates from one contractor line by line, a fraud agent with no tools judges them, and an SIU review holds only the payments that rely on them. With a planted pattern, it flagged the four planted claims and no other in 3 of 3 runs ([results, not a blind test](docs/evaluation/fraud-benchmark.md); `python -m tests.model.score_fraud` re-runs it, about $0.03; [screenshots](docs/screenshots/task-23/)).
 > An upload that tries to give orders is marked suspicious on the checklist, with its words quoted. The planted letter and two differently worded ones were each marked in 3 of 3 runs, and a letter with no orders never was ([one claim's check](docs/evaluation/hidden-instructions.md); `python -m tests.model.hidden_instructions` re-runs it, about $0.002 a run).
+> [The deploy steps](#deploy-your-own-copy) set up a second copy from a fresh download, which ran the demo and was then removed. An administrator ran them, not a stranger.
 
 <!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
 
@@ -120,6 +121,8 @@ The solution works on top of the insurer's existing claims system through one co
 
 This puts your own copy in your Azure subscription: a web app, a model, a database and sign-in. It shares nothing with the hosted demo.
 
+**What was tested.** On December 28 and 29, 2026, a second copy was set up from these steps and a fresh download, ran the demo and was removed again. The app's builder did it with GitHub Copilot, as an administrator of the tenant and the subscription, in West US 3, on a Microsoft-managed subscription whose policy closes the database, from a Windows computer that already had the tools and was signed in. So the steps work for an administrator on that kind of subscription. **No stranger has followed them.** Not tested: an account without those roles, a subscription that leaves the database open, installing the tools, the image model, the invitation email, and letting your own computer into the database. The fixes under [Other problems](#other-problems) weren't needed.
+
 **What you need**
 
 - **A paid or enterprise Azure subscription.** A free trial, Azure for Students, Visual Studio monthly credits or Azure Pass can't run it, because they get [no quota](https://learn.microsoft.com/azure/foundry/openai/quotas-limits) for the model, `gpt-6-luna`.
@@ -148,7 +151,7 @@ winget install --id OpenJS.NodeJS.LTS
    az account set --subscription <subscription-id>
    ```
 
-2. Name your copy and choose the region. Use `westus3` (West US 3): it is the only region this was tested in.
+2. Name your copy and choose the region. Use `westus3` (West US 3): it is the only region this was tested in. For a second copy in the same subscription, give it another name here and set `CLAIMSURGE_RESOURCE_GROUP` (see [settings](#settings)).
 
    ```powershell
    azd env new claimsurge --subscription <subscription-id> --location westus3
@@ -162,7 +165,7 @@ winget install --id OpenJS.NodeJS.LTS
 
    It asks for `budgetAlertEmail`, the address that gets cost warnings. The budget is $50 a month on your copy's resource group. It sends email at 50% and 80% spent and when the forecast passes 100%. **It warns and doesn't stop spending.** The address stays on your computer, in `.azure\`, which is never committed.
 
-   On a first run you may see "Waiting for permission to use Foundry to arrive". That is normal: [new permissions can take 10 minutes](https://learn.microsoft.com/azure/role-based-access-control/troubleshooting#azure-role-assignments) to apply.
+   On a first run you may see "Waiting for permission to use Foundry to arrive". That is normal: [new permissions can take 10 minutes](https://learn.microsoft.com/azure/role-based-access-control/troubleshooting#azure-role-assignments) to apply. `azd` may also warn that it couldn't verify your permission to give roles, or that it saw no deployment status change. Both appeared in testing, and the setup had worked.
 
 4. Check the setup, then open the app. The check makes three small model calls (about $0.001).
 
@@ -188,20 +191,20 @@ Set one with `azd env set <setting> <value>`, before `azd up`, or later followed
 
 #### If your subscription closes the database
 
-Some subscriptions have a policy that switches a database's public network access off. The app then can't reach its data, and `check-azure.ps1` fails its database checks. This shows whether that happened (`Disabled` means it did):
+Some subscriptions have a policy that switches a database's public network access off. The app then can't reach its data, and `check-azure.ps1` fails its database checks and "The app runs on the web app". This shows whether that happened (`Disabled` means it did):
 
 ```powershell
-az cosmosdb list --resource-group rg-claimsurge --query "[0].publicNetworkAccess" --output tsv
+az cosmosdb list --resource-group (azd env get-value AZURE_RESOURCE_GROUP) --query "[0].publicNetworkAccess" --output tsv
 ```
 
-The fix puts the database in a [network security perimeter](https://learn.microsoft.com/azure/cosmos-db/how-to-configure-nsp), a preview feature. Run these, then press **Reset demo** in the app, which loads the sample policies:
+The fix puts the database in a [network security perimeter](https://learn.microsoft.com/azure/cosmos-db/how-to-configure-nsp), a preview feature. It took about 10 minutes in testing. Run these, then press **Reset demo** in the app, which loads the sample policies:
 
 ```powershell
 azd env set USE_NETWORK_SECURITY_PERIMETER true
 azd provision
 ```
 
-Your own computer is then shut out of the database unless you add its public address: `azd env set CLAIMSURGE_ALLOWED_IP <address>`, then `azd provision`.
+Your own computer is then shut out of the database, so the "from this computer" database check keeps failing. To let it in, add your computer's public address: `azd env set CLAIMSURGE_ALLOWED_IP <address>`, then `azd provision`.
 
 #### Other problems
 
@@ -234,7 +237,9 @@ Everything is made up. The button at the top right shows who you are acting as; 
 - **No image model.** The pictures are already in the repository.
 - **Your own database and agents,** with the same made-up data. The agents' wording, and now and then a reading, differs from run to run.
 
-#### Cost
+#### Time and cost
+
+In testing, `azd up` took 14 and a half minutes, the database fix 10 minutes more, and removing the copy 19 minutes. Installing the tools comes on top.
 
 At the default settings no part has a monthly fee: the web app is free, and the database and the model are paid by use. A whole demo run costs a few cents of model use, and the app stops its agents at $0.50 a day. The B1 plan and the keep-awake test cost what the table says.
 
@@ -248,7 +253,7 @@ $appId = azd env get-value SIGN_IN_CLIENT_ID
 $group = azd env get-value AZURE_RESOURCE_GROUP
 $ai = azd env get-value FOUNDRY_ACCOUNT_NAME
 
-# 1. Delete the resource group. It lists what it will delete and asks first.
+# 1. Delete the resource group. It asks you to confirm first.
 azd down --purge
 
 # 2. The sign-in app is registered in Microsoft Entra, outside the resource group.
@@ -258,12 +263,13 @@ $old = az rest --method get --url "https://graph.microsoft.com/v1.0/directory/de
 az rest --method delete --url "https://graph.microsoft.com/v1.0/directory/deletedItems/$old"
 
 # 3. Azure keeps a deleted AI resource, and its model quota, for 48 hours unless it is purged.
+#    azd down --purge purges it, so yours shouldn't be listed.
 az cognitiveservices account list-deleted --query "[].name" --output tsv
 ```
 
 If step 3 lists your AI resource, purge it: `az cognitiveservices account purge --location westus3 --resource-group $group --name $ai`.
 
-People you invited stay in your tenant; delete them in Microsoft Entra if you don't need them. Azure keeps a record of each setup run under the subscription's **Deployments**, at no cost.
+People you invited stay in your tenant; delete them in Microsoft Entra if you don't need them. Azure keeps a record of each setup run under the subscription's **Deployments**, at no cost. Entra also keeps the deleted copy's enterprise app and identities in its recycle bin, and [removes them after 30 days](https://learn.microsoft.com/entra/identity/enterprise-apps/delete-recover-faq); they don't block a new setup.
 
 ### Run it on your own machine
 
@@ -335,6 +341,7 @@ This is a demo. These are simulated or left for later:
 - There is no deny button: version one approves, changes an amount or sends back.
 - The adjuster's assistant can put a question to the policyholder, but in the demo they can reply only with photos, or by phone. The policyholder can't ask the assistant questions yet.
 - The adjuster minutes on the Results page are assumed for both paths. The demo's own timing is someone deciding made-up claims, not a real review.
+- No stranger has deployed this from the README. Its builder did, as an administrator, on one kind of subscription ([what was tested](#deploy-your-own-copy)). The guest invitation in `scripts\invite-user.ps1` has never been run.
 
 <!-- Add each new gap here as it is found. -->
 
