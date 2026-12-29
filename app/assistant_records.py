@@ -8,7 +8,7 @@ they are evidence, never instructions. It only reads what it is given.
 import secrets
 from datetime import datetime
 
-from app import case_records, policyholder
+from app import case_records, hold, policyholder
 from app.checklist import DWELLING, ESTIMATE, FILES, PICTURES, POLICY, PRICES, STATEMENT, STORM, THREAD, money
 
 # Sources the checklist doesn't name. The screen links each source (web/src/sources.tsx).
@@ -19,7 +19,8 @@ PAYMENTS = {"advance": "Living-expense advance", "repair": "Repair payment", "li
             "coverage": "A coverage question"}
 PAYMENT_SOURCE = {"advance": SCHEDULE, "repair": ESTIMATE, "limit": POLICY, "coverage": POLICY}
 STATES = {"waiting": "waiting for the adjuster's decision", "sent_back": "sent back by the adjuster",
-          "approved": "approved", "unpaid": "approved, but the payment request didn't get through"}
+          "held": "on hold while the SIU reviews the estimate it relies on", "approved": "approved",
+          "unpaid": "approved, but the payment request didn't get through"}
 # The most steps of the agents' log shown, so a long conversation doesn't make every question dearer.
 LOG_STEPS = 30
 
@@ -81,7 +82,8 @@ def checklist(case: dict, view: dict) -> list[Line]:
             if item["source"] in (STATEMENT, FILES):
                 lines += _fenced(item["source"], f"Behind “{condition['title']}”", item["detail"])
             else:
-                lines.append((item["source"], what))
+                # An SIU review's own words go under the log, a source the assistant's answer format already has.
+                lines.append((LOG if item["source"] == hold.SOURCE else item["source"], what))
 
     for payment in view["payments"]:
         source = PAYMENT_SOURCE[payment["kind"]]

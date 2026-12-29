@@ -386,6 +386,7 @@ TOOLS_ALLOWED = {
     "claimsurge-coordinator": {EVIDENCE, ASK, ORDER},  # each only asks a specialist or records a request
     "claimsurge-evidence": set(),
     "claimsurge-policyholder": set(),
+    "claimsurge-fraud": set(),  # it only judges the rule's facts (app/agents/fraud.py)
     # Five tools read the open claim. Three only ask for evidence, within the coordinator's limits.
     "claimsurge-adjuster": {"read_policy", "read_checklist", "read_evidence", "read_messages", "read_log",
                             "ask_policyholder", "read_evidence_again", "order_evidence"},
@@ -423,7 +424,8 @@ def test_there_is_no_other_way_to_make_an_agent():
 
 
 @pytest.mark.parametrize("path", [*sorted((APP / "agents").glob("*.py")), APP / "claim_run.py",
-                                  APP / "assistant_run.py", APP / "assistant_records.py"],
+                                  APP / "assistant_run.py", APP / "assistant_records.py", APP / "siu_review.py",
+                                  APP / "estimate_match.py"],
                          ids=lambda path: path.name)
 def test_no_code_an_agent_runs_can_reach_a_decision_a_payment_or_the_claims_system(path):
     names, modules = source(path)

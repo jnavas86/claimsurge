@@ -2,7 +2,7 @@ import { makeStyles, mergeClasses, shorthands } from '@fluentui/react-components
 import { useRef, useState } from 'react';
 import type { Case, Checklist, Payment } from './api';
 import { DecisionActions } from './DecisionActions';
-import { money } from './format';
+import { floridaDay, money } from './format';
 import { WorkingDot } from './labels';
 import { useLinkStyles } from './links';
 import { usePageStyles } from './pageStyles';
@@ -36,6 +36,7 @@ const useStyles = makeStyles({
     [PHONE]: { alignItems: 'flex-start', textAlign: 'left' },
   },
   amount: { fontSize: '56px', fontWeight: 300, letterSpacing: '-0.04em', lineHeight: '1' },
+  held: { color: color.gray },
   // What the adjuster just did: a status is a dot and words in gray. Empty, it takes no space in the panel.
   announce: { ':empty': { position: 'absolute' } },
   done: { display: 'flex', alignItems: 'baseline', gap: '10px', fontSize: '13px', color: color.gray },
@@ -59,9 +60,12 @@ const READY = 'Ready for your decision';
 
 type Card = { eyebrow?: string; title: string; why: string; note?: string; link?: Source };
 
-/** The payment to decide now: the first one waiting, the fast payment first, else the first one sent back. */
+/** The payment to decide now: the first one waiting, the fast payment first, else the first one sent back, else the
+ * one an SIU review holds. */
 const upNext = (payments: Payment[]) =>
-  payments.find((p) => p.state === 'waiting' || p.state === 'unpaid') ?? payments.find((p) => p.state === 'sent_back');
+  payments.find((p) => p.state === 'waiting' || p.state === 'unpaid') ??
+  payments.find((p) => p.state === 'sent_back') ??
+  payments.find((p) => p.state === 'held');
 
 /** Why the repair claim is still open. */
 function repairOpen(list: Checklist) {
@@ -109,6 +113,25 @@ function cardFor(found: Case, list: Checklist, payment: Payment | undefined): Ca
       link: found.estimate && list.lines_over_price_list.length ? estimateLink : undefined,
     };
   }
+  // An SIU review holds the repair estimate, or has confirmed its finding on it.
+  const review = found.siu_review;
+  if (payment.kind === 'repair' && payment.state === 'held' && review) {
+    return {
+      eyebrow: 'On hold',
+      title: 'Repair payment',
+      why: `An SIU review is open, due ${floridaDay(review.due_at)}. The estimate this payment relies on is on hold until it ends.`,
+      note: review.evidence,
+      link: estimateLink,
+    };
+  }
+  if (payment.kind === 'repair' && payment.state === 'waiting' && review?.status === 'confirmed') {
+    return {
+      eyebrow: 'SIU finding confirmed',
+      title: 'Repair payment',
+      why: `The SIU confirmed its finding: “${review.outcome?.finding}” Change the amount to what other evidence supports, or send it back.`,
+      link: estimateLink,
+    };
+  }
   const eyebrow =
     payment.state === 'sent_back'
       ? 'Sent back'
@@ -118,11 +141,14 @@ function cardFor(found: Case, list: Checklist, payment: Payment | undefined): Ca
   switch (payment.kind) {
     case 'advance': {
       const repair = found.payments.find((p) => p.kind === 'repair');
-      const rest = !repair
-        ? `The repair claim continues separately ${repairOpen(list)}.`
-        : repair.state === 'approved'
-          ? 'The repair payment is already approved.'
-          : `The repair payment of ${money(repair.amount!)} is a separate decision.`;
+      const rest =
+        repair?.state === 'held'
+          ? 'The repair is on hold for SIU review. This advance doesn’t rely on the held estimate.'
+          : !repair
+            ? `The repair claim continues separately ${repairOpen(list)}.`
+            : repair.state === 'approved'
+              ? 'The repair payment is already approved.'
+              : `The repair payment of ${money(repair.amount!)} is a separate decision.`;
       return {
         eyebrow,
         title: 'Living-expense advance',
@@ -267,16 +293,19 @@ export function DecisionPanel({
         </div>
         {payment && payment.amount !== null && (
           <div className={styles.amounts}>
-            <span className={styles.amount}>{money(payment.amount)}</span>
-            <span className={styles.small}>{payment.source}</span>
+            <span className={mergeClasses(styles.amount, payment.state === 'held' && styles.held)}>
+              {money(payment.amount)}
+            </span>
+            <span className={styles.small}>{payment.state === 'held' ? 'On hold, not for approval' : payment.source}</span>
           </div>
         )}
       </div>
-      {payment && (
+      {payment && payment.state !== 'held' && (
         <DecisionActions
           key={`${payment.kind}-${payment.state}`}
           found={found}
           payment={payment}
+          changeOnly={payment.kind === 'repair' && found.siu_review?.status === 'confirmed'}
           onDecided={decided}
           onRefused={refused}
         />

@@ -65,6 +65,10 @@ def line(case: dict, record: dict | None = None) -> dict:
         },
         "approved": approved,
         "sent_back": reasons[-1] if reasons else None,
+        # An SIU review on the claim (app/siu_review.py): its state, due date and whether it was escalated.
+        "siu_review": case.get("siu_review") and {
+            key: case["siu_review"][key] for key in ("status", "due_at", "escalated_at")
+        },
         "simulated": bool((case.get("answer") or {}).get("simulated")),
         "prepared_earlier": case.get("prepared_earlier"),
     }

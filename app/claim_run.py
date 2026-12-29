@@ -13,7 +13,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
-from app import checklist, model_use, policyholder
+from app import checklist, hold, model_use, policyholder
 from app.agents.cost import total_usage, usage_log
 from app.checklist_run import fill_checklist
 from app.claim_file import ClaimFile, claim_file, inputs_read
@@ -73,8 +73,7 @@ async def work_claim(case_id: str, store: WorkingStore, team: "Team", started_by
         return run.steps()
 
     claim = claim_file(case)
-    result = _checklist_now(case, claim)
-    run.save_checklist(result)
+    result = run.save_checklist(_checklist_now(case, claim))
     started = {"started_by": started_by} if started_by else {}
     run.rule("read_records", "The rules filled the checklist from the claim's records.", came_back=_summary(result),
              **started)
@@ -157,10 +156,12 @@ class _Run:
             self.rule("stop", model_use.STOPPED)
         return True
 
-    def save_checklist(self, result: dict) -> None:
+    def save_checklist(self, result: dict) -> dict:
+        """Saves the checklist with any SIU review on it (app/hold.py), and returns it."""
         case = self.store.case(self.case_id)
-        case["checklist"] = result
+        case["checklist"] = hold.applied(result, case)
         self.store.save_case(case)
+        return case["checklist"]
 
     # The coordinator's tools. Each only asks a specialist or records a request for evidence.
 
@@ -312,7 +313,9 @@ def _checklist_text(result: dict) -> str:
     lines = []
     for condition in result["conditions"]:
         line = f"- {condition['title']}: {condition['status']}."
-        if condition["id"] == "nothing_looks_wrong" and condition["status"] == checklist.UNSURE:
+        if condition["id"] == "nothing_looks_wrong" and "without_review" in result:
+            line += " An SIU review holds the repair estimate, and a second one has been asked for. Get nothing for it."
+        elif condition["id"] == "nothing_looks_wrong" and condition["status"] == checklist.UNSURE:
             line += " A person needs to look at what was sent."
         elif condition["status"] != checklist.ESTABLISHED and condition["id"] != "nothing_looks_wrong":
             line += " " + " ".join(item["detail"] for item in condition["evidence"])

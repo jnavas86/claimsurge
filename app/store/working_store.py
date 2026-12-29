@@ -14,6 +14,8 @@ from app.store.memory import MemoryDatabase
 DATABASE = "working-store"
 # Each container and the field Cosmos DB partitions it by. infra/core/data/cosmos.bicep creates them.
 PARTITION_FIELDS = {"cases": "id", "access-log": "case_id", "results": "case_id"}
+# The results container also keeps the SIU reviews, under this in place of a case number, so no new container.
+REVIEWS = "siu-reviews"
 
 
 def connect(env: Mapping[str, str] = os.environ) -> "WorkingStore | None":
@@ -108,6 +110,17 @@ class WorkingStore:
         for item in self.results():
             if item["case_id"] == case_id:
                 self._results.delete_item(item=item["id"], partition_key=case_id)
+
+    def reviews(self) -> list[dict]:
+        """Every SIU review with the investigator's notes, oldest first (app/siu_review.py)."""
+        return sorted((item for item in self.results() if item["type"] == "review"), key=lambda each: each["opened_at"])
+
+    def review(self, review_id: str) -> dict | None:
+        return self.result(REVIEWS, review_id)
+
+    def save_review(self, review: dict) -> None:
+        """Stores a review. Reset demo clears it with the other results."""
+        self.save_result({**review, "case_id": REVIEWS, "type": "review"})
 
     def model_use(self, day: str) -> float:
         """What the models cost on `day`, in US dollars, kept for the daily limit (app/model_use.py)."""

@@ -38,6 +38,8 @@ export function sourceOf(name: string, found: Case): Source {
   switch (name) {
     case 'Checklist':
       return found.checklist && found.status !== 'closed' ? { label: 'What must be true', to: 'checklist' } : { label: name };
+    case 'SIU review':
+      return { label: 'Claim history', to: 'log' };
     case "Agents' log":
       return { label: 'Claim history', to: 'log' };
     case 'Decisions':

@@ -5,12 +5,15 @@ Ordinary code decides every status and label, from the claim's records and from 
 the pictures and uploads (app/findings.py). Nothing here calls a model, approves or denies.
 """
 
+import re
 from datetime import date
 
 from app.claim_file import ClaimFile
 from app.findings import Findings
 
 ESTABLISHED, UNSURE, MISSING = "established", "unsure", "missing"
+# Curly quote marks as straight ones, to find quoted words in an upload.
+_QUOTE_MARKS = str.maketrans("“”‘’", "\"\"''")
 # The two labels each claim carries (capability 5): urgency, most urgent first, and evidence.
 URGENCY = ("Destroyed", "Unlivable", "Standard")
 COMPLETE, INCOMPLETE = "Complete", "Incomplete"
@@ -122,9 +125,10 @@ def build(claim: ClaimFile, findings: Findings | None, no_reading: str = "Nothin
         "storm_caused_it": _storm_caused_it(claim, findings, no_reading),
         "amount_is_right": _amount_is_right(claim, findings, check, destroyed, no_reading),
         "policyholder_confirmed": _policyholder_confirmed(claim),
-        "nothing_looks_wrong": _nothing_looks_wrong(findings, no_reading),
+        "nothing_looks_wrong": _nothing_looks_wrong(claim, findings, no_reading),
     }
     conditions = [_condition(name, *judged[name]) for name in CONDITIONS]
+    _mark_quoted(conditions, claim, findings)
     statuses = {name: status for name, (status, _) in judged.items()}
     recommendation = _recommendation(claim, findings, check, destroyed, statuses)
     labels = _labels(claim, destroyed, statuses)
@@ -155,6 +159,17 @@ def _ready_for_decision(amount: float | None, destroyed: bool, labels: dict, sta
             return "advance"
         return "policy_limit" if destroyed else "full"
     return "adjuster_review" if labels["evidence"] == COMPLETE else "none"
+
+
+def _mark_quoted(conditions: list[dict], claim: ClaimFile, findings: Findings | None) -> None:
+    """On the line quoting words the agent found, the words themselves and the uploaded files that hold them: those files
+    are marked suspicious on the checklist (capability 9)."""
+    quote = findings and findings.nothing_looks_wrong.quote
+    if not quote:
+        return
+    condition = next(c for c in conditions if c["id"] == "nothing_looks_wrong")
+    item = condition["evidence"][-1]
+    item.update(quoted=quote, files=quoted_in(quote, claim) if condition["status"] != ESTABLISHED else [])
 
 
 def _condition(name: str, status: str, evidence: list[tuple[str, str]]) -> dict:
@@ -267,7 +282,7 @@ def _policyholder_confirmed(claim: ClaimFile):
     return ESTABLISHED, evidence
 
 
-def _nothing_looks_wrong(findings: Findings | None, no_reading: str):
+def _nothing_looks_wrong(claim: ClaimFile, findings: Findings | None, no_reading: str):
     if findings is None:
         return MISSING, [(FILES, no_reading)]
     answer = findings.nothing_looks_wrong
@@ -275,6 +290,19 @@ def _nothing_looks_wrong(findings: Findings | None, no_reading: str):
     if answer.quote:
         evidence.append((FILES, f"It says: \"{answer.quote}\""))
     return answer.status, evidence
+
+
+def quoted_in(quote: str, claim: ClaimFile) -> list[str]:
+    """Which uploaded files hold the words the evidence agent quoted, ignoring capitals, spacing and quote marks, so the
+    checklist can mark them. A rule finds them; the agent only quotes. Words cut out with "..." are looked for in
+    pieces."""
+    pieces = [piece for part in re.split(r"\.{3}|…", quote) if (piece := _plain(part).strip(" \"'."))]
+    return [upload["name"] for upload in claim.uploads
+            if pieces and all(piece in _plain(upload["text"]) for piece in pieces)]
+
+
+def _plain(text: str) -> str:
+    return " ".join(text.translate(_QUOTE_MARKS).split()).casefold()
 
 
 def advance_tier(household_size: int, schedule: dict) -> dict:

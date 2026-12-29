@@ -10,7 +10,7 @@ import json
 from datetime import datetime, timezone
 from functools import cache
 
-from app import cases, claim_queue, claim_run, deadline, demo_answers, policyholder, sample_data, storm
+from app import cases, claim_queue, claim_run, deadline, demo_answers, hold, policyholder, sample_data, storm
 from app.connector import ClaimsSystem, ClaimsSystemError, in_memory
 from app.store import working_store
 from app.store.working_store import WorkingStore
@@ -51,15 +51,20 @@ def _done_for_the_adjuster(case: dict) -> bool:
 
 
 def with_work(case: dict) -> dict:
-    """The case as the prepared agents left it. What the adjuster asked its assistant stays in the log."""
+    """The case as the prepared agents left it. What the adjuster asked its assistant stays in the log, and so does an
+    SIU review's part: its steps and its request to the policyholder."""
     saved = prepared()[case["case_id"]]
-    asked = [entry for entry in case.get("agent_log", []) if entry.get("requested_by")]
-    return {**case, **{key: saved[key] for key in WORK}, "agent_log": [*saved["agent_log"], *asked],
+    kept = [entry for entry in case.get("agent_log", []) if entry.get("requested_by") or "siu_review" in entry
+            or entry["agent"] == "comparison" or entry.get("action") == "compare_estimates"]
+    asked = [message for message in case.get("messages", []) if "siu_review" in message]
+    work = {key: saved[key] for key in WORK}
+    return {**case, **work, "agent_log": [*saved["agent_log"], *kept], "messages": [*saved["messages"], *asked],
             "prepared_earlier": saved["prepared_at"]}
 
 
 def open_on(claims: ClaimsSystem, store: WorkingStore, case: dict) -> None:
-    """Files the claim, unless it's filed already, and puts the prepared work on the case."""
+    """Files the claim, unless it's filed already, and puts the prepared work on the case. An SIU review the case is in
+    keeps its hold on that work."""
     case_id = case["case_id"]
     sample = sample_data.sample_claims()[case["policy_id"]]
     landfall = storm.load()["landfall"]
@@ -74,7 +79,9 @@ def open_on(claims: ClaimsSystem, store: WorkingStore, case: dict) -> None:
     except ClaimsSystemError:  # filed already, such as by the run that got no answer
         if not claims.claim(case_id):
             raise
-    store.save_case(with_work(case))
+    worked = with_work(case)
+    worked["checklist"] = hold.applied(worked["checklist"], worked)
+    store.save_case(worked)
 
 
 async def work_before_demo(case_id: str, team) -> dict:

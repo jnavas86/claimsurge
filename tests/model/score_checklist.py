@@ -50,9 +50,15 @@ async def run_once(claim_ids: list[str], agent: EvidenceAgent) -> dict[str, dict
     claims, store = in_memory(), working_store.in_memory()
     sample_data.load(claims)
     cases.open_cases(claims, store)
-    results, next_start = {}, 0.0
     for claim_id in claim_ids:
         confirm(claims, store, claim_id)
+    return await run_once_on(claims, store, claim_ids, agent)
+
+
+async def run_once_on(claims, store, claim_ids: list[str], agent: EvidenceAgent) -> dict[str, dict]:
+    """Reads each claim, already confirmed, keeping well under the deployment's token limit."""
+    results, next_start = {}, 0.0
+    for claim_id in claim_ids:
         await asyncio.sleep(max(0, next_start - time.monotonic()))
         start = time.monotonic()
         checklist = await fill_checklist(claim_id, store, agent)

@@ -57,7 +57,13 @@ const useStyles = makeStyles({
   block: { height: '64px', marginBottom: '16px', ...shorthands.borderRadius('16px') },
 });
 
-const ACTOR: Record<Kind, Actor> = { Agent: 'agent', Rule: 'rule', Policyholder: 'policyholder', Adjuster: 'staff' };
+const ACTOR: Record<Kind, Actor> = {
+  Agent: 'agent',
+  Rule: 'rule',
+  Policyholder: 'policyholder',
+  Adjuster: 'staff',
+  SIU: 'staff',
+};
 
 const lasted = (seconds: number) =>
   seconds < 1 ? 'under a second' : `${Math.round(seconds)} ${Math.round(seconds) === 1 ? 'second' : 'seconds'}`;

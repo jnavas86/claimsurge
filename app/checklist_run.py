@@ -6,7 +6,7 @@ import uuid
 from collections.abc import Callable
 from datetime import datetime, timezone
 
-from app import checklist
+from app import checklist, hold
 from app.claim_file import claim_file, inputs_read
 from app.store.working_store import WorkingStore
 
@@ -45,6 +45,7 @@ async def fill_checklist(
         entry.update(as_step(entry, result))
 
     case = store.case(case_id)  # read again, so nothing saved while the agent was working is lost
+    result = hold.applied(result, case)
     case["checklist"] = result
     case["agent_log"] = [*case.get("agent_log", []), entry]
     store.save_case(case)

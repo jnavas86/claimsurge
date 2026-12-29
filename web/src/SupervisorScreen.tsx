@@ -1,13 +1,13 @@
 import { Button, makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem } from '@fluentui/react-components';
 import { useState } from 'react';
-import { getStorm, loadStorm } from './api';
+import { getReviewNotices, getStorm, loadStorm } from './api';
 import { useButtonStyles } from './buttons';
 import { DemoControl } from './DemoControl';
-import { day } from './format';
+import { day, floridaDay } from './format';
 import { useLinkStyles } from './links';
 import { usePageStyles } from './pageStyles';
 import { ScreenError } from './states';
-import { color } from './theme';
+import { color, PHONE } from './theme';
 import { useLoad } from './useLoad';
 
 const useStyles = makeStyles({
@@ -28,7 +28,69 @@ const useStyles = makeStyles({
   amount: { fontSize: '56px', fontWeight: 300, letterSpacing: '-0.04em', lineHeight: '1' },
   section: { display: 'flex', flexDirection: 'column', gap: '10px' },
   block: { height: '160px', ...shorthands.borderRadius('20px') },
+  // design.md's row: a dot, a title, its detail and the status at the right.
+  list: { listStyleType: 'none', margin: 0, padding: 0 },
+  notice: {
+    display: 'grid',
+    gridTemplateColumns: '10px minmax(0, 1fr) auto',
+    columnGap: '16px',
+    padding: '20px 0',
+    borderBottom: `1px solid ${color.hairline}`,
+    [PHONE]: { gridTemplateColumns: '10px minmax(0, 1fr)' },
+  },
+  dot: { width: '10px', height: '10px', marginTop: '7px', ...shorthands.borderRadius('999px') },
+  words: { display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '14px', overflowWrap: 'anywhere' },
+  name: { fontSize: '16px', fontWeight: 500 },
+  status: { fontSize: '13px', color: color.gray, [PHONE]: { gridColumnStart: '2' } },
+  row: { height: '72px', ...shorthands.borderRadius('16px') },
 });
+
+/** What the supervisor is told of SIU reviews: one still open at its due date, and confirmed findings. */
+function SiuReviews() {
+  const styles = useStyles();
+  const page = usePageStyles();
+  const { data: reviews, failed, retry } = useLoad(getReviewNotices);
+  return (
+    <section className={styles.section} aria-labelledby="siu-title">
+      <h2 id="siu-title" className={page.section}>
+        SIU reviews
+      </h2>
+      {failed ? (
+        <ScreenError message="The reviews couldn’t be read." onRetry={retry} />
+      ) : !reviews ? (
+        <Skeleton aria-label="Loading">
+          <SkeletonItem className={styles.row} />
+        </Skeleton>
+      ) : !reviews.length ? (
+        <p className={page.empty}>A review still open at its due date, and a confirmed finding, will appear here.</p>
+      ) : (
+        <ul className={styles.list}>
+          {reviews.map((review) => {
+            const late = review.status === 'open';
+            return (
+              <li key={review.id} className={styles.notice}>
+                <span className={styles.dot} style={{ backgroundColor: late ? color.red : color.amber }} aria-hidden="true" />
+                <span className={styles.words}>
+                  <span className={styles.name}>
+                    {review.contractor}, {review.claims.length} claims
+                  </span>
+                  <span>
+                    {late
+                      ? `Escalated to you: the review was due ${floridaDay(review.due_at)} and is still open.`
+                      : `${review.decided_by} confirmed: “${review.finding}”`}
+                  </span>
+                  <span className={styles.gray}>{review.evidence}</span>
+                  <span className={styles.gray}>{review.claims.join(', ')}</span>
+                </span>
+                <span className={styles.status}>{late ? 'Overdue' : 'Confirmed'}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 export function SupervisorScreen({ onSwitch }: { onSwitch: (roleId: string) => void }) {
   const styles = useStyles();
@@ -94,6 +156,7 @@ export function SupervisorScreen({ onSwitch }: { onSwitch: (roleId: string) => v
           </section>
         )}
         {storm && <DemoControl cases={storm.cases} />}
+        <SiuReviews />
         <section className={styles.section}>
           <h2 className={page.section}>Requests to decide</h2>
           <p className={page.empty}>

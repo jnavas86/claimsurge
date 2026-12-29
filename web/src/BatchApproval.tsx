@@ -173,7 +173,6 @@ export function BatchApproval({
                       Evidence incomplete for the repair, which is reviewed separately.
                     </p>
                   )}
-                  <p className={styles.small}>No fraud review is open.</p>
                   <div className={styles.actions}>
                     <a className={link.source} href={`#${line.case_id}`} aria-label={`Open ${line.holder}’s claim`}>
                       Open the claim →

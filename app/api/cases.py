@@ -4,8 +4,9 @@ import os
 from functools import cache
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.concurrency import run_in_threadpool
 
-from app import access, assistant_run, case_records, cases, claim_queue, claim_run, decisions, photos, prepared, storm
+from app import access, assistant_run, case_records, cases, claim_queue, claim_run, decisions, photos, prepared, siu_review, storm
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem, imagery
 from app.settings import azure_credential
@@ -49,7 +50,7 @@ def admit(request: Request, case: dict, via: str, *, opens: bool = True) -> None
     of the claim, so only a refusal is logged."""
     who, now = acting_as(request), request.app.state.now()
     refused = access.refusal(case, who, now, via)
-    if refused or (opens and via != "file"):
+    if refused or (opens and via not in ("file", "evidence")):
         access.record(working_store(request), case["case_id"], who, now, refused)
     if refused:
         raise HTTPException(403, refused)
@@ -72,7 +73,14 @@ def only_who_may_open(request: Request) -> None:
     case = working_store(request).case(case_id)
     if case is None:
         return  # the address's own code answers that there is no such case
-    admit(request, case, "case" if request.url.path.endswith(f"/cases/{case_id}") else "file")
+    path = request.url.path
+    if path.endswith(f"/cases/{case_id}"):
+        via = "case"
+    elif f"/cases/{case_id}/pictures/" in path or f"/cases/{case_id}/photos/" in path:
+        via = "evidence"  # a picture or photo, which an SIU review's investigator may see too
+    else:
+        via = "file"
+    admit(request, case, via)
 
 
 def _status(claims: ClaimsSystem, store: WorkingStore) -> dict:
@@ -117,6 +125,7 @@ def case_list(
     A line says what work prepared earlier can still go on it. A case's details and pictures are read when it is
     opened."""
     who, now = acting_as(request), request.app.state.now()
+    siu_review.escalate(store, now)
     every = store.cases()
     theirs = [case for case in every if access.refusal(case, who, now) is None]
     if every and not theirs:
@@ -134,20 +143,28 @@ def case_list(
 
 
 @router.post("/cases/{case_id}/prepared", status_code=204)
-def open_prepared(
+async def open_prepared(
     case_id: str,
     request: Request,
     claims: ClaimsSystem = Depends(claims_system),
     store: WorkingStore = Depends(working_store),
+    team=Depends(agent_team),
 ) -> None:
-    """Puts the work the same agents did before the demo on the claim, for its adjuster."""
-    case = _case(store, case_id)
-    admit(request, case, "case", opens=False)  # the guard on every address would let in the policyholder's phone
-    if case.get("prepared_earlier"):
-        return
-    if request.app.state.work.busy(case_id) or not prepared.can_open(case, claims.claim(case_id)):
-        raise HTTPException(409, f"{case_id} has work of its own in this demo, so it keeps it.")
-    prepared.open_on(claims, store, case)
+    """Puts the work the same agents did before the demo on the claim, for its adjuster. Its estimate is then compared
+    with the other claims', which a claim worked alone couldn't be."""
+
+    def open_it() -> bool:
+        case = _case(store, case_id)
+        admit(request, case, "case", opens=False)  # the guard on every address would let in the policyholder's phone
+        if case.get("prepared_earlier"):
+            return False
+        if request.app.state.work.busy(case_id) or not prepared.can_open(case, claims.claim(case_id)):
+            raise HTTPException(409, f"{case_id} has work of its own in this demo, so it keeps it.")
+        prepared.open_on(claims, store, case)
+        return True
+
+    if await run_in_threadpool(open_it) and team and team.fraud:
+        request.app.state.work.compare(case_id, store, team)
 
 
 def picture_links(case: dict, person: str = "adjuster") -> list[dict]:
@@ -191,6 +208,7 @@ def one_case(
     claims: ClaimsSystem = Depends(claims_system),
     store: WorkingStore = Depends(working_store),
 ) -> dict:
+    siu_review.escalate(store, request.app.state.now())
     return case_view(case_id, request, claims, store)
 
 

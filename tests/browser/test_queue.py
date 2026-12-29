@@ -100,10 +100,10 @@ def test_the_counts_the_days_left_and_the_batch(page, queue, size):
     batch(page).get_by_role("button", name="Review 5 advances").click()
     items = batch(page).get_by_role("list", name=re.compile("^Checks for"))
     expect(items).to_have_count(5)
-    expect(items.first.get_by_role("listitem")).to_have_count(5)
+    expect(items.first.get_by_role("listitem")).to_have_count(6)
     priya = batch(page).get_by_role("listitem").filter(has_text="Priya Holloway").first
     expect(priya).to_contain_text("Evidence incomplete for the repair, which is reviewed separately.")
-    expect(priya).to_contain_text("No fraud review is open.")
+    expect(priya).to_contain_text("No SIU review is open")
     look(page, size, "batch", batch(page), "Approve 5 advances, $12,600")
 
     # One removed, and another opened: coming back, the batch is as she left it.
