@@ -105,6 +105,16 @@ Marks are simple inline line shapes, with no emoji and no product logos. They're
 | Policyholder | Circle filled `#F6F6F7`, their initials in ink |
 | Adjuster, supervisor and SIU investigator | Circle filled ink, white initials, like the role button at the top right |
 
+## Guided tour
+
+Task 24. It walks a visitor through the demo run and never decides anything for them.
+
+- From 1,000 px wide, a white side panel 320 px wide at the right, with a 1 px `#ECECEE` line at its left. The page narrows beside it, with 32 px margins. Narrower, a bottom sheet of at most 55% of the screen, with 20 px top corners and a 1 px `#D4D4D8` line, that shrinks to one line.
+- The steps are rows: a 10 px dot, the number and title, and the word "Done" at the right. The dot is a gray outline until the step is done, then green. What to do first has an amber dot.
+- The current step's title is larger, and opens to the role, one button to switch to it when needed, "Do", "Notice" and "Today" with their words, then "Back" and "Next step".
+- Every button in it is secondary, so each screen keeps its one black button. It has no shadow and no motion.
+- Its words are `docs/design/tour-script.md`.
+
 ## States every screen needs
 
 - **Loading:** soft gray blocks in the shape of the content.

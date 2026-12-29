@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { actAs, getRoles, type Role } from './api';
 import { LimitNotice } from './LimitNotice';
 import { useLinkStyles } from './links';
@@ -8,7 +8,9 @@ import { RoleScreen } from './RoleScreen';
 import { RoleSwitcher } from './RoleSwitcher';
 import { LoadError, LoadingPage, LoadingPill } from './states';
 import { TopBar } from './TopBar';
+import { Tour, TourButton } from './Tour';
 import { useAddressHash } from './useAddressHash';
+import { useTourState } from './useTour';
 
 const SAVED_ROLE = 'claimsurge.role';
 const FIRST_ROLE = 'adjuster';
@@ -21,6 +23,10 @@ export default function App() {
   const [failed, setFailed] = useState(false);
   const [roleId, setRoleId] = useState(() => localStorage.getItem(SAVED_ROLE) ?? FIRST_ROLE);
   const [resets, setResets] = useState(0);
+  const hash = useAddressHash();
+  const [tour, setTour] = useTourState();
+  const [tourAsked, setTourAsked] = useState(false); // opened from the top bar, rather than offered
+  const tourButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     getRoles().then(setRoles, () => setFailed(true));
@@ -34,6 +40,22 @@ export default function App() {
     if (id !== role?.id) leaveCase();
     setRoleId(id);
     localStorage.setItem(SAVED_ROLE, id);
+  }
+
+  /** The screens start again from the fresh data. */
+  function restarted() {
+    leaveCase();
+    setResets((count) => count + 1);
+  }
+
+  function openTour() {
+    setTourAsked(true);
+    setTour((old) => ({ ...old, open: true, small: false }));
+  }
+
+  function closeTour() {
+    setTour((old) => ({ ...old, open: false }));
+    tourButton.current?.focus();
   }
 
   return (
@@ -52,17 +74,24 @@ export default function App() {
           </>
         }
       >
+        {role && <TourButton ref={tourButton} open={tour.open} onClick={tour.open ? closeTour : openTour} />}
         {/* A new count draws the screen again, from the starting data. */}
-        {role && (
-          <ResetDemo
-            onReset={() => {
-              leaveCase();
-              setResets((count) => count + 1);
-            }}
-          />
-        )}
+        {role && <ResetDemo onReset={restarted} />}
         {role ? <RoleSwitcher roles={roles!} current={role} onSwitch={switchRole} /> : !failed && <LoadingPill />}
       </TopBar>
+      {role && tour.open && (
+        <Tour
+          state={tour}
+          setState={setTour}
+          roles={roles!}
+          role={role}
+          screen={`${role.id} ${hash}`}
+          onSwitch={switchRole}
+          onRestarted={restarted}
+          onClose={closeTour}
+          focusOnOpen={tourAsked}
+        />
+      )}
       <LimitNotice />
       {role ? (
         <Screen key={`${role.id}-${resets}`} role={role} onSwitch={switchRole} />

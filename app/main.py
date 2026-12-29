@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from app import demo_answers, model_use, sample_data
 from app.api import assistant, cases, claims_system, demo, policyholder
 from app.api import decisions
-from app.api import results, reviews
+from app.api import results, reviews, tour
 from app.connector import ClaimsSystem, connect, in_memory
 from app.decisions import home_approval
 from app.settings import local_mode
@@ -91,6 +91,7 @@ def create_app(
     app.include_router(assistant.router, prefix="/api")
     app.include_router(reviews.router, prefix="/api")
     app.include_router(policyholder.router, prefix="/api")
+    app.include_router(tour.router, prefix="/api")
 
     @app.get("/claims-system")
     def claims_system_screen() -> FileResponse:

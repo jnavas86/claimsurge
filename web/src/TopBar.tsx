@@ -9,7 +9,7 @@ const useStyles = makeStyles({
     gap: '16px',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: '20px 48px',
+    padding: '20px var(--page-side, 48px)',
     borderBottom: `1px solid ${color.hairline}`,
     [PHONE]: { paddingLeft: '24px', paddingRight: '24px' },
   },
@@ -18,7 +18,7 @@ const useStyles = makeStyles({
   product: { display: 'flex', alignItems: 'center', gap: '10px' },
   name: { fontSize: '17px', fontWeight: 600, letterSpacing: '-0.01em' },
   madeUp: { fontSize: '12px', color: color.gray },
-  controls: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '20px', fontSize: '13px', color: color.gray },
+  controls: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '20px', fontSize: '13px', color: color.gray, [PHONE]: { gap: '8px' } },
 });
 
 export function TopBar({

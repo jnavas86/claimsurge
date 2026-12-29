@@ -11,7 +11,7 @@ export const usePageStyles = makeStyles({
     maxWidth: '1280px',
     marginLeft: 'auto',
     marginRight: 'auto',
-    padding: '48px 48px 72px',
+    padding: '48px var(--page-side, 48px) 72px',
     [PHONE]: { paddingLeft: '24px', paddingRight: '24px' },
   },
   // The policyholder reads on a phone, so this view is one column the width of a phone, with a phone's margins.

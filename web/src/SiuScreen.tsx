@@ -10,7 +10,7 @@ import { color, PHONE } from './theme';
 import { useLoad } from './useLoad';
 
 const useStyles = makeStyles({
-  screen: { maxWidth: '1280px', marginLeft: 'auto', marginRight: 'auto', padding: '48px 48px 72px', [PHONE]: { paddingLeft: '24px', paddingRight: '24px' } },
+  screen: { maxWidth: '1280px', marginLeft: 'auto', marginRight: 'auto', padding: '48px var(--page-side, 48px) 72px', [PHONE]: { paddingLeft: '24px', paddingRight: '24px' } },
   lead: { color: color.gray, marginTop: '10px', maxWidth: '72ch' },
   review: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '64px', marginTop: '32px' },
   main: { display: 'flex', flexDirection: 'column', gap: '56px' },
