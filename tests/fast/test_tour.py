@@ -158,7 +158,7 @@ def test_each_step_is_done_only_once_the_app_has_its_result(client):
     open_claim(client, tour.DIEGO)
     assert 12 not in done(client) and step(client, 12)["roles"] == ["siu"]
     client.get("/api/reviews", headers=VICTOR)
-    assert 12 in done(client)
+    assert 12 in done(client) and not step(client, 12)["limit_note"]
 
     open_claim(client, tour.NORA)
     assert 13 in done(client) and 14 not in done(client)
@@ -211,7 +211,7 @@ def test_at_the_days_limit_the_tour_uses_the_claims_prepared_earlier(client):
     settle(client)  # the comparison runs by rule alone, and finds the match with Caleb Abara's
     open_claim(client, tour.DIEGO)
     client.get("/api/reviews", headers=VICTOR)
-    assert 12 in done(client)
+    assert 12 in done(client) and step(client, 12)["limit_note"]  # the review links two claims, not four
 
 
 def test_at_the_days_limit_step_12_asks_for_both_claims_it_needs(client):

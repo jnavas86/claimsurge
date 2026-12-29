@@ -9,6 +9,7 @@ const GAP = 4;
 const LINE = 3;
 const HALO = 8;
 const pale = (strength: number) => `rgba(59, 91, 253, ${strength})`; // color.blue
+const DIM = 'rgba(17, 17, 20, 0.35)';
 
 /** The two rings, the same on the page and in the tour's panel. */
 export const RINGS: GriffelStyle = {
@@ -25,10 +26,17 @@ const useStyles = makeStyles({
   dim: {
     outlineStyle: 'solid',
     outlineWidth: '200vmax', // wide enough to reach the far corner of the screen, rounded as it is
-    outlineColor: 'rgba(17, 17, 20, 0.35)',
+    outlineColor: DIM,
   },
+  all: { top: 0, right: 0, bottom: 0, left: 0, backgroundColor: DIM },
   ring: RINGS,
 });
+
+/** The whole page dimmed, while the ring is on a button or link in the tour's panel. Every click goes through. */
+export function Dim() {
+  const styles = useStyles();
+  return <div className={mergeClasses(styles.layer, styles.all)} data-tour-dim="" aria-hidden="true" />;
+}
 
 /** One gentle pulse of the pale ring, unless the viewer asked for less motion. */
 export function pulse(ring: Element) {

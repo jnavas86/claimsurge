@@ -180,6 +180,8 @@ Notice too: The review holds the estimate, not the policyholder. The repair is o
 
 Notice too: The adjuster sees that a review is open and when it is due, and never the investigator's notes. The investigator clears or confirms it, and the adjuster still decides.
 
+At the daily limit: With the agents stopped, this review links only two of the four claims, and neither of them charges for more roof than its home has.
+
 Today: A pattern like this is found weeks later, if at all, because nobody reads four files side by side during a surge.
 
 Points at: Diego Duvall in your list, then the decision panel on his claim. As the SIU investigator, the review.
@@ -225,3 +227,5 @@ Step 11 needs a link in the tour that opens a claim not assigned to Dana, since 
 Step 5 comes after step 4 so the viewer finishes one whole story before starting the second.
 
 If the daily limit on model use has been reached, the opening says so and the tour uses the claims prepared earlier.
+
+Step 12's "At the daily limit" line is shown only when the agents have stopped and the review links just the two claims prepared earlier.

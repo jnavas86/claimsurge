@@ -366,6 +366,7 @@ export type TourStep = {
   roles: string[]; // the roles that can do what's next
   hint: string | null; // what to do first, when it can't be done yet
   point: string | null; // what the screen rings (app/tour.py), or null for nothing
+  limit_note?: boolean; // step 12's line for the daily limit applies
 };
 export type TourStatus = {
   working: boolean; // the agents are working on a claim

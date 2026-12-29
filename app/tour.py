@@ -293,7 +293,11 @@ class _Tour:
                 hint = PLAY
             elif not hint:
                 hint = NO_REVIEW if self.agents == "ready" or self.checked(DIEGO) else self.without_agents()
-        return _step(seen and investigated, hint, SIU if seen else ADJUSTER)
+        step = _step(seen and investigated, hint, SIU if seen else ADJUSTER)
+        # With the agents stopped, only the two prepared claims may be on the review, and the script's words about
+        # four need its "At the daily limit" line.
+        two = review is not None and set(review["matched"]) == {DIEGO, ABARA}
+        return {**step, "limit_note": two and self.agents == "stopped"}
 
     def step_13(self) -> dict:
         case = self.cases.get(NORA, {})

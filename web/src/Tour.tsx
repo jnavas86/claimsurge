@@ -15,7 +15,7 @@ import { useLinkStyles } from './links';
 import { useModelLimit } from './modelLimit';
 import { restartDemo } from './ResetDemo';
 import { color, PHONE } from './theme';
-import { Pointer, pulse, RINGS, spotsFor } from './TourPointer';
+import { Dim, Pointer, pulse, RINGS, spotsFor } from './TourPointer';
 import { CLOSING, OPENING, STEPS, type Step } from './tourScript';
 import { DOCKED, useMedia, useTourStatus, type TourState } from './useTour';
 
@@ -229,6 +229,8 @@ export function Tour({
   return (
     <>
       {spots.length > 0 && <Pointer spots={spots} role={role.id} sheet={docked ? null : panel} />}
+      {/* The ring is in the panel: the page is dimmed all the same, unless the panel is shrunk out of the way. */}
+      {fromHere && !small && <Dim />}
       <aside
         id="tour"
         ref={panel}
@@ -375,7 +377,10 @@ function StepRow({
             </p>
           )}
           <dl className={styles.parts}>
-            {step.parts.map((part, index) => (
+            {step.parts
+              // Shown only when the app says the daily limit has changed what the step describes.
+              .filter((part) => part.label !== 'At the daily limit' || state?.limit_note)
+              .map((part, index) => (
               <div key={index}>
                 <dt className={styles.label}>{part.label}</dt>
                 <dd className={styles.text}>{part.text}</dd>

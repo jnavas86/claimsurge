@@ -148,8 +148,8 @@ def switch(page, who):
 
 
 def expect_pointed(page, target):
-    """The blue ring is 4 px out from what the step points at, the dim starts beyond the pale ring, the thing is in
-    sight and clear of the panel, and a click there still reaches it."""
+    """The blue ring is 4 px out from what the step points at, the dim starts beyond the pale ring, neither is cut off
+    by the screen's edge or the panel, and a click there still reaches it."""
     expect(target).to_be_visible()
     page.wait_for_function("""target => {
         const ring = document.querySelector('[data-tour-ring=page]'), dim = document.querySelector('[data-tour-dim]');
@@ -163,10 +163,11 @@ def expect_pointed(page, target):
                     box.bottom + out - edge.bottom].every(off => Math.abs(off) < 1.5);
         };
         if (!around(ring, 7) || !around(dim, 15)) return false;
-        const clear = panel.getBoundingClientRect();
-        if (clear.top === 0) {
-            if (box.right > clear.left || box.top < -1 || box.top >= innerHeight) return false;
-        } else if (box.top < -1 || box.top >= clear.top || (box.bottom > clear.top + 1 && box.height <= clear.top)) {
+        const clear = panel.getBoundingClientRect(), rings = dim.getBoundingClientRect(), side = clear.top === 0;
+        if (rings.top < 0 || rings.left < 0 || rings.right > (side ? clear.left : innerWidth)) return false;
+        if (side) {
+            if (box.top < -1 || box.top >= innerHeight) return false;
+        } else if (box.top < -1 || box.top >= clear.top || (box.height + 32 <= clear.top && rings.bottom > clear.top)) {
             return false;
         }
         const hit = document.elementFromPoint(box.left + Math.min(box.width / 2, 100),
@@ -176,10 +177,26 @@ def expect_pointed(page, target):
 
 
 def expect_ringed_in_panel(page, name):
-    """The way to what the step points at is in the panel, so the ring is there, and nothing on the page is ringed."""
+    """The way to what the step points at is in the panel, so the ring is there. The page is dimmed all the same, and
+    nothing on it is ringed."""
     open_sheet(page)
     expect(page.locator("[data-tour-ring=panel]")).to_contain_text(name)
     expect(page.locator("[data-tour-ring=page]")).to_have_count(0)
+    expect(page.locator("[data-tour-dim]")).to_be_visible()
+
+
+def expect_menu_above_the_dim(page):
+    """The role menu opens over the dim, not under it."""
+    role_button(page).click()
+    menu = page.get_by_role("menu")
+    expect(menu).to_be_visible()
+    assert menu.evaluate("""menu => {
+        let top = 0;
+        for (let each = menu; each; each = each.parentElement) top = Number(getComputedStyle(each).zIndex) || top;
+        return top > Number(getComputedStyle(document.querySelector('[data-tour-dim]')).zIndex);
+    }""")
+    page.keyboard.press("Escape")
+    expect(menu).to_have_count(0)
 
 
 def main_link(page, case_id):
@@ -197,9 +214,11 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     # 1. The supervisor loads the storm.
     expect_current(page, 1)
     expect_ringed_in_panel(page, "Switch to Renee Okafor")
+    expect_menu_above_the_dim(page)
     switch(page, "Renee Okafor, supervisor")
     load = page.get_by_role("button", name="Load the storm")
     expect_pointed(page, load)
+    expect_menu_above_the_dim(page)
     page.locator("header").get_by_role("button", name="Reset demo").click(trial=True)  # dimmed, and still clickable
     expect_not_done(page, 1)
     load.click()
@@ -489,3 +508,17 @@ def test_at_the_days_limit_the_tour_says_so(first_visit, app_under_test, size):
     expect(tour(page)).to_contain_text("The AI agents have stopped for today: this demo spends at most $0.50 a day")
     expect(tour(page)).to_contain_text("The tour uses claims prepared earlier.")
     assert page.evaluate(DESIGN_PROBLEMS) == []
+
+    # Step 12 then says that its review links two claims, not four.
+    tour(page).get_by_role("button", name="Start with a clean demo").click()
+    switch(page, "Renee Okafor, supervisor")
+    page.get_by_role("button", name="Load the storm").click()
+    expect_done(page, 1)
+    row(page, 3).click()
+    switch(page, "Dana Whitfield, desk adjuster")
+    for holder in ("Diego Duvall", "Caleb Abara"):
+        page.get_by_role("button", name=f"Open {holder}’s prepared claim").click()
+        page.get_by_role("link", name="← Your claims").click()
+    open_sheet(page)
+    row(page, 12).click()
+    expect(tour(page)).to_contain_text("this review links only two of the four claims")
