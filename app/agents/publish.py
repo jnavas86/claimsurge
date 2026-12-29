@@ -5,13 +5,17 @@ from another copy of the code, doesn't reach it (decisions.md). Every agent conn
 on model use (app/model_use.py).
 """
 
+import time
+
 from agent_framework import chat_middleware
 from agent_framework.foundry import FoundryAgent
 from azure.ai.projects import AIProjectClient
-from azure.core.exceptions import ResourceNotFoundError
+from azure.core.exceptions import HttpResponseError, ResourceNotFoundError
 
 from app import model_use
 from app.agents.cost import cost_usd
+
+PERMISSION_WAITS = 24  # of 30 seconds each: 12 minutes
 
 
 def keep_to_the_limit(model: str):
@@ -75,3 +79,20 @@ def publish(project, name: str, wanted) -> tuple[str, bool]:
     if version:
         return version, False
     return project.agents.create_version(agent_name=name, definition=wanted).version, True
+
+
+def when_permitted(call, sleep=time.sleep):
+    """Calls `call`, waiting while Foundry refuses it for lack of permission. Right after a first setup, the
+    permission it just gave can take up to 10 minutes to arrive:
+    https://learn.microsoft.com/azure/role-based-access-control/troubleshooting#azure-role-assignments
+    """
+    for _ in range(PERMISSION_WAITS):
+        try:
+            return call()
+        except HttpResponseError as error:
+            if error.status_code not in (401, 403):
+                raise
+        print("Waiting for permission to use Foundry to arrive. After a first setup this can take 10 minutes.",
+              flush=True)
+        sleep(30)
+    return call()

@@ -28,6 +28,15 @@
     },
     "useKeepAwakeCheck": {
       "value": "${USE_KEEP_AWAKE_CHECK=false}"
+    },
+    "resourceGroupName": {
+      "value": "${CLAIMSURGE_RESOURCE_GROUP=rg-claimsurge}"
+    },
+    "modelCapacityOverride": {
+      "value": "${CLAIMSURGE_MODEL_CAPACITY=}"
+    },
+    "useImageModel": {
+      "value": "${USE_IMAGE_MODEL=false}"
     }
   }
 }
