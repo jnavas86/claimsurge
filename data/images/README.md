@@ -106,7 +106,9 @@ The 00417 photo was renamed, not remade, so its prompts in `generation-log.json`
 
 ## Run it again
 
-From the repository root, after `az login`. Pictures that already exist are kept. `--only` remakes one. The script stops before total spending passes $5.
+The setup doesn't create the image model unless asked. First, in the folder that set it up: `azd env set USE_IMAGE_MODEL true`, then `azd provision`. A copy set up before this switch existed already has the model.
+
+Then, from the repository root, after `az login`. Pictures that already exist are kept. `--only` remakes one. The script stops before total spending passes $5.
 
 ```powershell
 py -V:3.12 -m venv .venv

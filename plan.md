@@ -101,7 +101,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 25 | Hidden instructions in an upload | Second | Jan 3 | done |
 | 26 | Surge replay | Second | Jan 3 | not started |
 | 27 | Clock, supervisor screen, separate copy per viewer | Second | Jan 3 | not started |
-| 28 | Deploy from the README into a fresh subscription | Second | Jan 3 | not started |
+| 28 | Deploy from the README into a fresh subscription | Second | Jan 3 | waiting for approval |
 | 29 | Time the benchmark and finish the README | Finish | Jan 5 | not started |
 | 30 | Video and rehearsal | Finish | Jan 5 | not started |
 
@@ -318,7 +318,7 @@ Jose's change from his try-out on December 28: the assistant was hard to tell ap
 ### Task 19: Final check of the hosted copy
 
 - **Read:** spec capability 11, "The demo run that defines done".
-- **Build:** nothing new unless a check fails. Add the hosted link and deploy steps to the README.
+- **Build:** nothing new unless a check fails. Add the hosted link to the README. The deploy steps are already there, written and tested in task 28. The invitation in `scripts\invite-user.ps1` gets its first real run here.
 - **Done when:** the browser test completes the demo run on the hosted copy, the budget alert is set, the repository scan finds no secrets, and the judges are invited and assigned.
 
 ### Task 20: Demo run by someone else
