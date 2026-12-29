@@ -38,13 +38,16 @@ The set covers every combination of the two labels, and these cases on purpose:
 | Four near-identical estimates from one contractor | CS-2026-00445 to CS-2026-00448 |
 | The largest advance, $3,000, at the batch limit | CS-2026-00450 |
 
-The four claims from one contractor each look acceptable alone. Their expected outcome has two versions: without the fraud check (first tier) and `with_fraud_check` (second tier).
+The four claims from one contractor match line by line. CS-2026-00445 and 00447 also charge for more roof than their homes have, so the roof rule (below) catches each of them on a single claim. CS-2026-00446 and 00448 are caught only by comparing claims with each other. Their expected outcome has two versions: without the fraud check (first tier) and `with_fraud_check` (second tier).
+
+The answer key was changed after seeing results, twice: on December 27, 2026, CS-2026-00449's amount became "unsure", since only its estimate mentions siding, and on December 28, CS-2026-00445's and 00447's did, under the roof rule (`decisions.md`).
 
 ## Amount rules used in the demo
 
 - **Destroyed:** the Coverage A limit, where a covered cause destroyed the home. The package cites the rule and the adjuster decides. This is a demo simplification, not legal advice.
 - **Unlivable:** the advance from `advance-schedule.json`, by household size.
 - **Everything else:** each estimate line counted at no more than the price list's high, added up, less the hurricane deductible, and never below zero.
+- **The roof rule:** an estimate that charges for more than 15% more roof area than the home's roof has leaves the amount "unsure", and no repair amount is recommended. The lines priced by the square (100 sq ft) count, each item's lines added up. The 15% is for cutting waste and measuring differences. It doesn't apply to a destroyed home, which is owed the limit.
 
 ## Still to come
 
