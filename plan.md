@@ -94,9 +94,9 @@ Update this table at the end of every session. Status is one of: not started, in
 | 20 | Demo run by someone else | Hosted | Jan 1 | not started |
 | 21 | Policyholder assistant answers open questions | Second | Jan 3 | not started |
 | 22 | The adjuster's queue | Second | Jan 3 | done |
-| 23 | Fraud flag and the SIU hold | Second | Jan 3 | in progress |
+| 23 | Fraud flag and the SIU hold | Second | Jan 3 | waiting for approval |
 | 24 | Guided tour | Second | Jan 3 | not started |
-| 25 | Hidden instructions in an upload | Second | Jan 3 | in progress |
+| 25 | Hidden instructions in an upload | Second | Jan 3 | waiting for approval |
 | 26 | Surge replay | Second | Jan 3 | not started |
 | 27 | Clock, supervisor screen, separate copy per viewer | Second | Jan 3 | not started |
 | 28 | Deploy from the README into a fresh subscription | Second | Jan 3 | not started |
