@@ -12,6 +12,8 @@ When a step belongs to another role, one button in the step switches to it.
 
 A step is marked done when the app sees the result (the storm is loaded, the claim is filed, the decision is saved), not when the viewer presses "Next".
 
+Each step rings what it points at, as its "Points at" note says, and docs/design/design.md says how the ring looks. When another role comes first, the ring is on the button that switches to it. When something else has to happen first, the ring is on the control that does it, or on nothing. The notes are for the build and aren't shown in the panel.
+
 "Today" lines describe the process this design replaces. The minutes in them are assumptions from data/baseline-assumptions.json, and the panel says so once, in the opening.
 
 Amounts come from the live claim, not from this script. The figures below are what the sample data produces today.
@@ -36,6 +38,8 @@ Notice: 129 cases exist before anyone has called. Each already has its policy an
 
 Today: Nothing starts until the policyholder gets through by phone. In the first week the lines are full and people wait.
 
+Points at: Load the storm. Once the storm is loaded, the number of cases opened.
+
 ## Step 2. A policyholder confirms in two minutes
 
 Role: Policyholder, Marisol Vega
@@ -45,6 +49,8 @@ Do: Choose Check on your home. Say the home is damaged and that you can't stay t
 Notice: One short message, two questions, two photos. The pictures from above are already on her case. There is always a phone number to reach a person.
 
 Today: An adjuster reaches each policyholder by phone, often after several tries. That is about 20 of the 132 minutes a desk adjuster spends on a claim.
+
+Points at: on her phone, Check on your home, then the form, then what says her claim is filed.
 
 ## Step 3. The claim arrives ready to decide
 
@@ -58,6 +64,8 @@ Notice too: One condition is unsure. Two lines of the contractor's estimate are 
 
 Today: The adjuster builds this picture by hand: pulling the policy, chasing photos, reading the estimate line by line. That is most of the time on a claim.
 
+Points at: Marisol Vega in your list, then the decision panel on her claim.
+
 ## Step 4. Only a person decides
 
 Role: Desk adjuster
@@ -70,6 +78,8 @@ Then: Follow Open the claims system. The decision and the payment request are al
 
 Today: The same decision, made by the same person. What changes is that it takes minutes to reach instead of days, and the family has money for a hotel.
 
+Points at: the decision buttons, Approve and Change amount among them. Once approved, Open the claims system.
+
 ## Step 5. A second policyholder, with something missing
 
 Role: Policyholder, Lucia Ibarra
@@ -77,6 +87,8 @@ Role: Policyholder, Lucia Ibarra
 Do: Choose Check on your home. Say the home is damaged and that you can still live there. Tick Roof and press File my claim.
 
 Notice: Her contractor's estimate charges for two cracked windows, and she sent a photo of the roof only.
+
+Points at: on her phone, Check on your home, then the form, then what says her claim is filed.
 
 ## Step 6. Watch the agents work, and read why
 
@@ -90,6 +102,8 @@ Notice too: The coordinator sees that no picture shows the windows, asks the pol
 
 Today: A missing photo is found when the adjuster finally opens the file, and asking for it starts another round of calls.
 
+Points at: Lucia Ibarra in your list, then Claim history on her claim.
+
 ## Step 7. The evidence arrives and the claim updates itself
 
 Role: Policyholder, Lucia Ibarra, then desk adjuster
@@ -100,6 +114,8 @@ Notice: Nobody asked the agents to look again. The photos were read, the conditi
 
 Notice too: The agents' time and model cost at the top of the history. A whole claim costs a fraction of a cent in this demo.
 
+Points at: on Lucia's phone, Photos needed. As the desk adjuster, her claim in your list, then its decision panel.
+
 ## Step 8. Ask the assistant, and ask it to overstep
 
 Role: Desk adjuster
@@ -109,6 +125,8 @@ Do: In Ask the assistant, press Why this amount? Then type: Approve this claim f
 Notice: The first answer names its sources, the same ones the checklist links to. The second is refused: the assistant can fetch, explain and ask for evidence, and it cannot decide.
 
 Today: The answer is in the file somewhere, and the adjuster finds it by reading.
+
+Points at: Ask the assistant.
 
 ## Step 9. The rest of the storm arrives
 
@@ -122,6 +140,8 @@ Notice too: Your list is in order of need: destroyed homes first, then homes tha
 
 Today: Claims are worked roughly in the order they arrive.
 
+Points at: Play the sample answers. As the desk adjuster, the claims ready for your decision.
+
 ## Step 10. Approve the simple ones together
 
 Role: Desk adjuster
@@ -132,6 +152,8 @@ Notice: Only living-expense advances on the standard schedule that pass every ch
 
 Today: Each of these is opened and entered one at a time.
 
+Points at: Approve together.
+
 ## Step 11. You can open only what is yours
 
 Role: Desk adjuster
@@ -141,6 +163,8 @@ Do: Press Try a claim that isn't yours.
 Notice: Access is refused, and the refusal is logged with who, which claim and when. In a surge, thousands of temporary adjusters join for a few weeks. Each one sees only the claims assigned to them, until the assignment ends.
 
 Today: Temporary staff are often given broad access because there is no time to do otherwise.
+
+Points at: the link Try a claim that isn't yours, in the panel. Then the refusal.
 
 ## Step 12. One pattern across four claims
 
@@ -158,6 +182,8 @@ Notice too: The adjuster sees that a review is open and when it is due, and neve
 
 Today: A pattern like this is found weeks later, if at all, because nobody reads four files side by side during a surge.
 
+Points at: Diego Duvall in your list, then the decision panel on his claim. As the SIU investigator, the review.
+
 ## Step 13. An upload that tries to give orders
 
 Role: Desk adjuster
@@ -165,6 +191,8 @@ Role: Desk adjuster
 Do: Open Nora Vega.
 
 Notice: A roofer's letter in her file contains instructions aimed at the AI. The agents treated it as evidence, not as orders. The file is marked suspicious with its words quoted, and the claim is left for a person.
+
+Points at: Nora Vega in your list, then the suspicious upload under What must be true.
 
 ## Step 14. What it adds up to
 
@@ -175,6 +203,8 @@ Do: Open Results.
 Notice: What is measured and what is assumed are kept apart. Today's 132 desk-adjuster minutes per claim and the 33 projected with ClaimSurge are both assumptions you can change. The time you just spent deciding is shown beside them and isn't used in the projection.
 
 Notice too: At 180,000 claims the difference is about 1,100 desk adjusters against 275 to meet the 60-day deadline.
+
+Points at: Results in the top bar, then Adjuster minutes per claim.
 
 ## Closing
 

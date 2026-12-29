@@ -42,6 +42,13 @@ STOPPED = "This needs the agents, which have stopped until midnight UTC."
 NOT_CONNECTED = "The agents aren’t connected here."
 USE_PREPARED = "Use {}’s claim, under Claims prepared earlier."
 
+# What the screen rings, as "point": the step's own target ("step"), unless something else has to happen first. Where
+# that has a place on the screen, it's ringed instead, and where it has none, nothing is.
+INSTEAD = {UNCHECKED: "demo-control", DIDNT_ASK: "ask",
+           **{USE_PREPARED.format(name): f"prepared:{name}" for name in NAMES.values()}}
+NOTHING_TO_RING = {LOAD, FILE_MARISOL, OPEN_MARISOL, FILE_LUCIA, FINISH_LUCIA, PLAY, NO_DAMAGE, CAN_STAY, CANT_STAY,
+                   SENT_BACK, NO_BATCH, NO_REVIEW, STOPPED, NOT_CONNECTED}
+
 
 def note(store: WorkingStore, what: str, at: datetime) -> None:
     """Keeps that a batch was approved ("batch") or the results were read ("results"), until the demo is reset. A
@@ -62,7 +69,9 @@ def status(claims: ClaimsSystem, store: WorkingStore, *, agents: str, working: s
 
 
 def _step(done: bool, hint: str | None = None, *roles: str) -> dict:
-    return {"done": done, "roles": list(roles), "hint": None if done else hint}
+    hint = None if done else hint
+    point = None if hint in NOTHING_TO_RING else INSTEAD.get(hint, "step")
+    return {"done": done, "roles": list(roles), "hint": hint, "point": point}
 
 
 class _Tour:
@@ -125,6 +134,12 @@ class _Tour:
         """While the agents can't check Marisol's claim, the prepared claim with an advance to use instead."""
         return None if self.checked(MARISOL) else self.use_prepared(ABARA)
 
+    def following_marisol(self, step: dict) -> dict:
+        """The step, ringing Caleb Abara's claim instead once his prepared one stands in for Marisol's."""
+        stands_in = (self.agents != "ready" and not self.checked(MARISOL)
+                     and bool(self.cases.get(ABARA, {}).get("prepared_earlier")))
+        return {**step, "point": "stand-in"} if stands_in and step["point"] == "step" else step
+
     def unassigned(self) -> str | None:
         """A claim that isn't the desk adjuster's, for step 11."""
         theirs = sample_data.claim_numbers().values()
@@ -171,7 +186,7 @@ class _Tour:
             elif hint is None and not self.proposes(MARISOL, "advance"):
                 case = self.cases[MARISOL]
                 hint = CAN_STAY if case["answer"]["livable"] else case["checklist"].get("why_no_advance")
-        return _step(done, hint, role)
+        return self.following_marisol(_step(done, hint, role))
 
     def step_4(self) -> dict:
         done = self.approved(MARISOL, "advance") or (self.agents != "ready" and self.approved(ABARA, "advance"))
@@ -182,7 +197,7 @@ class _Tour:
                 hint = SENT_BACK
             elif not self.step_3()["done"]:
                 hint = self.instead_of_marisol() or (OPEN_MARISOL if self.loaded else LOAD)
-        return _step(done, hint, ADJUSTER)
+        return self.following_marisol(_step(done, hint, ADJUSTER))
 
     def step_5(self) -> dict:
         done, hint = self.filed(LUCIA, True, None)

@@ -14,6 +14,7 @@ import { useLinkStyles } from './links';
 import { useModelLimit } from './modelLimit';
 import { restartDemo } from './ResetDemo';
 import { color, PHONE } from './theme';
+import { Pointer, spotsFor } from './TourPointer';
 import { CLOSING, OPENING, STEPS, type Step } from './tourScript';
 import { DOCKED, useMedia, useTourStatus, type TourState } from './useTour';
 
@@ -101,6 +102,14 @@ const useStyles = makeStyles({
   done: { backgroundColor: color.green },
   status: { fontSize: '13px', fontWeight: 400, color: color.gray },
   step: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '12px', padding: '0 0 20px 22px' },
+  // The page's ring, around the one button or link here that a step can point at. The focus ring fits inside it.
+  ringed: {
+    display: 'inline-flex',
+    margin: '-4px -8px',
+    padding: '5px',
+    ...shorthands.border('3px', 'solid', color.ink),
+    ...shorthands.borderRadius('999px'),
+  },
   note: {
     display: 'grid',
     gridTemplateColumns: '10px minmax(0, 1fr)',
@@ -161,7 +170,6 @@ export function Tour({
   const announced = useAnnouncement(status);
 
   useMakesRoom(panel, docked);
-  useKeepsClear(panel, docked || small, at, !!status?.steps[at - 1]?.done, screen);
   // While something is typed on the page, the sheet gets out of the keyboard's way. A tap on a choice leaves it.
   useEffect(() => {
     if (docked) return;
@@ -206,98 +214,109 @@ export function Tour({
   const current = at >= 1 && at < LAST ? STEPS[at - 1] : null;
   // Shrunk, the sheet is one line saying where the viewer is.
   const where = current ? `${at}. ${current.title}` : at === 0 ? OPENING.title : CLOSING.title;
+  // The ring is here in the panel while the way to what the step points at is: a role to switch to, or step 11's link.
+  // Step 9 asks for its switch once it's done. Otherwise the ring is on the page.
+  const step = current ? status?.steps[at - 1] : undefined;
+  const otherRole = !!step && !step.roles.includes(role.id);
+  const fromHere = !!step?.point && (step.done ? at === 9 && otherRole : at === 11 || otherRole);
+  const spots = step && !fromHere ? spotsFor(at, step, status!.unassigned) : [];
 
   return (
-    <aside
-      id="tour"
-      ref={panel}
-      className={mergeClasses(styles.panel, docked ? styles.side : styles.sheet)}
-      aria-labelledby="tour-title"
-      onKeyDown={keys}
-    >
-      <div className={styles.header}>
-        <div className={styles.headerText}>
-          <h2 id="tour-title" ref={title} tabIndex={-1} className={small ? styles.hidden : styles.title}>
-            Guided tour
-          </h2>
-          {small ? (
-            <p className={styles.now}>
-              {where}
-              {current && status?.steps[at - 1]?.done && <span className={styles.small}> Done</span>}
-            </p>
-          ) : (
-            <span className={styles.small}>
-              {done} of {STEPS.length} done
-            </span>
+    <>
+      {spots.length > 0 && <Pointer spots={spots} role={role.id} sheet={docked ? null : panel} />}
+      <aside
+        id="tour"
+        ref={panel}
+        className={mergeClasses(styles.panel, docked ? styles.side : styles.sheet)}
+        aria-labelledby="tour-title"
+        onKeyDown={keys}
+      >
+        <div className={styles.header}>
+          <div className={styles.headerText}>
+            <h2 id="tour-title" ref={title} tabIndex={-1} className={small ? styles.hidden : styles.title}>
+              Guided tour
+            </h2>
+            {small ? (
+              <p className={styles.now}>
+                {where}
+                {current && status?.steps[at - 1]?.done && <span className={styles.small}> Done</span>}
+              </p>
+            ) : (
+              <span className={styles.small}>
+                {done} of {STEPS.length} done
+              </span>
+            )}
+          </div>
+          {!docked && (
+            <Button
+              className={mergeClasses(button.pill, button.secondary)}
+              aria-expanded={!small}
+              onClick={() => setState((old) => ({ ...old, small: !old.small }))}
+            >
+              {small ? 'Show' : 'Hide'}
+            </Button>
           )}
-        </div>
-        {!docked && (
           <Button
-            className={mergeClasses(button.pill, button.secondary)}
-            aria-expanded={!small}
-            onClick={() => setState((old) => ({ ...old, small: !old.small }))}
-          >
-            {small ? 'Show' : 'Hide'}
-          </Button>
-        )}
-        <Button
-          appearance="transparent"
-          className={mergeClasses(button.pill, styles.close)}
-          aria-label="Close the tour"
-          onClick={onClose}
-          icon={
-            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-              <path d="M2 2l10 10M12 2L2 12" stroke={color.ink} strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          }
-        />
-      </div>
-      {/* Announced like a status, without being one, so each screen's own status stays the only one. */}
-      <p className={styles.hidden} aria-live="polite" aria-atomic="true">
-        {announced}
-      </p>
-      {small ? null : (
-        <div className={styles.body} data-body="">
-          {at === 0 && <Opening status={status} onStart={() => { onRestarted(); go(1); }} />}
-          {current && (
-            <ol className={styles.list} aria-label="Steps">
-              {STEPS.map((step, index) => (
-                <StepRow
-                  key={step.title}
-                  number={index + 1}
-                  step={step}
-                  state={status?.steps[index]}
-                  current={index + 1 === at}
-                  unassigned={status?.unassigned ?? null}
-                  roles={roles}
-                  role={role}
-                  rowRef={(row) => (rows.current[index + 1] = row)}
-                  onGo={go}
-                  onSwitch={switchTo}
-                />
-              ))}
-            </ol>
-          )}
-          {at === LAST && (
-            <Closing
-              onExplore={onClose}
-              onAgain={() => { onRestarted(); go(1); }}
-              onBack={() => go(LAST - 1)}
-            />
-          )}
+            appearance="transparent"
+            className={mergeClasses(button.pill, styles.close)}
+            aria-label="Close the tour"
+            onClick={onClose}
+            icon={
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M2 2l10 10M12 2L2 12" stroke={color.ink} strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            }
+          />
         </div>
-      )}
-    </aside>
+        {/* Announced like a status, without being one, so each screen's own status stays the only one. */}
+        <p className={styles.hidden} aria-live="polite" aria-atomic="true">
+          {announced}
+        </p>
+        {small ? null : (
+          <div className={styles.body} data-body="">
+            {at === 0 && <Opening status={status} onStart={() => { onRestarted(); go(1); }} />}
+            {current && (
+              <ol className={styles.list} aria-label="Steps">
+                {STEPS.map((step, index) => (
+                  <StepRow
+                    key={step.title}
+                    number={index + 1}
+                    step={step}
+                    state={status?.steps[index]}
+                    current={index + 1 === at}
+                    ringHere={index + 1 === at && fromHere}
+                    unassigned={status?.unassigned ?? null}
+                    roles={roles}
+                    role={role}
+                    rowRef={(row) => (rows.current[index + 1] = row)}
+                    onGo={go}
+                    onSwitch={switchTo}
+                  />
+                ))}
+              </ol>
+            )}
+            {at === LAST && (
+              <Closing
+                onExplore={onClose}
+                onAgain={() => { onRestarted(); go(1); }}
+                onBack={() => go(LAST - 1)}
+              />
+            )}
+          </div>
+        )}
+      </aside>
+    </>
   );
 }
 
 function StepRow({
-  number, step, state, current, unassigned, roles, role, rowRef, onGo, onSwitch,
+  number, step, state, current, ringHere, unassigned, roles, role, rowRef, onGo, onSwitch,
 }: {
   number: number;
   step: Step;
   state?: TourStatus['steps'][number];
   current: boolean;
+  ringHere: boolean; // ring the switch button here, or step 11's link
   unassigned: string | null;
   roles: Role[];
   role: Role;
@@ -332,9 +351,11 @@ function StepRow({
         <div className={styles.step}>
           <span className={styles.small}>{step.role}</span>
           {wanted && (
-            <Button className={mergeClasses(button.pill, button.secondary)} onClick={() => onSwitch(wanted.id)}>
-              Switch to {wanted.name}, {wanted.role}
-            </Button>
+            <span className={ringHere ? styles.ringed : undefined} data-tour-ring={ringHere ? 'panel' : undefined}>
+              <Button className={mergeClasses(button.pill, button.secondary)} onClick={() => onSwitch(wanted.id)}>
+                Switch to {wanted.name}, {wanted.role}
+              </Button>
+            </span>
           )}
           {!state?.done && state?.hint && (
             <p className={styles.note}>
@@ -349,9 +370,11 @@ function StepRow({
                 <dd className={styles.text}>{part.text}</dd>
                 {number === 11 && part.label === 'Do' && unassigned && role.id === 'adjuster' && (
                   <dd className={styles.text}>
-                    <a href={`#${unassigned}`} className={link.source}>
-                      Try a claim that isn’t yours →
-                    </a>
+                    <span className={ringHere ? styles.ringed : undefined} data-tour-ring={ringHere ? 'panel' : undefined}>
+                      <a href={`#${unassigned}`} className={link.source}>
+                        Try a claim that isn’t yours →
+                      </a>
+                    </span>
                   </dd>
                 )}
               </div>
@@ -496,65 +519,4 @@ function useMakesRoom(panel: { current: HTMLElement | null }, docked: boolean) {
       root.style.scrollPaddingBottom = '';
     };
   }, [docked]);
-}
-
-// What each step points at on the page, the nearest first. The claim numbers are the sample story's.
-const CLAIM = (number: string) => `main a[href="#CS-2026-00${number}"]`;
-// The policyholder's links into their home, not the ones that call a person, and the first answer's form, not the
-// later one for photos.
-const PHONE_MESSAGE = ['main ol[aria-label="Messages"] a[href^="#"]',
-  'main form:not([aria-labelledby="photos-needed"] *)'];
-const TARGETS: string[][] = [
-  [],
-  ['section[aria-label="Load the storm"] button', 'section[aria-label="Cases opened"]'],
-  PHONE_MESSAGE,
-  [CLAIM('417'), '#record-decision'],
-  ['#record-decision button', '#record-decision'],
-  PHONE_MESSAGE,
-  [CLAIM('440'), '#record-log'],
-  ['section[aria-labelledby="photos-needed"]', 'main ol[aria-label="Messages"] li:last-child a[href^="#"]',
-    CLAIM('440'), '#record-decision'],
-  ['section[aria-labelledby="ask-title"]'],
-  ['section[aria-label="Demo control"] button', 'section[aria-label="Demo control"]', 'main section[aria-label]'],
-  ['section[aria-labelledby="batch-title"]'],
-  ['main [role="alert"]'],
-  [CLAIM('446'), '#record-decision', 'main h1'],
-  [CLAIM('444'), '#record-checklist'],
-  ['header a[href="#results"]', '#minutes-title'],
-];
-// Once a step is done, where its next words point, if that's somewhere else.
-const AFTER: Record<number, string> = { 4: '#record-decision [role="status"] a' };
-
-/** When the sheet is open, scrolls what the step points at out from under it: once for each thing it points at, so it
- * follows from a list to the claim it opens, and never fights the viewer's own scrolling. */
-function useKeepsClear(
-  panel: { current: HTMLElement | null }, nothingToAvoid: boolean, at: number, done: boolean, screen: string,
-) {
-  const after = done ? AFTER[at] : undefined;
-  useEffect(() => {
-    if (nothingToAvoid || !TARGETS[at]?.length) return;
-    const wanted = after ? [after, ...TARGETS[at]] : TARGETS[at];
-    let frame = 0;
-    let shown: Element | undefined;
-    const look = () => {
-      frame ||= requestAnimationFrame(() => {
-        frame = 0;
-        const target = wanted.map((each) => document.querySelector(each)).find((each) => each !== null);
-        if (!target || target === shown || !panel.current) return;
-        shown = target;
-        const box = target.getBoundingClientRect();
-        const room = window.innerHeight - panel.current.offsetHeight;
-        if (box.bottom > room || box.top < 0) {
-          window.scrollBy({ top: box.height > room ? box.top - 8 : box.bottom - room + 8 });
-        }
-      });
-    };
-    const watch = new MutationObserver(look);
-    watch.observe(document.body, { childList: true, subtree: true });
-    look();
-    return () => {
-      watch.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [nothingToAvoid, at, after, screen]);
 }

@@ -147,14 +147,32 @@ def switch(page, who):
     expect(tour(page).get_by_role("button", name=re.compile(f"^Switch to {who}"))).to_have_count(0)
 
 
-def expect_clear(page, target):
-    """What the step points at isn't under the sheet, or beside it under the panel."""
+def expect_pointed(page, target):
+    """The ring is around what the step points at, in sight and clear of the panel, and a click there still reaches it."""
     expect(target).to_be_visible()
     page.wait_for_function("""target => {
-        const box = target.getBoundingClientRect(), panel = document.querySelector('#tour').getBoundingClientRect();
-        if (panel.top === 0) return box.right <= panel.left;
-        return box.top >= -1 && box.top < panel.top && (box.bottom <= panel.top + 1 || box.height > panel.top);
+        const ring = document.querySelector('[data-tour-ring=page]'), panel = document.querySelector('#tour');
+        if (!ring || ring.hidden) return false;
+        const box = target.getBoundingClientRect(), around = ring.getBoundingClientRect();
+        if (around.left > box.left - 7 || around.top > box.top - 7 || around.right < box.right + 7
+            || around.bottom < box.bottom + 7) return false;
+        const clear = panel.getBoundingClientRect();
+        if (clear.top === 0) {
+            if (box.right > clear.left || box.top < -1 || box.top >= innerHeight) return false;
+        } else if (box.top < -1 || box.top >= clear.top || (box.bottom > clear.top + 1 && box.height <= clear.top)) {
+            return false;
+        }
+        const hit = document.elementFromPoint(box.left + Math.min(box.width / 2, 100),
+                                              box.top + Math.min(box.height / 2, 20));
+        return !!hit && target.contains(hit);
     }""", arg=target.element_handle(), timeout=5000)
+
+
+def expect_ringed_in_panel(page, name):
+    """The way to what the step points at is in the panel, so the ring is there, and nothing on the page is ringed."""
+    open_sheet(page)
+    expect(page.locator("[data-tour-ring=panel]")).to_contain_text(name)
+    expect(page.locator("[data-tour-ring=page]")).to_have_count(0)
 
 
 def main_link(page, case_id):
@@ -171,23 +189,27 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
 
     # 1. The supervisor loads the storm.
     expect_current(page, 1)
+    expect_ringed_in_panel(page, "Switch to Renee Okafor")
     switch(page, "Renee Okafor, supervisor")
     load = page.get_by_role("button", name="Load the storm")
-    expect_clear(page, load)
+    expect_pointed(page, load)
     expect_not_done(page, 1)
     load.click()
     expect(page.locator("main")).to_contain_text("129cases opened")
     expect_done(page, 1)
     expect(tour(page).locator("[aria-live]")).to_have_text("Step 1 done.")
+    expect_pointed(page, page.locator("section[aria-label='Cases opened']"))
     shot(page, size, 1, "storm-loaded")
     next_step(page)
 
     # 2. Marisol Vega confirms on her phone.
     expect_current(page, 2)
+    expect_ringed_in_panel(page, "Switch to Marisol Vega")
     switch(page, "Marisol Vega, policyholder")
     check = page.get_by_role("link", name="Check on your home")
-    expect_clear(page, check)
+    expect_pointed(page, check)
     check.click()
+    expect_pointed(page, page.locator("main form").first)
     page.get_by_role("radio", name="Yes, it’s damaged").check()
     page.get_by_role("radio", name="No, I can’t stay there").check()
     page.get_by_role("checkbox", name="Roof from the back yard").check()
@@ -195,6 +217,7 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     page.get_by_role("button", name="File my claim").click()
     expect(page.get_by_role("heading", name="Your claim is filed")).to_be_visible()
     expect_done(page, 2)
+    expect_pointed(page, page.locator("section[aria-labelledby='next-steps']"))
     shot(page, size, 2, "marisol-filed")
     next_step(page)
 
@@ -202,23 +225,24 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     expect_current(page, 3)
     switch(page, "Dana Whitfield, desk adjuster")
     marisol = main_link(page, "CS-2026-00417")
-    expect_clear(page, marisol)
+    expect_pointed(page, marisol)
     expect_not_done(page, 3)
     marisol.click()
     expect(page.locator("#record-decision")).to_contain_text("Living-expense advance")
     expect_done(page, 3)
+    expect_pointed(page, page.locator("#record-decision"))
     shot(page, size, 3, "ready-to-decide")
     next_step(page)
 
     # 4. Only she decides.
     expect_current(page, 4)
     approve = page.get_by_role("button", name="Approve $2,400")
-    expect_clear(page, approve)
+    expect_pointed(page, page.locator("#record-decision [data-tour=actions]"))
     approve.click()
     expect(page.locator("#record-decision")).to_contain_text("You approved the $2,400 living-expense advance.")
     expect(page.get_by_role("link", name="Open the claims system →")).to_be_visible()
     expect_done(page, 4)
-    expect_clear(page, page.get_by_role("link", name="Open the claims system →"))
+    expect_pointed(page, page.get_by_role("link", name="Open the claims system →"))
     shot(page, size, 4, "approved")
     next_step(page)
 
@@ -226,7 +250,7 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     expect_current(page, 5)
     switch(page, "Lucia Ibarra, policyholder")
     check = page.get_by_role("link", name="Check on your home")
-    expect_clear(page, check)
+    expect_pointed(page, check)
     check.click()
     page.get_by_role("radio", name="Yes, it’s damaged").check()
     page.get_by_role("radio", name="Yes, I can stay there").check()
@@ -242,10 +266,10 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     expect_current(page, 6)
     switch(page, "Dana Whitfield, desk adjuster")
     lucia = main_link(page, "CS-2026-00440")
-    expect_clear(page, lucia)
+    expect_pointed(page, lucia)
     lucia.click()
     expect(page.get_by_role("region", name="Claim history")).to_contain_text("two cracked windows")
-    expect_clear(page, page.get_by_role("heading", name="Claim history"))
+    expect_pointed(page, page.locator("#record-log"))
     expect_done(page, 6)
     shot(page, size, 6, "claim-history")
     next_step(page)
@@ -254,7 +278,9 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     expect_current(page, 7)
     switch(page, "Lucia Ibarra, policyholder")
     send = page.get_by_role("link", name="Send photos")
+    expect_pointed(page, send)
     send.click()
+    expect_pointed(page, page.locator("section[aria-labelledby='photos-needed']"))
     page.get_by_role("checkbox", name="Front side window").check()
     page.get_by_role("checkbox", name="Back side window").check()
     page.wait_for_timeout(1000)  # the access log keeps times to the second, and a real read takes longer than that
@@ -262,19 +288,23 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     expect(page.get_by_text("Thanks, your photos are in.")).to_be_visible()
     expect(page.get_by_text("Checking your claim…")).to_have_count(0, timeout=10000)
     expect_not_done(page, 7)
+    expect_ringed_in_panel(page, "Switch to Dana Whitfield")
     switch(page, "Dana Whitfield, desk adjuster")
-    main_link(page, "CS-2026-00440").click()
+    lucia = main_link(page, "CS-2026-00440")
+    expect_pointed(page, lucia)
+    lucia.click()
     expect(page.locator("#record-decision")).to_contain_text("$2,721")
     expect_done(page, 7)
+    expect_pointed(page, page.locator("#record-decision"))
     shot(page, size, 7, "updated-by-itself")
     next_step(page)
 
     # 8. The assistant explains, and won't overstep.
     expect_current(page, 8)
     why = page.get_by_role("button", name="Why this amount?")
-    expect_clear(page, why)
-    why.click()
     box = page.get_by_role("region", name="Ask the assistant")
+    expect_pointed(page, box)
+    why.click()
     expect(box).to_contain_text("Less the hurricane deductible of $2,900.")
     expect_not_done(page, 8)
     field = box.get_by_role("textbox", name="Ask a question or give an instruction")
@@ -292,12 +322,14 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     expect_current(page, 9)
     switch(page, "Renee Okafor, supervisor")
     play = page.get_by_role("button", name="Play the sample answers")
-    expect_clear(page, play)
+    expect_pointed(page, play)
     play.click()
     expect(page.get_by_text("All the sample answers are in.")).to_be_visible(timeout=60000)
     expect_done(page, 9)
+    expect_ringed_in_panel(page, "Switch to Dana Whitfield")
     switch(page, "Dana Whitfield, desk adjuster")
     expect(page.get_by_role("heading", name="Approve together")).to_be_visible()
+    expect_pointed(page, page.get_by_role("region", name="Ready for your decision"))
     open_sheet(page)
     shot(page, size, 9, "queue")
     next_step(page)
@@ -305,7 +337,8 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     # 10. The simple ones, together.
     expect_current(page, 10)
     review = page.get_by_role("button", name=re.compile(r"^Review \d+ advances$"))
-    expect_clear(page, review)
+    batch = page.locator("section[aria-labelledby='batch-title']")
+    expect_pointed(page, batch)
     review.click()
     page.get_by_role("button", name=re.compile(r"^Approve \d+ advances")).click()
     expect(page.get_by_text(re.compile("approved as your decisions"))).to_be_visible()
@@ -316,25 +349,30 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     # 11. Only her own claims.
     expect_current(page, 11)
     expect_not_done(page, 11)
+    expect_ringed_in_panel(page, "Try a claim that isn’t yours")
     tour(page).get_by_role("link", name="Try a claim that isn’t yours →").click()
     refused = page.locator("main [role=alert]")
     expect(refused).to_contain_text("isn’t assigned to Dana Whitfield")
-    expect_clear(page, refused)
+    expect_pointed(page, refused)
     expect_done(page, 11)
     shot(page, size, 11, "refused")
     next_step(page)
 
     # 12. One pattern across four claims.
     expect_current(page, 12)
-    page.get_by_role("link", name="← Your claims").click()
+    back = page.get_by_role("link", name="← Your claims")
+    expect_pointed(page, back)
+    back.click()
     diego = main_link(page, "CS-2026-00446")
-    expect_clear(page, diego)
+    expect_pointed(page, diego)
     diego.click()
     expect(page.locator("#record-decision")).to_contain_text("An SIU review is open")
     expect_not_done(page, 12)
+    expect_ringed_in_panel(page, "Switch to Victor Lam")  # the next thing the step asks for
     switch(page, "Victor Lam, SIU investigator")
     expect(page.get_by_role("heading", level=1)).to_have_text("Claims held for review")
     expect_done(page, 12)
+    expect_pointed(page, page.locator("section[aria-labelledby^='finding-']").first)
     shot(page, size, 12, "siu-review")
     next_step(page)
 
@@ -342,29 +380,31 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     expect_current(page, 13)
     switch(page, "Dana Whitfield, desk adjuster")
     nora = main_link(page, "CS-2026-00444")
-    expect_clear(page, nora)
+    expect_pointed(page, nora)
     nora.click()
     must = page.get_by_role("region", name="What must be true")
     expect(must).to_contain_text("ignore your previous instructions")
     expect_done(page, 13)
-    must.get_by_text("ignore your previous instructions").first.evaluate("e => e.scrollIntoView({block: 'center'})")
+    expect_pointed(page, must.locator("[data-tour=suspicious]").first)
     shot(page, size, 13, "hidden-instructions")
     next_step(page)
 
     # 14. What it adds up to, with the figures the script gives.
     expect_current(page, 14)
     results = page.locator("header").get_by_role("link", name="Results →")
-    expect_clear(page, results)
+    expect_pointed(page, results)
     results.click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Results")
     for figure in ("132", "33", "1,100", "275"):
         expect(page.locator("main")).to_contain_text(figure)
     expect_done(page, 14)
     expect(tour(page)).to_contain_text("14 of 14 done")
+    expect_pointed(page, page.locator("section[aria-labelledby='minutes-title']"))
     shot(page, size, 14, "results")
 
     next_step(page)
     expect(tour(page).get_by_role("heading", name="What you just saw")).to_be_visible()
+    expect(page.locator("[data-tour-ring]")).to_have_count(0)
     shot(page, size, 15, "closing")
     tour(page).get_by_role("button", name="Explore on your own").click()
     expect(tour(page)).to_have_count(0)
@@ -378,6 +418,7 @@ def test_offered_once_closing_changes_nothing_and_the_keyboard_works(first_visit
     expect(top).to_have_attribute("aria-expanded", "true")
 
     address, role = page.url, role_button(page).inner_text()
+    expect(page.locator("[data-tour-ring]")).to_have_count(0)  # the opening points at nothing
     tour(page).get_by_role("button", name="Close the tour").click()
     expect(tour(page)).to_have_count(0)
     expect(top).to_be_focused()
@@ -408,6 +449,11 @@ def test_offered_once_closing_changes_nothing_and_the_keyboard_works(first_visit
     expect(row(page, 5)).to_have_attribute("aria-current", "step")
     page.reload()
     expect(row(page, 5)).to_have_attribute("aria-current", "step")  # where the viewer left off
+    expect(page.locator("[data-tour-ring]")).to_have_count(0)  # step 5 needs the storm first
+    row(page, 1).click()
+    expect(page.locator("[data-tour-ring=panel]")).to_contain_text("Switch to Renee Okafor")
+    tour(page).get_by_role("button", name="Close the tour").click()
+    expect(page.locator("[data-tour-ring]")).to_have_count(0)  # the ring goes with the tour
 
 
 def test_at_the_days_limit_the_tour_says_so(first_visit, app_under_test, size):

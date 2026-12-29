@@ -365,6 +365,7 @@ export type TourStep = {
   done: boolean;
   roles: string[]; // the roles that can do what's next
   hint: string | null; // what to do first, when it can't be done yet
+  point: string | null; // what the screen rings (app/tour.py), or null for nothing
 };
 export type TourStatus = {
   working: boolean; // the agents are working on a claim

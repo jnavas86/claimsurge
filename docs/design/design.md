@@ -113,6 +113,10 @@ Task 24. It walks a visitor through the demo run and never decides anything for 
 - The steps are rows: a 10 px dot, the number and title, and the word "Done" at the right. The dot is a gray outline until the step is done, then green. What to do first has an amber dot.
 - The current step's title is larger, and opens to the role, one button to switch to it when needed, "Do", "Notice" and "Today" with their words, then "Back" and "Next step".
 - Every button in it is secondary, so each screen keeps its one black button. It has no shadow and no motion.
+- **What the step points at** is ringed, so the panel's words have a place on the page. A 3 px ink ring sits 8 px out from it and follows its corners (16 px where it has none), and the rest of the page is dimmed with 5% ink, the most that keeps all text at 4.5 to 1. The panel isn't dimmed.
+  - The page scrolls it into view once, at once, with no animation, so there's nothing to turn off for reduced motion.
+  - Every click goes through the ring and the dim, and both are hidden from screen readers. They go when the tour closes.
+  - The script's "Points at" notes say what each step rings. When another role comes first, it's the panel's button that switches. When something else has to happen first, it's the control that does it, or nothing.
 - Its words are `docs/design/tour-script.md`.
 
 ## States every screen needs

@@ -112,6 +112,7 @@ def approve(client, case_id):
 
 def test_each_step_is_done_only_once_the_app_has_its_result(client):
     assert done(client) == [] and step(client, 2)["hint"] == tour.LOAD
+    assert step(client, 1)["point"] == "step" and step(client, 2)["point"] is None  # nothing to ring until step 1
     client.post("/api/storm", headers=RENEE)
     assert done(client) == [1]
 
@@ -193,15 +194,17 @@ def test_at_the_days_limit_the_tour_uses_the_claims_prepared_earlier(client):
     answer(client, MARISOL_PHONE, livable=False, photos=["photo_living-room-ceiling"])
     assert status(client)["agents"] == "stopped"
     assert step(client, 3)["hint"] == "Use Caleb Abara’s claim, under Claims prepared earlier."
+    assert step(client, 3)["point"] == "prepared:Caleb Abara"
     assert client.post(f"/api/cases/{tour.ABARA}/prepared").status_code == 204
     open_claim(client, tour.ABARA)
-    assert 3 in done(client)
+    assert 3 in done(client) and step(client, 3)["point"] == step(client, 4)["point"] == "stand-in"
     approve(client, tour.ABARA)
     assert 4 in done(client)
 
     answer(client, LUCIA_PHONE, livable=True, photos=["photo_roof"])
     for number in (6, 7, 8, 9, 13):
         assert number not in done(client) and step(client, number)["hint"] == tour.STOPPED, number
+        assert step(client, number)["point"] is None, number
 
     assert step(client, 12)["hint"] == "Use Diego Duvall’s claim, under Claims prepared earlier."
     assert client.post(f"/api/cases/{tour.DIEGO}/prepared").status_code == 204

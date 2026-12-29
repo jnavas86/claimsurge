@@ -37,7 +37,8 @@ export const OPENING = {
 export const STEPS: Step[] = SECTIONS.filter((each) => each.heading.startsWith('Step ')).map((step) => ({
   title: step.heading.replace(/^Step \d+\. /, ''),
   role: value(step, 'Role'),
-  parts: step.lines.filter((line) => line.label !== 'Role'),
+  // "Points at" is a note for the build (TourPointer.tsx), and isn't shown.
+  parts: step.lines.filter((line) => line.label !== 'Role' && line.label !== 'Points at'),
 }));
 
 const closing = section('Closing');
