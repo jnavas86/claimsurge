@@ -35,6 +35,7 @@ COMPLETE = "CS-2026-00435"  # everything established: a repair amount
 ASKS = "CS-2026-00440"  # the estimate charges for windows no picture shows
 SIMULATED = "CS-2026-00432"  # destroyed: the demo control plays the answer
 NOT_REACHED = "CS-2026-00433"  # no reply yet
+OVERCHARGED = "CS-2026-00445"  # its estimate charges for 2,800 sq ft of shingles on a 1,500 sq ft roof
 PANEL = "section[aria-labelledby=decision-title]"
 
 
@@ -306,6 +307,39 @@ def test_the_panel_when_there_is_no_amount(page, stormed, size, case_id, words):
     open_case(page, url, case_id)
     for text in words:
         expect(page.locator(PANEL)).to_contain_text(text)
+
+
+def test_an_estimate_for_more_roof_than_the_home_has_says_why_asks_again_and_shows_the_source(
+        page, stormed, size, monkeypatch):
+    url, claims, store = stormed
+    confirm(claims, store, OVERCHARGED)
+    work(
+        store, monkeypatch, OVERCHARGED, evidence_seconds=7.9, evidence_tokens=(3600, 430),
+        choices=[("ask_evidence_agent", 3.7, (1200, 100), {"reason": (
+            "The after-storm aerial and roof photos and the estimate have not yet been read, so an evidence review "
+            "may establish damage and flag issues in the submitted materials.")})],
+        stop=("The damage is linked to the storm and nothing looks wrong, but the estimate charges for substantially "
+              "more roof area than the policy record shows. The claim is waiting for a person to obtain or review a "
+              "corrected or second estimate; no amount can be recommended yet.", 4.1, (300, 40)),
+    )
+    open_case(page, url, OVERCHARGED)
+
+    expect(page.locator(PANEL)).to_contain_text("The repair amount isn't established yet.")
+    must = page.get_by_role("region", name="What must be true")
+    expect(must).to_contain_text(
+        "The estimate charges for 2,800 sq ft of roof, but the policy record puts this home’s roof at 1,500 sq ft.")
+    log = page.get_by_role("region", name="Claim history")
+    asked = log.get_by_role("listitem").filter(has_text="Asked for a corrected or second estimate.")
+    expect(asked).to_contain_text("Rules")
+    expect(asked).to_contain_text("Marked as not really sent.")
+    assert page.evaluate(DESIGN_PROBLEMS) == []
+    shot(page, size, "more-roof-than-the-home-has")
+
+    must.get_by_role("button", name=re.compile("^Claims system, policy record")).first.click()
+    record = page.locator(".fui-AccordionItem").filter(
+        has=page.get_by_role("button", name=re.compile("^Policy record"), expanded=True))
+    expect(record).to_contain_text("roof 1,500 sq ft")
+    record.screenshot(path=SHOTS / f"{size}-policy-record-roof.jpg", quality=82)
 
 
 def test_each_source_link_opens_its_source(page, stormed, size):

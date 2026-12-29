@@ -111,7 +111,7 @@ export function EvidenceRecords({
               ['Wind', policy.covers_wind ? 'Covered' : 'Not covered'],
               ['Flood', policy.covers_flood ? 'Covered' : 'Not covered'],
               ['Household', `${policy.household_size} ${policy.household_size === 1 ? 'person' : 'people'}`],
-              ['Home', `Built ${policy.year_built}, roof ${policy.roof_age_years} years old${policy.waterfront ? ', on the water' : ''}`],
+              ['Home', `Built ${policy.year_built}, roof ${policy.roof_sqft.toLocaleString('en-US')} sq ft, ${policy.roof_age_years} years old${policy.waterfront ? ', on the water' : ''}`],
               ['Phone', policy.phone],
             ]}
           />

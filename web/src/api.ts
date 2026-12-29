@@ -15,6 +15,7 @@ export type Policy = {
   phone: string;
   household_size: number;
   year_built: number;
+  roof_sqft: number;
   roof_age_years: number;
   waterfront: boolean;
   coverage_a_dwelling: number;
