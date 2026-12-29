@@ -206,6 +206,7 @@ Each decision with its date and reason. Add new ones at the bottom as they happe
 | 2026-12-28 | Reviews are kept in the working store's existing `results` container, under `siu-reviews`, apart from the cases, which carry only what the adjuster may see. The investigator can see the pictures of linked claims and nothing else of them, logged | No new Azure part, so `azd deploy` is enough. Notes can't reach the adjuster by way of the case |
 | 2026-12-28 | The claims prepared earlier are not run again for task 23. The comparison runs when one is opened in the demo, on top of its prepared work | Jose's choice. A claim worked alone can't show a pattern across claims |
 | 2026-12-28 | Task 25: what capability 9 lacked was the mark and the quotation. A rule finds which uploaded file holds the words the evidence agent quoted and marks it suspicious on the checklist, with the words as a quotation. The evidence agent is unchanged, and checked live with two differently worded orders and a letter with none | A rule can find the words, so the agent's answer format stays, no new version is published and the prepared claims stay as they are |
+| 2026-12-28 | Tasks 23 and 25 are deployed to the hosted copy with `azd deploy`, before merging. No agent version changed. `check-azure.ps1` passed except the database check from Jose's computer (known gap) | Jose's approval, to try it on the real site first. Code only, so no setup run |
 
 ## Open risks
 
