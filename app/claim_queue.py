@@ -3,7 +3,7 @@
 import math
 from datetime import datetime
 
-from app import batch, decisions, deadline, policyholder
+from app import batch, checklist, decisions, deadline, policyholder
 from app.checklist import URGENCY
 from app.connector import APPROVED
 
@@ -30,6 +30,9 @@ def line(case: dict, record: dict | None = None) -> dict:
     held = [payment["kind"] for payment in payments if payment["state"] == "sent_back"]
     reasons = [d["reason"] for d in made if d["outcome"] == decisions.SENT_BACK and d["kind"] in held]
     advance = next((p for p in payments if p["kind"] == "advance" and p["state"] == "waiting"), None)
+    # What still waits for a picture of why the home can't be lived in, until the advance is approved.
+    advance_paid = any(d["kind"] == "advance" for d in approved)
+    picture = None if advance_paid or result is None else result.get("advance_picture")
     if status != "filed":
         group = "no_claim"
     elif result is None:
@@ -38,10 +41,14 @@ def line(case: dict, record: dict | None = None) -> dict:
         group = "ready"
     elif any(payment["state"] == "sent_back" for payment in payments):
         group = "sent_back"
-    elif any(decided["kind"] in ("repair", "limit") for decided in approved):
+    elif any(decided["kind"] in ("repair", "limit") for decided in approved) and picture != "needed":
         group = "decided"
     else:
         group = "not_ready"
+    evidence = result and result["labels"]["evidence"]
+    if result and picture != result.get("advance_picture"):  # an approved advance needs no picture any more
+        evidence = checklist.evidence_label({c["id"]: c["status"] for c in result["conditions"]}, picture)
+    first = case["policy"]["holder"].split()[0]
     return {
         "case_id": case["case_id"],
         "holder": case["policy"]["holder"],
@@ -52,7 +59,10 @@ def line(case: dict, record: dict | None = None) -> dict:
         "status": status,
         "group": group,
         "urgency": result and result["labels"]["urgency"],
-        "evidence": result and result["labels"]["evidence"],
+        "evidence": evidence,
+        # What the advance waits for, beside the evidence label.
+        "evidence_note": {"needed": f"advance waiting on {first}", "none": f"{first} has no photo"}.get(picture),
+        "advance_picture": picture,
         "ready": result and result["ready_for_decision"],
         "amount": result and result["recommended_amount"],
         "why_no_amount": result and result["why_no_amount"],
@@ -98,17 +108,17 @@ def _listed(case: dict, record: dict | None, now: datetime | None) -> dict:
     running = now and record and shown["status"] == "filed" and shown["group"] != "decided"
     return {
         **shown,
-        "count": _count(case, shown["group"]),
+        "count": _count(case, shown["group"], shown["advance_picture"]),
         "days_left": deadline.days_left(record, now) if running else None,
         "notice_day": deadline.notice_day(record).isoformat() if running else None,
         "notice_made_up": bool(running and record.get("notice_received")),
     }
 
 
-def _count(case: dict, group: str) -> str | None:
+def _count(case: dict, group: str, picture: str | None) -> str | None:
     """Which of the four counts above the list the line is in, or None. Never more than one."""
     if group in ("ready", "sent_back", "decided"):
         return group
-    asked = policyholder.status(case) == "open" or policyholder.open_request(case)
+    asked = policyholder.status(case) == "open" or policyholder.open_request(case) or picture == "needed"
     return "waiting_on_policyholder" if asked else None
 

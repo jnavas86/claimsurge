@@ -25,6 +25,7 @@ class ClaimFile:
     closed: bool = False  # the policyholder reported no damage
     statement: str = ""
     livable: bool | None = None  # the policyholder's own answer
+    no_photo: bool = False  # they have no photo of why the home can't be lived in
     estimate: dict | None = None
     uploads: list[dict] = field(default_factory=list)
     aerials: list[Picture] = field(default_factory=list)
@@ -39,10 +40,15 @@ class ClaimFile:
 
 def claim_documents(case: dict) -> dict:
     """The statement, estimate and uploads that come with a confirmed claim, and nothing before that. They're
-    made-up sample data, since no screen collects them."""
-    if not (case.get("answer") or {}).get("damaged"):
+    made-up sample data, since no screen collects them, plus the notes the policyholder typed on their phone, which
+    are treated exactly like uploaded files."""
+    answer = case.get("answer") or {}
+    if not answer.get("damaged"):
         return {}
-    return sample_data.sample_claims().get(case["policy_id"], {})
+    documents = sample_data.sample_claims().get(case["policy_id"], {})
+    if notes := answer.get("notes"):
+        documents = {**documents, "uploads": [*documents.get("uploads", []), *notes]}
+    return documents
 
 
 def inputs_read(case: dict) -> dict:
@@ -89,6 +95,7 @@ def claim_file(case: dict) -> ClaimFile:
         confirmed=confirmed,
         closed=answer.get("damaged") is False,
         livable=answer.get("livable"),
+        no_photo=bool(answer.get("no_photo")),
         statement=documents.get("policyholder_statement", ""),
         estimate=sample_data.estimate(documents["estimate_id"]) if documents.get("estimate_id") else None,
         uploads=documents.get("uploads", []),

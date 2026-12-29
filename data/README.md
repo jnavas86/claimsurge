@@ -42,6 +42,8 @@ The four claims from one contractor match line by line. CS-2026-00445 and 00447 
 
 The answer key was changed after seeing results, twice: on December 27, 2026, CS-2026-00449's amount became "unsure", since only its estimate mentions siding, and on December 28, CS-2026-00445's and 00447's did, under the roof rule (`decisions.md`).
 
+On December 29, after a try-out, CS-2026-00440 gained a photo of why the home can't be lived in, offered only if she says it can't. In her story she can, so no expected answer changed.
+
 ## Amount rules used in the demo
 
 - **Destroyed:** the Coverage A limit, where a covered cause destroyed the home. The package cites the rule and the adjuster decides. This is a demo simplification, not legal advice.

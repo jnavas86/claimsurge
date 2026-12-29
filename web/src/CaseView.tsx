@@ -147,7 +147,7 @@ function Heading({ found }: { found: Case }) {
       </p>
       {(found.evidence || found.answer?.simulated || found.siu_review) && (
         <div className={styles.marks}>
-          {found.evidence && <EvidenceStatus evidence={found.evidence} />}
+          {found.evidence && <EvidenceStatus evidence={found.evidence} note={found.evidence_note} />}
           {found.siu_review && <ReviewMark review={found.siu_review} />}
           {found.answer?.simulated && <p className={styles.gray}>Simulated answer, played by the demo control.</p>}
         </div>

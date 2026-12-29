@@ -42,6 +42,9 @@ ROWS = (*CONDITIONS, *AMOUNT_ROWS, *LABEL_ROWS)
 
 
 def azd_env() -> dict[str, str]:
+    """The settings the model checks need, from azd, unless they're set already (a folder with no azd settings)."""
+    if os.environ.get("FOUNDRY_PROJECT_ENDPOINT"):
+        return dict(os.environ)
     command = ["azd", "env", "get-values", "--output", "json"]
     return {**os.environ, **json.loads(subprocess.run(command, capture_output=True, text=True, check=True).stdout)}
 

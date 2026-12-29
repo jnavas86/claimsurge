@@ -36,13 +36,14 @@ export function UrgencyLabel({ urgency }: { urgency: Urgency }) {
   );
 }
 
-/** The evidence label as design.md shows a status: a dot and words in gray. */
-export function EvidenceStatus({ evidence }: { evidence: Evidence }) {
+/** The evidence label as design.md shows a status: a dot and words in gray. `note` says what an advance waits for. */
+export function EvidenceStatus({ evidence, note }: { evidence: Evidence; note?: string | null }) {
   const styles = useStyles();
   return (
     <span className={styles.status}>
       <span className={styles.dot} style={{ backgroundColor: evidenceColor(evidence) }} aria-hidden="true" />
       Evidence {evidence.toLowerCase()}
+      {note && ` · ${note}`}
     </span>
   );
 }

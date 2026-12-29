@@ -9,6 +9,9 @@ export type Message = {
   phone?: string;
   link?: string; // the case the message asks you to open
   asks_for?: string; // on a message asking the policyholder for something
+  // On the policyholder's own: a short note they added, or that they have no photo of why they can't live there.
+  note?: string;
+  no_photo?: boolean;
 };
 export type SamplePhoto = { name: string; label: string; url: string };
 export type MyCase = {
@@ -20,10 +23,15 @@ export type MyCase = {
   answer: { damaged: boolean; livable: boolean | null; photos: { name: string; label: string }[] } | null;
   pictures: Picture[];
   sample_photos: SamplePhoto[];
-  request: { text: string; photos: SamplePhoto[] } | null; // photos asked for, with those not sent yet
+  // What's been asked for and not yet answered, with the photos not sent yet.
+  request: { text: string; photos: SamplePhoto[]; for_photos: boolean } | null;
+  // What they can add to a filed claim at any time. no_photo: a photo of why they can't live there was asked for,
+  // and they can say they have none.
+  add: { photos: SamplePhoto[]; no_photo: boolean } | null;
   working: boolean; // the agents are working on the claim
 };
 export type NewAnswer = { damaged: boolean; livable: boolean | null; photos: string[] };
+export type Addition = { photos: string[]; note: string; no_photo: boolean };
 
 /** The policyholder's case, or none before the storm has reached their home. */
 export const getMyCase = async (): Promise<{ case: MyCase | null }> => (await call('policyholder')).json();
@@ -33,7 +41,7 @@ export const getWorking = async (): Promise<boolean> => (await (await call('poli
 
 export const sendAnswer = (answer: NewAnswer): Promise<MyCase> => send('policyholder/answer', answer);
 
-export const sendPhotos = (photos: string[]): Promise<MyCase> => send('policyholder/photos', { photos });
+export const addToClaim = (addition: Addition): Promise<MyCase> => send('policyholder/photos', addition);
 
 async function send(path: string, body: object): Promise<MyCase> {
   const sent = await call(path, {

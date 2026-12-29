@@ -6,6 +6,7 @@ logged. A scripted stand-in plays the assistant. No model, no Azure, no cost.
 import asyncio
 import re
 import time
+from datetime import datetime, timezone
 from functools import partial
 
 import pytest
@@ -13,7 +14,7 @@ from agent_framework.foundry import FoundryAgent
 from azure.identity import AzureDeveloperCliCredential
 from fastapi.testclient import TestClient
 
-from app import model_use, prepared
+from app import claim_run, deadline, model_use, prepared
 from app.agents import adjuster_assistant, publish, team
 from app.agents.adjuster_assistant import Part, Reply
 from app.api.cases import agent_team
@@ -89,6 +90,12 @@ def view(client, case_id):
 def steps_of(store, case_id, turn_id):
     return [(e["agent"], e["action"], e["decided_by"], e.get("requested_by"))
             for e in store.case(case_id)["agent_log"] if e.get("work_id") == turn_id]
+
+
+def _today():
+    """Today in Florida, as a message's date reads."""
+    date = deadline.day(datetime.now(timezone.utc))
+    return f"{date:%b} {date.day}"
 
 
 def test_a_question_is_answered_with_its_source_and_logged_with_who_asked_and_its_cost(demo):
@@ -179,9 +186,9 @@ def test_a_photo_is_offered_as_a_question_only_while_the_rules_would_let_it_be_a
     assert not view(client, LUCIA_CASE)["askable"]  # that message is unanswered
 
     ready(demo, MARISOL)
-    for _ in range(2):
+    for _ in range(3):
         asyncio.run(fill_checklist(MARISOL, store, Reader(findings(parts=ROOF_AND_INSIDE))))
-    assert not view(client, MARISOL)["askable"]  # no specialist call would be left to read the reply
+    assert view(client, MARISOL)["askable"]  # the agents' four specialist calls don't limit what she asks
 
 
 def test_a_request_is_made_logged_and_reported_back_when_the_photo_arrives(demo):
@@ -225,8 +232,12 @@ def test_the_agents_limits_hold_for_what_she_asks(demo):
     ask(client, LUCIA_CASE, "Ask her for a photo.")
     second = ask(client, LUCIA_CASE, "Ask her for another.").json()["case"]["conversation"][-1]
 
-    assert second["parts"] == [{"text": NOTHING_DONE, "source": None}]
-    assert "already asked and hasn't replied" in asks.heard[0]
+    why = f"Lucia hasn’t answered the message of {_today()} yet, so nothing more can be sent until Lucia does."
+    assert second["parts"] == [
+        {"text": why, "source": "Agents' log"},
+        {"text": "You can call Lucia at 555-0110, the number on the claim.", "source": "Policy record"},
+    ]
+    assert why in asks.heard[0]
     assert sum(bool(m.get("asks_for")) for m in store.case(LUCIA_CASE)["messages"]) == 1
 
     crew.adjuster = visit = Scripted("done", [("Recorded.", "Agents' log")], tools=[
@@ -237,13 +248,13 @@ def test_the_agents_limits_hold_for_what_she_asks(demo):
         "waiting for the supervisor", "Dana Whitfield asked: “Order a site visit.”")
     assert "waits" in visit.heard[0]
 
-    # With nothing new, she can still have it read again, until the claim's four specialist calls are used.
+    # With nothing new, she can still have it read again, even once the agents' four calls are used.
     reread = Scripted("done", [("Read.", "Checklist")], tools=[("read_evidence_again", {})])
     crew.adjuster, reader = reread, Reader(findings(parts={"roof": True, "windows": False}))
     crew.evidence = reader
     kinds = [ask(client, LUCIA_CASE, "Read it again.").json()["case"]["conversation"][-1]["kind"] for _ in range(3)]
-    assert len(reader.files) == 2 and kinds == ["done", "done", "not_done"]
-    assert "four specialist calls" in reread.heard[0]
+    assert len(reader.files) == 3 and kinds == ["done", "done", "done"]
+    assert claim_run.specialist_calls(store.case(LUCIA_CASE)) < claim_run.SPECIALIST_CALLS, "hers don't count"
 
 
 def test_a_failed_second_reading_keeps_the_checklist(demo):
