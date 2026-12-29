@@ -21,7 +21,7 @@ from app.agents import team  # noqa: E402
 from app.settings import azure_credential  # noqa: E402
 
 # Ready for a decision, one of each urgency (destroyed, unlivable, standard), and none with a phone view.
-CLAIMS = ("CS-2026-00432", "CS-2026-00448", "CS-2026-00445")
+CLAIMS = ("CS-2026-00432", "CS-2026-00448", "CS-2026-00446")
 
 
 def azd_env() -> dict[str, str]:

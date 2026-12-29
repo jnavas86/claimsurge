@@ -52,6 +52,23 @@ Every miss:
 
 CS-2026-00433's outside walls mostly still stand in its picture. With these instructions it was read as "major" in 3 of 13 readings.
 
+## The roof rule, and the key changed again (task 23b)
+
+December 28, 2026. An estimate that charges for more than 15% more roof than the home has now leaves "the amount is right" unsure, with no repair amount (`app/checklist.py`). CS-2026-00445 and 00447 charge for 2,800 sq ft of shingles on roofs of 1,500 and 1,900 sq ft. Until then the app said "established" and recommended $14,781 and $15,751.
+
+**The answer key was changed after seeing results.** Jose saw it in his review of task 23: the key expected "established" for both, so every run above counted them as right. Their amount is now expected to be "unsure", with no recommended amount, evidence "Incomplete" and nothing ready to decide, because an estimate can't charge far more roof than the home has. The change is in `scripts/make_data.py`.
+
+Three runs before (the result above) and three after. Numbers are claims right, out of 20.
+
+| | Before: run 1 | Run 2 | Run 3 | After: run 1 | Run 2 | Run 3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **The amount is right** | **19** | **18** | **19** | **19** | **19** | **19** |
+| **Recommended amount** | **19** | **19** | **19** | **19** | **19** | **19** |
+
+The other four conditions and the flagged lines stayed 20 of 20. "Before" is the old rules against the old key, and "after" the new rules against the new key, so 00445 and 00447 count as right both times. That is the rule's arithmetic matching the changed key, not a better reading of any picture.
+
+After, the only miss was CS-2026-00438, in all three runs (the gutter). CS-2026-00433 was read as "destroyed" all three times. The three runs cost $0.031, a median 5.4 s a claim.
+
 ## Cost and time per claim
 
 | | Per claim |
@@ -65,7 +82,7 @@ One model call a claim, with about 3,600 tokens in (mostly the pictures) and 430
 
 - **The answer key was read to write the scoring check**, so the rules and instructions were written knowing the expected answers.
 - **The instructions were changed twice after seeing misses.** The first change asked the agent to look for every part the estimate charges for, and sends pictures at high detail. The first full run after it scored 16 on the amount. The second went back to task 3a's wording of the damage levels, after an added line made CS-2026-00433 read as "major".
-- **The key and a picture were changed after the first result** (above).
+- **The key and a picture were changed after the first result**, and the key again with the roof rule (both above).
 - **The claims and pictures were made up together** by this project.
 
 It shows that the app reaches the intended outcomes on this set. It does not measure how accurate it would be on real claims.
@@ -76,4 +93,4 @@ It shows that the app reaches the intended outcomes on this set. It does not mea
 .venv\Scripts\python.exe -m tests.model.score_checklist --runs 3
 ```
 
-About $0.03. The latest runs are in [`checklist-results.json`](checklist-results.json). The first result's runs are in that file as it was at commit `ac43b59`.
+About $0.03. The latest runs are in [`checklist-results.json`](checklist-results.json). The first result's runs are in that file as it was at commit `ac43b59`, and the runs before the roof rule at commit `f825789`.

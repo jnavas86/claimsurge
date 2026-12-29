@@ -17,7 +17,7 @@ from tests.sample_answers import confirm, read_claim
 
 MARISOL = "CS-2026-00417"  # unlivable: the advance is ready
 OWEN = "CS-2026-00435"  # unlivable: the advance and the repair are both ready
-STANDARD = "CS-2026-00445"  # a livable home with its repair ready
+STANDARD = "CS-2026-00446"  # a livable home with its repair ready
 # The design: one black button at a time, besides the question box's round send button, which the approved design
 # also shows black (docs/design/decision-view.png).
 BLACK_BUTTONS = """() => [...document.querySelectorAll('button')]
@@ -132,7 +132,7 @@ def test_send_back(page, stormed, size):
     expect(panel).to_contain_text("Sent back by Dana Whitfield: “Ask the roofer why every slope needs new shingles.”")
     expect(history(page)).to_contain_text("Sent back the repair payment")
     assert claims.claim(STANDARD)["payment_requests"] == []
-    look(page, size, "send-back-2-result", history(page), "Approve $14,781")
+    look(page, size, "send-back-2-result", history(page), "Approve $10,381")
 
 
 def test_a_refusal_is_explained_and_the_claim_read_again(page, stormed, size):

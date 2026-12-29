@@ -4,7 +4,8 @@ who decided it, what was asked, what came back, why and what it cost. app/work.p
 Plain code keeps the rules: every checklist status (app/checklist.py), how often each specialist is asked, that no
 second message goes while one is unanswered, that what a policyholder sends is read, what evidence an agent may order
 by itself, that a failed read is "unsure", never a "no", and that no model is called past the day's limit
-(app/model_use.py). Nothing here touches the insurer's claims system.
+(app/model_use.py). When an estimate charges for more roof than the home has, no photo or visit is fetched for that,
+and a corrected or second estimate is asked for once. Nothing here touches the insurer's claims system.
 """
 
 import logging
@@ -13,10 +14,10 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
-from app import checklist, hold, model_use, policyholder
+from app import checklist, hold, model_use, policyholder, sample_data
 from app.agents.cost import total_usage, usage_log
 from app.checklist_run import fill_checklist
-from app.claim_file import ClaimFile, claim_file, inputs_read
+from app.claim_file import ClaimFile, claim_documents, claim_file, inputs_read
 from app.findings import Findings
 from app.store.working_store import WorkingStore
 
@@ -33,6 +34,12 @@ ASK_EVIDENCE = "Read the pictures, photos, estimate and uploads for the checklis
 NOT_READ_YET = "The pictures and uploads haven't been read yet."
 NO_ANSWER = "The evidence agent gave no answer, so this couldn't be checked."
 NO_ANSWER_MEANING = "It couldn't be checked, so a person needs to look. Never a reason to say no."
+ONLY_AN_ESTIMATE = ("The estimate charges for more roof than the home has. A corrected or second estimate settles that, "
+                    "and the rules ask for it, so nothing else is fetched for it.")
+# What the policyholder is asked for then, in the rule's own words: the two figures, and no suggestion about anyone.
+NEW_ESTIMATE = ("Your repair estimate charges for {charged:,} sq ft of roof, and your policy record puts your home’s roof "
+                "at {roof:,} sq ft. Could you ask your contractor for a corrected estimate, or get a second estimate "
+                "from another contractor? Your claim needs more review before the repair can be decided.")
 
 
 def specialist_calls(case: dict) -> int:
@@ -95,6 +102,7 @@ async def work_claim(case_id: str, store: WorkingStore, team: "Team", started_by
         run.coordinator_step("stop", "", words or outcome, outcome=outcome)
     await run.read_what_was_missed()
     run.mark_unread_unsure()
+    run.ask_for_a_new_estimate()
     if cut_short or needs_work(store.case(case_id)):
         run.stopped_at_limit()  # says why, when the limit cut the run short or left something unread
     return run.steps()
@@ -192,9 +200,10 @@ class _Run:
             return {**self._numbered(), "decided_by": decided_by, "asked": ASK_EVIDENCE, "came_back": came_back}
 
         result = await fill_checklist(self.case_id, self.store, self.team.evidence, as_step)
+        text = _checklist_text(result, bool(roof_overcharge(self.store.case(self.case_id))))
         if not answered:
-            return f"The evidence agent gave no answer. The checklist now:\n{_checklist_text(result)}"
-        return f"The evidence agent has read it. The checklist now:\n{_checklist_text(result)}"
+            return f"The evidence agent gave no answer. The checklist now:\n{text}"
+        return f"The evidence agent has read it. The checklist now:\n{text}"
 
     async def ask_policyholder_assistant(self, what: str, reason: str) -> str:
         self.coordinator_step("ask_policyholder_assistant", what, reason)
@@ -203,6 +212,8 @@ class _Run:
             return self.refuse("ask_policyholder_assistant", model_use.STOPPED)
         if self.asked_policyholder or _waiting_for_reply(case):
             return self.refuse("ask_policyholder_assistant", "The policyholder was already asked and hasn't replied.")
+        if not self.requested_by and _only_an_estimate_is_needed(case):
+            return self.refuse("ask_policyholder_assistant", ONLY_AN_ESTIMATE)
         if not self.requested_by and _nothing_missing(case):
             return self.refuse("ask_policyholder_assistant", "Nothing is missing, so there is nothing to ask for.")
         if specialist_calls(case) >= SPECIALIST_CALLS - 1:
@@ -228,6 +239,8 @@ class _Run:
         case = self.store.case(self.case_id)
         if any(order["kind"] == kind for order in case.get("evidence_orders", [])):
             return self.refuse("order_evidence", f"A {name} has already been asked for.")
+        if not self.requested_by and _only_an_estimate_is_needed(case):
+            return self.refuse("order_evidence", ONLY_AN_ESTIMATE)
         if not self.requested_by and _nothing_missing(case):
             return self.refuse("order_evidence", "Nothing is missing, so there is nothing to order.")
 
@@ -242,6 +255,23 @@ class _Run:
                    f"A {name} costs ${price}, within the ${limit} limit, so it's ordered. The demo only simulates it.")
         self.rule("record_order", outcome)
         return outcome
+
+    def ask_for_a_new_estimate(self) -> None:
+        """A rule: when the estimate charges for more roof than the home has, the policyholder is asked once for a
+        corrected or second estimate. It waits while another message is unanswered, and until the pictures are read,
+        since a destroyed home is paid the limit."""
+        case = self.store.case(self.case_id)
+        too_much = roof_overcharge(case) if _last_reading(case) else None
+        if not too_much or policyholder.estimate_request(case) or _waiting_for_reply(case):
+            return
+        words = NEW_ESTIMATE.format(charged=too_much[0], roof=too_much[1])
+        case = policyholder.request(case, _now(), words, asks_for="a corrected or second estimate")
+        case["messages"][-1]["estimate_request"] = True
+        if hold.status(case) == hold.OPEN:  # so the investigator sees it was asked
+            case["messages"][-1]["siu_review"] = case["siu_review"]["id"]
+        self.store.save_case(case)
+        marked = " Marked as not really sent." if case["messages"][-1].get("not_sent") else ""
+        self.rule("ask_estimate", f"Asked for a corrected or second estimate. Message on the case: \"{words}\"{marked}")
 
     async def read_what_was_missed(self) -> None:
         """A rule: what arrived on a filed claim is read, even when the coordinator didn't ask."""
@@ -290,7 +320,7 @@ def briefing(case: dict, claim: ClaimFile, result: dict) -> str:
         f"Claim {claim.claim_id}. Everything is made up.",
         "",
         "The checklist now:",
-        _checklist_text(result),
+        _checklist_text(result, bool(roof_overcharge(case))),
         "",
         reply,
         f"Pictures from above: {pictures or 'none'}.",
@@ -308,8 +338,9 @@ def briefing(case: dict, claim: ClaimFile, result: dict) -> str:
     return "\n".join(lines)
 
 
-def _checklist_text(result: dict) -> str:
-    """The checklist as the coordinator reads it. Words quoted from uploads are left out: it has no use for them."""
+def _checklist_text(result: dict, more_roof: bool) -> str:
+    """The checklist as the coordinator reads it. Words quoted from uploads are left out: it has no use for them.
+    `more_roof` says the estimate charges for more roof than the home has, which a rule deals with."""
     lines = []
     for condition in result["conditions"]:
         line = f"- {condition['title']}: {condition['status']}."
@@ -319,6 +350,8 @@ def _checklist_text(result: dict) -> str:
             line += " A person needs to look at what was sent."
         elif condition["status"] != checklist.ESTABLISHED and condition["id"] != "nothing_looks_wrong":
             line += " " + " ".join(item["detail"] for item in condition["evidence"])
+        if condition["id"] == "amount_is_right" and more_roof:
+            line += " For the roof charge, get nothing: the rules ask for a corrected or second estimate."
         lines.append(line)
     if result["why_no_amount"]:
         lines.append(f"No amount can be recommended yet. {result['why_no_amount']}")
@@ -343,6 +376,28 @@ def _checklist_now(case: dict, claim: ClaimFile) -> dict:
 
 def _last_reading(case: dict) -> dict | None:
     return next((e for e in reversed(case.get("agent_log", [])) if e["agent"] == "evidence" and e.get("findings")), None)
+
+
+def roof_overcharge(case: dict) -> tuple[int, int] | None:
+    """The estimate's roof area and the home's, when the estimate sets the repair amount and charges for more roof than
+    the home has. A destroyed home is paid the policy limit, whatever its estimate says."""
+    estimate_id = claim_documents(case).get("estimate_id")
+    if not estimate_id or case["checklist"]["labels"]["urgency"] == "Destroyed":
+        return None
+    return checklist.more_roof_than_the_home(sample_data.estimate(estimate_id), sample_data.price_list(), case["policy"])
+
+
+def _only_an_estimate_is_needed(case: dict) -> bool:
+    """A rule: with an estimate for more roof than the home has, nothing is fetched unless something else is open that a
+    photo or visit could settle: the storm's damage, why the home can't be lived in, or a part no picture shows."""
+    if not roof_overcharge(case) or case["checklist"].get("why_no_advance"):
+        return False
+    reading = _last_reading(case)
+    if not reading:  # the pictures are read first
+        return True
+    storm = next(c for c in case["checklist"]["conditions"] if c["id"] == "storm_caused_it")
+    findings = Findings.model_validate(reading["findings"])
+    return storm["status"] == checklist.ESTABLISHED and not checklist.parts_not_shown(claim_file(case), findings)
 
 
 def _nothing_missing(case: dict) -> bool:

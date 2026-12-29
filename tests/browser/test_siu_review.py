@@ -32,11 +32,13 @@ from tests.fast.test_siu_review import Judge
 from tests.sample_answers import confirm, read_claim
 
 MARISOL = "CS-2026-00417"
-STANDARD, UNLIVABLE = "CS-2026-00445", "CS-2026-00448"
-RING = [STANDARD, "CS-2026-00446", "CS-2026-00447", UNLIVABLE]
+STANDARD, UNLIVABLE = "CS-2026-00446", "CS-2026-00448"
+# Compared in this order, so STANDARD's history holds the comparison agent's own step.
+RING = [STANDARD, "CS-2026-00445", "CS-2026-00447", UNLIVABLE]
 # The published fraud agent's words in the first run of docs/evaluation/fraud-benchmark.md.
-REASON = ("All four estimates charge shingles for 2,800 sq ft despite roof sizes ranging from 1,500 to 3,200 sq ft. The "
-          "pictures mostly show localized or small areas of missing shingles, while only one shows extensive roof damage.")
+REASON = ("All four estimates charge 2,800 sq ft of shingles, despite roof sizes ranging from 1,500 to 3,200 sq ft. The "
+          "pictures show localized damage at some homes and extensive roof loss at another, so the same quantity does "
+          "not fit the reported roof sizes and damage consistently.")
 FINDING = "A second measurement puts the four roofs between 1,500 and 3,200 sq ft. The estimates don't match them."
 
 
@@ -202,4 +204,4 @@ def test_clearing_returns_the_claims_to_the_queue(page, world):
     switch_to(page, "Desk adjuster")
 
     expect(page.get_by_text("20 cases are open")).not_to_contain_text("SIU review")
-    expect(page.locator(f"main a[href='#{STANDARD}']")).to_contain_text("Repair: $14,781")
+    expect(page.locator(f"main a[href='#{STANDARD}']")).to_contain_text("Repair: $10,381")

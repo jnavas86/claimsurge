@@ -7,7 +7,9 @@ Build the screens first (scripts\\check.ps1 does). Run:
 Screenshots go to test-results\\screenshots, or to the folder named in CLAIMSURGE_SCREENSHOTS.
 """
 
+import json
 import re
+from pathlib import Path
 
 from playwright.sync_api import expect
 
@@ -16,6 +18,8 @@ from tests.browser.test_decision_view import PANEL, Benchmarked, open_case, run,
 from tests.browser.test_decisions import MARISOL, OWEN, STANDARD, checked
 from tests.browser.test_shell import DESIGN_PROBLEMS, browser, page, size  # noqa: F401 (the fixtures)
 from tests.sample_answers import read_claim
+
+IMAGE_TEST = Path(__file__).parents[2] / "app" / "image_test.json"
 
 
 def check_all(claims, store):
@@ -75,8 +79,11 @@ def test_before_anything_is_timed(page, stormed, size):
     expect(page.get_by_label("Desk adjusters on the storm")).to_have_accessible_description(
         "Example, set your own, no source.")
     image = page.get_by_role("region", name="Image test")
-    expect(image).to_contain_text("59 of 60")
-    expect(image).to_contain_text("CS-2026-00433: made destroyed, read as major, in reading 2 of 3.")
+    test = json.loads(IMAGE_TEST.read_text(encoding="utf-8"))  # the latest scoring runs, counted
+    expect(image).to_contain_text(f"{test['matched']} of {test['readings']}")
+    for miss in test["misses"]:
+        expect(image).to_contain_text(f"{miss['claim_id']}: made {miss['planted']}, read as {miss['read']}, "
+                                      f"in reading {miss['run']} of {test['runs']}.")
     expect(page.get_by_text("Not timed yet. Claims decided as the desk adjuster")).to_be_visible()
     expect(page.get_by_text("A changed amount or a send-back will appear here")).to_be_visible()
     assert page.evaluate(DESIGN_PROBLEMS) == []
@@ -181,7 +188,7 @@ def test_decisions_reach_the_results_with_their_time(page, stormed, size):
     cases = page.get_by_role("region", name="Kept as test cases").get_by_role("listitem")
     expect(cases.first).to_contain_text("Living-expense advance, recommended $2,400, approved $1,800.")
     expect(cases.first).to_contain_text("Changed the amount")
-    expect(cases.last).to_contain_text("Repair payment, recommended $14,781.")
+    expect(cases.last).to_contain_text("Repair payment, recommended $10,381.")
     expect(cases.last).to_contain_text("“Ask why every slope needs new shingles.”")
     assert page.evaluate(DESIGN_PROBLEMS) == []
     shot(page, size, "results-timed")

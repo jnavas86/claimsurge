@@ -14,7 +14,7 @@ from agent_framework.foundry import FoundryAgent
 from azure.identity import AzureDeveloperCliCredential
 from openai.types.responses import Response
 
-from app import cases, checklist, claim_run, photos, policyholder, sample_data
+from app import cases, checklist, claim_run, photos, policyholder, sample_data, siu_review
 from app.agents import publish, team
 from app.agents.coordinator import Coordinator as PublishedCoordinator
 from app.agents.evidence import Reading
@@ -28,6 +28,7 @@ APP = Path(__file__).parents[2] / "app"
 ALL_ESTABLISHED = "CS-2026-00435"  # an estimate, two photos and aerial pictures
 WINDOW_MISSING = "CS-2026-00440"  # the estimate charges for a window
 NOT_CONFIRMED = "CS-2026-00433"  # the policyholder hasn't been reached
+OVERCHARGED = "CS-2026-00445"  # the estimate charges for 2,800 sq ft of shingles on a 1,500 sq ft roof
 EVIDENCE, ASK, ORDER = "ask_evidence_agent", "ask_policyholder_assistant", "order_evidence"
 
 
@@ -219,6 +220,28 @@ def test_nothing_is_asked_of_the_policyholder_when_nothing_is_missing(world):
 
     assert assistant.asked == []
     assert [step["asked"] for step in steps if step["action"] == "refuse"] == [ASK]
+
+
+def test_a_charge_for_more_roof_than_the_home_has_is_met_by_a_rule_not_a_photo(world):
+    claims, store = world
+    confirm(claims, store, OVERCHARGED)
+    coordinator, assistant = Coordinator(EVIDENCE, ASK, ORDER), Assistant()
+
+    steps = work(store, OVERCHARGED, coordinator, Reader(findings("minor", parts={"roof": True})), assistant)
+
+    assert "For the roof charge, get nothing" in coordinator.briefing
+    assert assistant.asked == [] and not store.case(OVERCHARGED).get("evidence_orders")
+    assert [step["asked"] for step in steps if step["action"] == "refuse"] == [ASK, ORDER]
+    message = store.case(OVERCHARGED)["messages"][-1]
+    words = message["paragraphs"][1]
+    assert "2,800 sq ft" in words and "1,500 sq ft" in words and message["not_sent"]
+    assert not siu_review.ACCUSING.search(words)
+    assert (steps[-1]["action"], steps[-1]["decided_by"], steps[-1]["cost_usd"]) == ("ask_estimate", "rule", 0)
+    assert words in steps[-1]["reason"] and "Marked as not really sent." in steps[-1]["reason"]
+
+    work(store, OVERCHARGED, Coordinator(), Reader(), assistant)
+
+    assert [m for m in store.case(OVERCHARGED)["messages"] if m.get("estimate_request")] == [message]
 
 
 def test_an_evidence_agent_that_gives_no_answer_is_tried_once_more_then_what_it_settles_is_unsure(world):

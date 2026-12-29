@@ -70,6 +70,18 @@ While the agents worked, each step showed 0.2 to 1.2 seconds after it was logged
 
 On the first run, the coordinator sent CS-2026-00433 a second "please confirm" minutes after the first message. The first-message rule above was added for that, and 00433 was run again.
 
+## A charge for more roof than the home has (task 23b)
+
+December 28, 2026. CS-2026-00445 and 00447 charge for 2,800 sq ft of shingles on roofs of 1,500 and 1,900 sq ft. Run again with `python -m tests.model.work_claims CS-2026-00445 CS-2026-00447 --runs 2`, about $0.003.
+
+| | With the new amount rule only, 3 runs each | With the rule for what's fetched too, 2 runs each |
+| --- | --- | --- |
+| The coordinator asked the policyholder for roof photos | 4 of 6 runs | 0 of 4 runs |
+| The coordinator ordered a drone flight, which waits for the supervisor | 1 of 6 | 0 of 4 |
+| A rule asked for a corrected or second estimate, with both figures | Not built | 4 of 4 |
+
+Photos can't settle a roof's size, and an unanswered request for them would have stopped the SIU review from asking for a second estimate. The coordinator's instructions and version are unchanged: what it's told about the claim now says to get nothing for the roof charge, and its tools refuse a photo or a flight when only that is open.
+
 ## Limits
 
 - These are made-up claims. The same choices each time on two claims is not a measure across many.

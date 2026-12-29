@@ -224,6 +224,22 @@ def file_lucias_claim(client):
     return settled(client)
 
 
+def test_other_photos_still_come_first_and_the_new_estimate_is_asked_after_without_a_photo_upload(stormed, agents):
+    client, _, _, store = stormed
+    case = store.case(LUCIAS)
+    case["policy"]["roof_sqft"] = 400  # made up for this check: her estimate charges for 500 sq ft of shingles
+    store.save_case(case)
+
+    mine = file_lucias_claim(client)
+    assert mine["request"]["text"] == "Please send a photo of the window."  # no picture shows the windows yet
+    assert policyholder.estimate_request(store.case(LUCIAS)) is None
+
+    client.post("/api/policyholder/photos", json={"photos": WINDOWS}, headers=LUCIA)
+    mine = settled(client)
+
+    assert "500 sq ft of roof" in mine["messages"][-1]["paragraphs"][1] and mine["request"] is None
+
+
 def test_the_requested_photos_update_the_checklist_without_anyone_asking(stormed, agents):
     client, _, _, store = stormed
     mine = file_lucias_claim(client)

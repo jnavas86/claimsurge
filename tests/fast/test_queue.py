@@ -93,7 +93,7 @@ def test_the_queue_puts_the_most_urgent_claims_ready_to_decide_first(stormed):
     client, claims, store = stormed
     for claim_id, seen in [
         ("CS-2026-00438", findings("minor", parts={"roof": True, "gutters": True})),  # standard, ready
-        ("CS-2026-00445", findings("minor", parts={"roof": True})),  # standard, ready
+        ("CS-2026-00446", findings("minor", parts={"roof": True})),  # standard, ready
         (MARISOL, findings(parts=ROOF_AND_INSIDE)),  # unlivable, its advance ready
         ("CS-2026-00434", findings("destroyed")),  # destroyed, nothing ready
         ("CS-2026-00432", findings("destroyed")),  # destroyed, ready
@@ -101,7 +101,7 @@ def test_the_queue_puts_the_most_urgent_claims_ready_to_decide_first(stormed):
         confirm(claims, store, claim_id)
         asyncio.run(fill_checklist(claim_id, store, Reader(seen)))
     confirm(claims, store, "CS-2026-00436")  # filed, not checked yet
-    waiting_longer = store.case("CS-2026-00445")
+    waiting_longer = store.case("CS-2026-00446")
     waiting_longer["answer"]["at"] = "2026-10-08T00:00:00+00:00"
     store.save_case(waiting_longer)
 
@@ -110,7 +110,7 @@ def test_the_queue_puts_the_most_urgent_claims_ready_to_decide_first(stormed):
     assert [(line["case_id"], line["group"], line["urgency"]) for line in queue[:7]] == [
         ("CS-2026-00432", "ready", "Destroyed"),
         (MARISOL, "ready", "Unlivable"),
-        ("CS-2026-00445", "ready", "Standard"),
+        ("CS-2026-00446", "ready", "Standard"),
         ("CS-2026-00438", "ready", "Standard"),
         ("CS-2026-00434", "not_ready", "Destroyed"),
         ("CS-2026-00436", "unchecked", None),
@@ -324,14 +324,14 @@ def test_each_claim_is_in_at_most_one_of_the_four_counts(stormed):
     client, claims, store = stormed
     for claim_id, seen in [
         ("CS-2026-00438", findings("minor", parts={"roof": True, "gutters": True})),  # its repair is ready
-        ("CS-2026-00445", findings("minor", parts={"roof": True})),  # ready, then sent back
+        ("CS-2026-00446", findings("minor", parts={"roof": True})),  # ready, then sent back
         ("CS-2026-00432", findings("destroyed")),  # ready, then approved
         ("CS-2026-00441", findings("none")),  # nothing ready, and asked for a photo
     ]:
         confirm(claims, store, claim_id)
         asyncio.run(fill_checklist(claim_id, store, Reader(seen)))
     confirm(claims, store, "CS-2026-00436")  # filed, not checked, and nothing asked
-    decide(client, "CS-2026-00445", "repair", "send_back", reason="Made up.")
+    decide(client, "CS-2026-00446", "repair", "send_back", reason="Made up.")
     decide(client, "CS-2026-00432", "limit", "approve", 290000)
     at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     store.save_case(policyholder.request(store.case("CS-2026-00441"), at, "Send a made-up photo.", "a photo"))
@@ -339,7 +339,7 @@ def test_each_claim_is_in_at_most_one_of_the_four_counts(stormed):
     counts = {case_id: line["count"] for case_id, line in listed(client).items()}
 
     assert [counts[case_id] for case_id in (
-        "CS-2026-00438", "CS-2026-00445", "CS-2026-00432", "CS-2026-00441", "CS-2026-00436", NOT_REACHED,
+        "CS-2026-00438", "CS-2026-00446", "CS-2026-00432", "CS-2026-00441", "CS-2026-00436", NOT_REACHED,
     )] == ["ready", "sent_back", "decided", "waiting_on_policyholder", None, "waiting_on_policyholder"]
 
 

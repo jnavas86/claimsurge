@@ -42,10 +42,23 @@ On December 27, 2026, on one computer with the real agent, before task 12a was m
 | Model cost | $0.0098 |
 | Queue | 11 claims ready to decide, 8 not ready yet |
 
+## With the roof rule (task 23b)
+
+Three more runs on December 28, 2026, after the roof rule ([the checklist write-up](checklist-benchmark.md#the-roof-rule-and-the-key-changed-again-task-23b)). **The answer key was changed after seeing results:** CS-2026-00445 and 00447 are now expected to be evidence "Incomplete" with nothing ready to decide, because their estimates charge for far more roof than their homes have. "Before" is the result above, against the old key.
+
+| | Before: run 1 | Run 2 | Run 3 | After: run 1 | Run 2 | Run 3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Both labels** | **18** | **19** | **19** | **19** | **18** | **19** |
+| Urgency label | 19 | 20 | 20 | 20 | 19 | 20 |
+| Evidence label | 19 | 19 | 19 | 19 | 19 | 19 |
+| What's ready to decide | 19 | 19 | 19 | 19 | 19 | 19 |
+
+After, CS-2026-00438 missed in all three runs (the gutter), and CS-2026-00433's urgency in run 2 (read as "major"). Every run still has at least 18 of 20.
+
 ## Run it again
 
 ```powershell
 .venv\Scripts\python.exe -m tests.model.score_checklist --runs 3 --out docs\evaluation\labels-results.json
 ```
 
-About $0.03. The three runs are in [`labels-results.json`](labels-results.json).
+About $0.03. The three latest runs are in [`labels-results.json`](labels-results.json), and the runs before the roof rule in that file as it was at commit `a4d11b4`.

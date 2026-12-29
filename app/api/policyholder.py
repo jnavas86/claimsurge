@@ -46,10 +46,10 @@ def _view(request: Request, case: dict) -> dict:
     }
     sent = [photo["name"] for photo in (case.get("answer") or {}).get("photos", [])]
     wanted = policyholder.open_request(case)
-    # What links a message to an SIU review stays with the insurer. A request made for one, such as a second estimate,
-    # isn't answered with photos.
+    # What links a message to an SIU review stays with the insurer. A request for an estimate isn't answered with
+    # photos.
     messages = [{key: value for key, value in message.items() if key != "siu_review"} for message in case["messages"]]
-    if wanted and "siu_review" in wanted:
+    if wanted and ("siu_review" in wanted or "estimate_request" in wanted):
         wanted = None
     return {
         "case_id": case["case_id"],
