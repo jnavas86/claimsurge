@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 from agent_framework.foundry import FoundryAgent
+from azure.core.exceptions import HttpResponseError
 from azure.identity import AzureDeveloperCliCredential
 from openai.types.responses import Response
 
@@ -377,6 +378,37 @@ def test_the_framework_runs_the_coordinators_tools_and_logs_each_choice_with_its
     # With nothing kept there, each call sends back the reasoning and the results so far.
     assert [item["type"] for item in service.requests[1]["input"]][1:] == [
         "reasoning", "function_call", "function_call_output"]
+
+
+def refused(status):
+    error = HttpResponseError(message="Refused.")
+    error.status_code = status
+    return error
+
+
+def test_setup_waits_while_its_new_permission_to_use_foundry_has_not_arrived():
+    answers, waits = [refused(401), refused(403), "published"], []
+
+    def call():
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    assert publish.when_permitted(call, sleep=waits.append) == "published"
+    assert waits == [30, 30]
+
+
+@pytest.mark.parametrize("status, expected_waits", [(500, 0), (403, publish.PERMISSION_WAITS)])
+def test_setup_gives_up_on_other_errors_and_on_permission_that_never_arrives(status, expected_waits):
+    waits = []
+
+    def call():
+        raise refused(status)
+
+    with pytest.raises(HttpResponseError):
+        publish.when_permitted(call, sleep=waits.append)
+    assert len(waits) == expected_waits
 
 
 # No agent, old or new, has a tool that approves, denies, reduces or pays.

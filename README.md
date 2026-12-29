@@ -114,7 +114,156 @@ The solution works on top of the insurer's existing claims system through one co
 
 **Opening the hosted demo:** the first load can take up to a minute while the app wakes up. After that it is fast.
 
-<!-- The hosted link, then how to deploy your own. Added at task 19. -->
+<!-- The hosted link. Added at task 19. -->
+
+### Deploy your own copy
+
+This puts your own copy in your Azure subscription: a web app, a model, a database and sign-in. It shares nothing with the hosted demo.
+
+**What you need**
+
+- **A paid or enterprise Azure subscription.** A free trial, Azure for Students, Visual Studio monthly credits or Azure Pass can't run it, because they get [no quota](https://learn.microsoft.com/azure/foundry/openai/quotas-limits) for the model, `gpt-6-luna`.
+- **The Owner role on that subscription.** Setup creates a resource group and gives permissions inside it.
+- **Cloud Application Administrator or higher in the subscription's Microsoft Entra tenant.** Setup registers the sign-in app and [approves it for everyone](https://learn.microsoft.com/entra/identity/enterprise-apps/grant-admin-consent). In a tenant you made yourself, you are the Global Administrator, which is enough.
+- **A Windows computer** with these tools. Each line installs one; then close PowerShell and open it again.
+
+```powershell
+winget install --id Git.Git
+winget install --id Microsoft.PowerShell   # PowerShell 7. Setup needs it, and Windows comes with an older one
+winget install --id Microsoft.Azd          # Azure Developer CLI
+winget install --id Microsoft.AzureCLI
+winget install --id Python.Python.3.12
+winget install --id OpenJS.NodeJS.LTS
+```
+
+**Set it up**
+
+1. Get the code and sign in. The two Azure tools keep separate sign-ins, so sign in to both, with the same account. The Azure portal shows your tenant ID and subscription ID.
+
+   ```powershell
+   git clone https://github.com/jnavas86/claimsurge.git
+   cd claimsurge
+   azd auth login --tenant-id <tenant-id>
+   az login --tenant <tenant-id>
+   az account set --subscription <subscription-id>
+   ```
+
+2. Name your copy and choose the region. Use `westus3` (West US 3): it is the only region this was tested in.
+
+   ```powershell
+   azd env new claimsurge --subscription <subscription-id> --location westus3
+   ```
+
+3. Change any [settings](#settings) you need, then set everything up:
+
+   ```powershell
+   azd up
+   ```
+
+   It asks for `budgetAlertEmail`, the address that gets cost warnings. The budget is $50 a month on your copy's resource group. It sends email at 50% and 80% spent and when the forecast passes 100%. **It warns and doesn't stop spending.** The address stays on your computer, in `.azure\`, which is never committed.
+
+   On a first run you may see "Waiting for permission to use Foundry to arrive". That is normal: [new permissions can take 10 minutes](https://learn.microsoft.com/azure/role-based-access-control/troubleshooting#azure-role-assignments) to apply.
+
+4. Check the setup, then open the app. The check makes three small model calls (about $0.001).
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\check-azure.ps1
+   azd env get-value WEB_APP_URL
+   ```
+
+   Open that address and sign in with the same account. If the database checks fail, see [the fix below](#if-your-subscription-closes-the-database).
+
+#### Settings
+
+Set one with `azd env set <setting> <value>`, before `azd up`, or later followed by `azd provision`.
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `APP_SERVICE_PLAN_SKU` | `B1` is a paid plan that stays awake, about $12.40 a month. `F1` is free, sleeps after 20 quiet minutes and has [daily limits](#limits-of-this-demo) | `F1` |
+| `USE_NETWORK_SECURITY_PERIMETER` | `true` when a policy [closes the database](#if-your-subscription-closes-the-database) | `false` |
+| `USE_KEEP_AWAKE_CHECK` | `true` [keeps a free app awake](#limits-of-this-demo), about $4.46 a month | `false` |
+| `CLAIMSURGE_MODEL_CAPACITY` | The model's rate limit, in thousands of tokens a minute, when your quota is lower | `150` |
+| `CLAIMSURGE_RESOURCE_GROUP` | The resource group's name. Choose it before the first `azd up` | `rg-claimsurge` |
+| `USE_IMAGE_MODEL` | `true` adds the image model that made the pictures. The app never calls it | `false` |
+
+#### If your subscription closes the database
+
+Some subscriptions have a policy that switches a database's public network access off. The app then can't reach its data, and `check-azure.ps1` fails its database checks. This shows whether that happened (`Disabled` means it did):
+
+```powershell
+az cosmosdb list --resource-group rg-claimsurge --query "[0].publicNetworkAccess" --output tsv
+```
+
+The fix puts the database in a [network security perimeter](https://learn.microsoft.com/azure/cosmos-db/how-to-configure-nsp), a preview feature. Run these, then press **Reset demo** in the app, which loads the sample policies:
+
+```powershell
+azd env set USE_NETWORK_SECURITY_PERIMETER true
+azd provision
+```
+
+Your own computer is then shut out of the database unless you add its public address: `azd env set CLAIMSURGE_ALLOWED_IP <address>`, then `azd provision`.
+
+#### Other problems
+
+| You see | Do this |
+| --- | --- |
+| A quota error for the model | Lower `CLAIMSURGE_MODEL_CAPACITY`. `az cognitiveservices usage list --location westus3 --output table` shows what is used |
+| A quota error for the web app's plan | Set `APP_SERVICE_PLAN_SKU` to `B1`, or choose another region |
+| A permissions error while creating the sign-in app | You need the Entra role above |
+| An error about a deleted AI resource, after removing an earlier copy | Purge it (see [Remove it](#remove-it)) |
+| "Another object with the same value for property uniqueName already exists" | [Delete the old app registration permanently](#remove-it) |
+| The agents fail in the first minutes after setup | Wait 10 minutes and try again |
+
+#### Run the demo
+
+Everything is made up. The button at the top right shows who you are acting as; switch there.
+
+1. As **Renee Okafor**, the supervisor, press **Load the storm**. A case opens for each home in its path. **Play the sample answers** then fills the adjuster's queue, marked as simulated (about a minute and a half, about $0.01).
+2. As **Lucia Ibarra**, a policyholder, read the message, say the home is damaged, answer whether you can live there, add a photo and press **File my claim**. The agents start. When they ask for more photos, send them.
+3. As **Dana Whitfield**, the desk adjuster, open her claim. Look at the checklist, the evidence and the claim history, ask the assistant a question, then approve.
+4. Follow **Open the claims system** to see the claim, the decision and the payment request.
+5. End the address with `#CS-2026-01001`, a claim that isn't Dana's: it is refused, and logged.
+6. Open **Results** for adjuster minutes, cost per claim and the projection.
+
+**Reset demo** starts over.
+
+#### How your copy differs from the hosted demo
+
+- **Only you can sign in** until you invite someone: `powershell -ExecutionPolicy Bypass -File .\scripts\invite-user.ps1 -Email someone@example.com`. They get an email, which may land in junk mail. Your tenant's Global Administrators can always get in. A personal account that isn't in your tenant can't.
+- **No network perimeter and no keep-awake test** unless you turn them on. On the free plan, the first visit after 20 quiet minutes takes about a minute.
+- **No image model.** The pictures are already in the repository.
+- **Your own database and agents,** with the same made-up data. The agents' wording, and now and then a reading, differs from run to run.
+
+#### Cost
+
+At the default settings no part has a monthly fee: the web app is free, and the database and the model are paid by use. A whole demo run costs a few cents of model use, and the app stops its agents at $0.50 a day. The B1 plan and the keep-awake test cost what the table says.
+
+#### Remove it
+
+Run these from the folder you set it up in.
+
+```powershell
+# Note these first: removing the copy forgets them.
+$appId = azd env get-value SIGN_IN_CLIENT_ID
+$group = azd env get-value AZURE_RESOURCE_GROUP
+$ai = azd env get-value FOUNDRY_ACCOUNT_NAME
+
+# 1. Delete the resource group. It lists what it will delete and asks first.
+azd down --purge
+
+# 2. The sign-in app is registered in Microsoft Entra, outside the resource group.
+#    Delete it, then delete it permanently, or a later setup fails on its name.
+az ad app delete --id $appId
+$old = az rest --method get --url "https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application?`$filter=appId eq '$appId'" --query "value[0].id" --output tsv
+az rest --method delete --url "https://graph.microsoft.com/v1.0/directory/deletedItems/$old"
+
+# 3. Azure keeps a deleted AI resource, and its model quota, for 48 hours unless it is purged.
+az cognitiveservices account list-deleted --query "[].name" --output tsv
+```
+
+If step 3 lists your AI resource, purge it: `az cognitiveservices account purge --location westus3 --resource-group $group --name $ai`.
+
+People you invited stay in your tenant; delete them in Microsoft Entra if you don't need them. Azure keeps a record of each setup run under the subscription's **Deployments**, at no cost.
 
 ### Run it on your own machine
 
@@ -159,9 +308,9 @@ The hosted copy runs on Azure's free web hosting plan, and its database is reach
 - **Model use is capped at $0.50 a day**, about 20 runs of the whole demo. An Azure budget only sends alerts, so the app keeps this limit itself: at it, the agents stop until midnight UTC and every screen says why. `CLAIMSURGE_DAILY_MODEL_LIMIT_USD` sets another limit.
 - **The adjuster's assistant can be wrong.** For example, on test question 6, "Is the home livable according to the policyholder?" (CS-2026-00435), it answered that the records don't say, although the policyholder had answered that the home can't be lived in: it read only their statement, not their answer. Check what it says against the linked source. It handled 29 of the 30 test questions by their pass conditions and 27 on a strict reading ([every miss](docs/evaluation/assistant-questions.md)).
 
-Deploying into a subscription without those rules: `azd env set APP_SERVICE_PLAN_SKU B1` gives a paid plan that stays awake, and the preview feature stays off unless you set `USE_NETWORK_SECURITY_PERIMETER` to `true`.
+A copy you deploy gets the same free plan and limits unless you choose B1, and no preview feature unless you turn it on ([settings](#settings)).
 
-**Keeping a free app awake** is off unless you turn it on. `azd env set USE_KEEP_AWAKE_CHECK true` before `azd up` adds an Application Insights [availability test](https://learn.microsoft.com/azure/azure-monitor/app/availability) that visits the app every 5 minutes from one location, with the Log Analytics workspace that keeps its results. It expects the redirect to sign-in, so sign-in stays as it is, and it costs about $4.46 a month ($0.0005 a visit). In a test, visits every 5 minutes without signing in kept the app awake for 150 minutes, and used about 0.2 MB of the free plan's 165 MB a day and 5 of its 60 processor-minutes. To stop paying, set the switch back to `false` and delete the test, since setup never deletes anything: `az resource delete --resource-group rg-claimsurge --resource-type Microsoft.Insights/webtests --name <its name>`.
+**Keeping a free app awake** is off unless you turn it on. `azd env set USE_KEEP_AWAKE_CHECK true` before `azd up` adds an Application Insights [availability test](https://learn.microsoft.com/azure/azure-monitor/app/availability) that visits the app every 5 minutes from one location, with the Log Analytics workspace that keeps its results. It expects the redirect to sign-in, so sign-in stays as it is, and it costs about $4.46 a month ($0.0005 a visit). In a test, visits every 5 minutes without signing in kept the app awake for 150 minutes, and used about 0.2 MB of the free plan's 165 MB a day and 5 of its 60 processor-minutes. To stop paying, set the switch back to `false` and delete the test, since setup never deletes anything: `az resource delete --resource-group rg-claimsurge --resource-type Microsoft.Insights/webtests --name <its name>`. This prints its name: `az resource list --resource-group rg-claimsurge --resource-type Microsoft.Insights/webtests --query "[].name" --output tsv`.
 
 A production system would differ: see [the production architecture](docs/architecture/production.md).
 
