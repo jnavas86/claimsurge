@@ -18,6 +18,7 @@ from app.api import assistant, cases, claims_system, demo, policyholder
 from app.api import decisions
 from app.api import results, reviews
 from app.connector import ClaimsSystem, connect, in_memory
+from app.decisions import home_approval
 from app.settings import local_mode
 from app.store import working_store
 from app.store.working_store import WorkingStore
@@ -55,7 +56,7 @@ def create_app(
     app.state.claims = claims
     app.state.store = store
     app.state.now = now
-    app.state.work = Work(now)
+    app.state.work = Work(now, claims and (lambda case_id: home_approval(claims.claim(case_id)) is not None))
     app.state.control = demo_answers.Control(app.state.work)
     limit = float(os.environ.get(model_use.SETTING) or model_use.DAILY_LIMIT_USD)
     app.state.model_use = model_use.ModelUse(store, now, limit)

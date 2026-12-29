@@ -131,7 +131,7 @@ function Finding({ review }: { review: Review }) {
           ? `The comparison agent asked for this review: ${review.reason}`
           : review.judged
             ? 'The comparison agent asked for this review.'
-            : 'The comparison agent gave no answer, so a person looks.'}
+            : 'There’s no judgment from the comparison agent, so a person looks.'}
       </p>
     </section>
   );
@@ -171,9 +171,10 @@ function Claims({ review }: { review: Review }) {
             </p>
             <p className={styles.small}>
               Estimate {money(claim.total)}, signed {day(claim.signed_date)}.{' '}
-              {claim.second_estimate
-                ? `A second estimate was asked for${claim.second_estimate.sent ? '' : ', in a message not really sent'}.`
-                : 'No second estimate asked for yet.'}
+              {claim.held &&
+                (claim.second_estimate
+                  ? `A second estimate was asked for${claim.second_estimate.sent ? '' : ', in a message not really sent'}.`
+                  : 'No second estimate asked for yet.')}
             </p>
           </li>
         ))}
@@ -184,6 +185,7 @@ function Claims({ review }: { review: Review }) {
 
 function standing(review: Review, claim: ReviewClaim) {
   if (claim.approved) return `Repair approved ${floridaDay(claim.approved.at)}, ${money(claim.approved.amount)}`;
+  if (!claim.held) return 'Covered by an earlier review';
   if (review.status === 'open') return 'Repair on hold';
   return review.status === 'confirmed' ? 'Repair to be decided from other evidence' : 'Hold lifted';
 }

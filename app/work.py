@@ -23,10 +23,12 @@ def _utc_now() -> datetime:
 
 
 class Work:
-    """The runs under way in this app. `now` is the app's clock, for a review's due date."""
+    """The runs under way in this app. `now` is the app's clock, for a review's due date, and `approved_already` says
+    whether a claim's repair is approved, which a review leaves alone."""
 
-    def __init__(self, now: Callable[[], datetime] = _utc_now):
-        self.now = now
+    def __init__(self, now: Callable[[], datetime] = _utc_now,
+                 approved_already: Callable[[str], bool] | None = None):
+        self.now, self.approved_already = now, approved_already
         self._locks: dict[str, asyncio.Lock] = {}
         self._runs: dict[asyncio.Task, str] = {}  # each run with its case
         self._comparing = asyncio.Lock()  # so two claims worked side by side can't open two reviews
@@ -86,6 +88,6 @@ class Work:
     async def _compare(self, case_id: str, store: WorkingStore, team) -> None:
         async with self._comparing:
             try:
-                await siu_review.compare(case_id, store, team, self.now)
+                await siu_review.compare(case_id, store, team, self.now, self.approved_already)
             except Exception:  # logged: the claim goes on as it was
                 log.exception("Comparing %s with other claims failed.", case_id)

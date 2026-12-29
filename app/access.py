@@ -53,8 +53,8 @@ def refusal(case: dict, who: dict | None, now: datetime, via: str = "case") -> s
         return None  # their own pictures and phone view
     if via == "phone":
         return f"The phone view of {case_id} is only for its policyholder."
-    if via == "evidence" and who["id"] == "siu" and case.get("siu_review"):
-        return None  # the pictures of a claim under SIU review, and nothing else of it
+    if via == "evidence" and who["id"] == "siu" and (case.get("siu_review") or case.get("siu_linked")):
+        return None  # the pictures of a claim linked to an SIU review, and nothing else of it
     until = assigned_until(case, who)
     if until is None:
         return f"{case_id} isn’t assigned to {who['name']}, so it can’t be opened."

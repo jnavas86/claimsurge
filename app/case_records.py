@@ -102,7 +102,8 @@ def now_doing(case: dict) -> dict | None:
     log = [entry for entry in case.get("agent_log", [])
            if not (entry["agent"] == "adjuster_assistant" and entry.get("action") in ("answer", "refuse"))]
     last = (log[-1]["agent"], log[-1].get("action")) if log else None
-    if last in (("coordinator", "stop"), ("rules", "stop"), ("rules", "wait_for_reply"), ("comparison", "no_review")):
+    if last in (("coordinator", "stop"), ("rules", "stop"), ("rules", "wait_for_reply"), ("comparison", "no_review"),
+                ("rules", "link_review")):
         return None
     if last == ("rules", "compare_estimates"):
         return {"who": AGENTS["comparison"], "what": "Comparing the estimate with other claims’ estimates…"}

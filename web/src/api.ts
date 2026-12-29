@@ -256,6 +256,7 @@ export type ReviewClaim = {
   photos: { name: string; label: string; url: string }[];
   approved: { amount: number; by: string; at: string } | null; // its repair or limit, approved before
   second_estimate: { at: string; sent: boolean } | null;
+  held: boolean; // false for one an earlier review covered, or approved before this one
 };
 export type Review = {
   id: string;
@@ -266,7 +267,7 @@ export type Review = {
   escalated_at: string | null;
   evidence: string;
   reason: string; // the comparison agent's, or "" when it gave none that could be shown
-  judged: boolean; // false when the agent gave no answer
+  judged: boolean; // false when no judgment came back from the agent
   notes: { at: string; by: string; text: string }[];
   outcome: { at: string; by: string; reason: string } | null;
   claims: ReviewClaim[];

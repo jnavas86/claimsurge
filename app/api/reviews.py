@@ -10,7 +10,7 @@ from app import access, case_records, decisions, estimate_match, siu_review
 from app.api.cases import acting_as, picture_links, working_store
 from app.api.claims_system import claims_system
 from app.claim_file import claim_documents
-from app.connector import APPROVED, ClaimsSystem
+from app.connector import ClaimsSystem
 from app.store.working_store import WorkingStore
 
 router = APIRouter()
@@ -45,7 +45,7 @@ def reviews(
     records = {claim["claim_id"]: claim for claim in claims.claims()}
     shown = [_for_the_investigator(review, store, records) for review in every]
     for review in every:
-        for case_id in review["claims"]:
+        for case_id in review["matched"]:
             access.record(store, case_id, who, now, None)
     return shown
 
@@ -89,7 +89,8 @@ def _for_the_supervisor(review: dict) -> dict:
     outcome = review["outcome"]
     return {
         **{key: review[key] for key in
-           ("id", "contractor", "status", "claims", "evidence", "opened_at", "due_at", "escalated_at")},
+           ("id", "contractor", "status", "evidence", "opened_at", "due_at", "escalated_at")},
+        "claims": review["matched"],  # every linked claim, as the evidence sentence counts them
         "finding": outcome["reason"] if review["status"] == "confirmed" else None,
         "decided_at": outcome and outcome["at"],
         "decided_by": outcome and outcome["by"],
@@ -97,10 +98,11 @@ def _for_the_supervisor(review: dict) -> dict:
 
 
 def _for_the_investigator(review: dict, store: WorkingStore, records: dict) -> dict:
-    cases = [case for case_id in review["claims"] if (case := store.case(case_id))]
+    cases = [case for case_id in review["matched"] if (case := store.case(case_id))]
     return {
-        **{key: value for key, value in review.items() if key not in ("case_id", "type", "claims")},
-        "claims": [_claim(case, review, records.get(case["case_id"])) for case in cases],
+        **{key: value for key, value in review.items() if key not in ("case_id", "type", "claims", "matched")},
+        "claims": [{**_claim(case, review, records.get(case["case_id"])), "held": case["case_id"] in review["claims"]}
+                   for case in cases],
     }
 
 
@@ -108,8 +110,7 @@ def _claim(case: dict, review: dict, record: dict | None) -> dict:
     """One linked claim, with the evidence behind the review."""
     estimate = estimate_match.estimate_of(case)
     facts = estimate_match.facts(case)
-    approved = next((d for d in (record or {}).get("decisions", [])
-                     if d["kind"] in decisions.THE_HOME and d["outcome"] == APPROVED), None)
+    approved = decisions.home_approval(record)
     asked = next((m for m in reversed(case.get("messages", [])) if m.get("siu_review") == review["id"]), None)
     return {
         "case_id": case["case_id"],

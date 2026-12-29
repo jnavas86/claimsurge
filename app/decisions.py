@@ -25,6 +25,12 @@ class NotAllowed(Exception):
         self.status = status
 
 
+def home_approval(record: dict | None) -> dict | None:
+    """The approval of the claim's repair, or of its limit, in the claims system's record of it."""
+    return next((decision for decision in (record or {}).get("decisions", [])
+                 if decision["kind"] in THE_HOME and decision["outcome"] == APPROVED), None)
+
+
 def proposed(case: dict) -> list[dict]:
     """What the claim's checklist puts up for a decision, the fast payment first."""
     result = case.get("checklist") or {}

@@ -10,7 +10,7 @@ from datetime import timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from app import estimate_match, hold, sample_data, siu_review
+from app import estimate_match, hold, model_use, policyholder, sample_data, siu_review
 from app.agents import team
 from app.agents.fraud import Judged, Judgment
 from app.api.cases import agent_team
@@ -363,9 +363,89 @@ def test_an_approval_made_before_the_second_match_stands(demo):
 
     review = flagged(demo)
 
-    assert review["claims"] == RING and states(client, STANDARD) == {"repair": "approved"}
+    # Linked for the investigator, and nothing on the claim is held, asked for or said to be on hold.
+    assert review["claims"] == RING[1:] and review["matched"] == RING
+    found = view(client, STANDARD)
+    assert states(client, STANDARD) == {"repair": "approved"}
+    assert not [line for line in condition(found)["evidence"] if line["source"] == hold.SOURCE]
+    assert not [m for m in store.case(STANDARD)["messages"] if "siu_review" in m]
+    assert not [step for step in found["steps"] if "on hold" in step["what"]]
+    assert any("that approval stands" in step["what"] for step in found["steps"])
     [first, *_] = client.get("/api/reviews", headers=VICTOR).json()[0]["claims"]
-    assert first["approved"]["amount"] == repair
+    assert first["held"] is False and first["approved"]["amount"] == repair
+    assert client.get(first["pictures"][0]["url"] + "&width=344", headers=VICTOR).status_code == 200
+
+
+def test_at_the_days_limit_no_agent_is_asked_and_the_match_alone_opens_the_review(demo):
+    client, claims, store, crew, clock = demo
+    for claim_id in RING[:2]:
+        confirm(claims, store, claim_id)
+
+    async def at_the_limit():
+        model_use.current.set(model_use.ModelUse(store, clock, limit_usd=0))
+        await siu_review.compare(RING[1], store, crew, clock)
+
+    asyncio.run(at_the_limit())
+
+    [review] = store.reviews()
+    assert review["claims"] == RING[:2] and review["judged"] is False
+    assert crew.fraud.calls == [] and crew.assistant.asked == []
+    case = store.case(RING[1])
+    assert case["messages"][-1]["paragraphs"][1] == siu_review.MESSAGE
+    [held] = [step["reason"] for step in case["agent_log"] if step["action"] == "hold_estimate"]
+    assert held.startswith("Today’s limit on model use is reached, so the comparison agent wasn’t asked")
+
+
+def test_a_review_closed_while_the_messages_are_written_sends_none(demo):
+    client, _, store, crew, clock = demo
+
+    class ClosedMeanwhile(Assistant):
+        async def write(self, what, case):
+            for review in store.reviews():
+                if review["status"] == "open":
+                    siu_review.close_review(store, review["id"], "Victor Lam", "cleared", "Made up.", clock.now)
+            return await super().write(what, case)
+
+    crew.assistant = ClosedMeanwhile()
+    client.headers.update(RENEE)
+    run_control(client)
+    client.headers.update(DANA)
+
+    assert not [m for case_id in RING for m in store.case(case_id)["messages"] if "siu_review" in m]
+    assert states(client, STANDARD) == {"repair": "waiting"}
+
+
+def test_a_match_after_a_cleared_review_gets_its_own_which_counts_every_match(demo):
+    client, claims, store, _, clock = demo
+    for claim_id in RING[:2]:
+        confirm(claims, store, claim_id)
+    asyncio.run(siu_review.compare(RING[1], store, demo[3], clock))
+    [first] = store.reviews()
+    assert close(client, first, "cleared").status_code == 204
+
+    confirm(claims, store, RING[2])
+    asyncio.run(siu_review.compare(RING[2], store, demo[3], clock))
+
+    second = next(review for review in store.reviews() if review["status"] == "open")
+    assert second["claims"] == [RING[2]]
+    assert second["evidence"].startswith("Three estimates from one contractor match line by line")
+    shown = client.get("/api/reviews", headers=VICTOR).json()[0]
+    assert [(claim["case_id"], claim["held"]) for claim in shown["claims"]] == [
+        (RING[0], False), (RING[1], False), (RING[2], True)]
+
+
+def test_a_policyholders_phone_carries_no_review_and_offers_no_photos_for_one(demo):
+    client, claims, store, _, clock = demo
+    confirm(claims, store, "CS-2026-00417")  # no sample claim with a phone is flagged, so a made-up request
+    case = policyholder.request(store.case("CS-2026-00417"), clock.now.isoformat(), siu_review.MESSAGE,
+                                asks_for=siu_review.ASKS_FOR)
+    case["messages"][-1]["siu_review"] = "review-made-up"
+    store.save_case(case)
+
+    phone = client.get("/api/policyholder", headers=acting_as("policyholder")).json()["case"]
+
+    assert phone["request"] is None and "review-made-up" not in json.dumps(phone)
+    assert phone["messages"][-1]["paragraphs"][1] == siu_review.MESSAGE
 
 
 def test_reset_clears_the_review(demo):
