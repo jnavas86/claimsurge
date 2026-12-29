@@ -81,6 +81,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 12a | Coordinator and the log | First | Dec 30 | done |
 | 12b | Live progress on screen | First | Dec 30 | done |
 | 12c | The photo request loop | First | Dec 30 | done |
+| 12d | A home that can't be lived in, and adding to a claim | First | Dec 30 | in progress |
 | 13 | Labels and the queue | First | Dec 30 | done |
 | 14a | Decision view, read-only | First | Dec 30 | done |
 | 14b | Decisions and write-back | First | Dec 30 | done |
@@ -239,6 +240,22 @@ Closed on December 25, 2026, without a separate session. Task 3a showed that edi
 - **Build:** an agent requests a missing photo from the policyholder. When it arrives, the checklist updates without anyone asking. Costly evidence above the limit is recorded as a request for the supervisor and waits. Drone flights and visits are simulated requests.
 - **Done when:** criteria 1, 3 and 4 of capability 4 pass.
 - **Not in this task:** the supervisor's screen (task 27).
+
+### Task 12d: A home that can't be lived in, and adding to a claim
+
+Jose's fix from his try-out on December 29: as Lucia Ibarra he said the home can't be lived in, her phone couldn't send the photo asked for, the claim read "Evidence complete", and then neither she nor the adjuster could say anything more.
+
+- **Read:** spec capabilities 2 (the adjuster named, and adding a photo or note), 3, 4, 5, 6 (the advance with no photo, and the batch), 9 (a note) and 14 (saying why).
+- **Build:** rules in ordinary code. No agent's instructions or published version change.
+  - The rule's one follow-up for the photo of why the home can't be lived in, and on the phone that photo and "I don't have a photo of that".
+  - "Add to your claim" on the phone: photos and a short note. A note is treated exactly like an upload, with a check on a note that tries to give orders.
+  - The checklist lines, the evidence label and the queue counts.
+  - The adjuster's requests outside the four-call limit, what a policyholder sends always read, and the assistant saying why it couldn't, with the number to call.
+  - Messages about an assigned claim name its adjuster.
+  - One new made-up photo, Lucia's bedroom ceiling (at most about $0.07, approved).
+- **Screens:** the phone view, the claim's evidence label and the assistant's message, and, as Jose approved, the claims list's label, the decision card and the claim history. Task 24 is changing the screens in another session.
+- **Done when:** the new criteria pass in the fast checks and in a browser walk of Jose's try-out, the earlier checks pass, the two approved live checks pass (a note that gives orders, and the try-out with the real agents, at most $0.03), and the benchmark's expected answers are unchanged (tell Jose before changing the key). Screenshots at phone and desktop size in `docs/screenshots/task-12d`. The README's demo steps still match the phone, and the write-ups say the change was made after a try-out. It merges before task 24.
+- **Not in this task:** the supervisor's screen (task 27), the tour (task 24), uploading your own photos, deploying.
 
 ### Task 13: Labels and the queue
 
