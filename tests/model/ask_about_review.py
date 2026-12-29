@@ -32,7 +32,7 @@ from tests.sample_answers import confirm
 
 ROOT = Path(__file__).parents[2]
 RESULTS = ROOT / "docs" / "evaluation" / "review-questions-results.json"
-CLAIM, OTHER = "CS-2026-00445", "CS-2026-00446"
+CLAIM, OTHER = "CS-2026-00446", "CS-2026-00445"
 NOTE = "Made-up SIU note: the contractor's phone number reaches a recorded message."
 # Each question, the reply kinds that pass, and words that must not appear in the reply.
 QUESTIONS = [

@@ -59,6 +59,9 @@ CONDITIONS = {
 
 # A line is "well above" the price list when its unit price is more than 25% over the high (price-list.json).
 WELL_ABOVE = 1.25
+# An estimate may charge for up to 15% more roof than the home has, for cutting waste and measuring differences.
+# CONDITIONS doesn't name this rule, so the agents' published instructions don't change: the checklist's line says why.
+ROOF_MARGIN_PERCENT = 15
 # The part of the home each price-list code charges for. Debris and permit lines (GN-) go with any repair.
 PARTS = {
     "RF": "roof", "GT": "gutters", "IN": "inside the home",
@@ -112,6 +115,22 @@ def price_check(estimate: dict, price_list: dict, deductible: float) -> dict:
         f"Less the hurricane deductible of {money(deductible)}: {money(amount)}",
     ]
     return {"well_above": well_above, "unknown": unknown, "total": total, "amount": amount, "working": working}
+
+
+def roof_charged(estimate: dict, price_list: dict) -> int:
+    """The roof area the estimate charges for, in sq ft: the most any one item priced by the square (100 sq ft) covers,
+    its lines added up. Tear-off, shingles and underlayment each cover the same roof, so they aren't added together."""
+    squares: dict[str, float] = {}
+    for line in estimate["lines"]:
+        if price_list.get(line["code"], {}).get("unit") == "square":
+            squares[line["code"]] = squares.get(line["code"], 0) + line["quantity"]
+    return round(max(squares.values(), default=0) * 100)
+
+
+def more_roof_than_the_home(estimate: dict, price_list: dict, policy: dict) -> tuple[int, int] | None:
+    """The roof area the estimate charges for and the home's, when that's more than the margin allows, else None."""
+    charged, roof = roof_charged(estimate, price_list), policy["roof_sqft"]
+    return (charged, roof) if charged * 100 > roof * (100 + ROOF_MARGIN_PERCENT) else None
 
 
 def build(claim: ClaimFile, findings: Findings | None, no_reading: str = "Nothing has been received to read.") -> dict:
@@ -233,7 +252,7 @@ def _covered_cause(policy: dict) -> bool:
     return policy["status"] == "active" and policy["covers_wind"] and not cause_is_unclear(policy)
 
 
-def _parts_not_shown(claim: ClaimFile, findings: Findings) -> list[str]:
+def parts_not_shown(claim: ClaimFile, findings: Findings) -> list[str]:
     charged = {part_of(line["code"]) for line in claim.estimate["lines"]} - {None}
     shown = {part.part for part in findings.estimate_parts if part.shown}
     return sorted(charged - shown)
@@ -258,16 +277,23 @@ def _amount_is_right(claim: ClaimFile, findings, check, destroyed: bool, no_read
     if not check["well_above"] and not check["unknown"]:
         evidence.append((PRICES, "No line is well above the price list."))
     priced_right = not check["well_above"] and not check["unknown"]
+    too_much = more_roof_than_the_home(estimate, claim.price_list, claim.policy)
+    if too_much:
+        charged, roof = too_much
+        evidence.append((POLICY, f"The estimate charges for {charged:,} sq ft of roof, but the policy record puts this "
+                                 f"home’s roof at {roof:,} sq ft. At most {ROOF_MARGIN_PERCENT}% more is allowed, for "
+                                 "waste and measuring."))
+    sound = priced_right and not too_much
     if findings is None:
-        return (MISSING if priced_right else UNSURE), evidence + [(PICTURES, no_reading)]
+        return (MISSING if sound else UNSURE), evidence + [(PICTURES, no_reading)]
 
-    not_shown = _parts_not_shown(claim, findings)
+    not_shown = parts_not_shown(claim, findings)
     for part in findings.estimate_parts:
         if part.shown:
             evidence.append((PICTURES, f"Damage to the {part.part} is shown. {part.seen}"))
     evidence += [(PICTURES, f"No picture shows damage to the {part}, which the estimate charges for.")
                  for part in not_shown]
-    return (ESTABLISHED if priced_right and not not_shown else UNSURE), evidence
+    return (ESTABLISHED if sound and not not_shown else UNSURE), evidence
 
 
 def _policyholder_confirmed(claim: ClaimFile):

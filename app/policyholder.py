@@ -152,6 +152,12 @@ def open_request(case: dict) -> dict | None:
     return None
 
 
+def estimate_request(case: dict) -> dict | None:
+    """The message that asked for a corrected or second estimate, answered or not, or None. It's asked for once, by
+    the roof rule (app/claim_run.py) or an SIU review (app/siu_review.py), and isn't answered with photos."""
+    return next((message for message in case.get("messages", []) if message.get("estimate_request")), None)
+
+
 def send_photos(store: WorkingStore, case: dict, photos: list[dict]) -> dict:
     """Adds the photos the assistant asked for to the policyholder's answer."""
     at = datetime.now(timezone.utc).isoformat(timespec="seconds")

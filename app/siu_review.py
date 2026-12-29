@@ -1,9 +1,10 @@
 """SIU reviews (capability 8). When a rule finds repair estimates from one contractor that match line by line
 (app/estimate_match.py), the fraud agent judges them (app/agents/fraud.py). If it asks for a review, gives no answer or
 can't be asked at the day's limit on model use, one flag opens listing the linked claims: their repair payments are held
-(app/hold.py) and each policyholder is asked for a second estimate. A claim that matches later joins it without another
-model call. A repair approved before the review stands: that claim is linked, and nothing on it is held. The SIU
-investigator clears or confirms the review, and one still open at its due date is escalated to the supervisor.
+(app/hold.py) and each policyholder is asked for a second estimate, unless one was asked for already (app/claim_run.py).
+A claim that matches later joins it without another model call. A repair approved before the review stands: that claim
+is linked, and nothing on it is held. The SIU investigator clears or confirms the review, and one still open at its due
+date is escalated to the supervisor.
 
 The review record, with the investigator's notes, is kept in the working store apart from the cases. Each held case
 carries only what the adjuster may see. Nothing here approves, denies or pays, and nothing here can reach the claims
@@ -142,10 +143,14 @@ async def _hold(store: WorkingStore, team: "Team", review: dict, runs: dict, mat
 
 async def _ask_for_second_estimates(store: WorkingStore, team: "Team", review: dict, runs: list,
                                     now: Callable[[], datetime]) -> None:
-    """Independent evidence, so each claim keeps moving. The policyholder assistant words the request."""
+    """Independent evidence, so each claim keeps moving. The policyholder assistant words the request. A claim already
+    asked for an estimate, by the roof rule (app/claim_run.py), isn't asked again."""
     asking = []
     for run in runs:
-        if policyholder.open_request(store.case(run.case_id)):
+        case = store.case(run.case_id)
+        if policyholder.estimate_request(case):
+            _link_request(store, review, run, now)
+        elif policyholder.open_request(case):
             run.rule("wait_for_reply", "A message to the policyholder is still unanswered, so no second estimate was "
                                        "asked for.", at=_iso(now()))
         else:
@@ -162,20 +167,36 @@ async def _ask_for_second_estimates(store: WorkingStore, team: "Team", review: d
         if case is None:  # reset while the assistant was writing
             continue
         reply = replies.get(run.case_id)
+        entry = reply and {
+            "agent": "policyholder_assistant", "decided_by": "rule", "action": "write_message", "asked": ASKS_FOR,
+            "reason": "Ask for independent evidence while the SIU reviews.", "siu_review": review["id"],
+            "at": _iso(now()), **reply.log,
+        }
+        if policyholder.estimate_request(case):  # the roof rule asked while the assistant was writing
+            if entry:  # the call was made, so it's logged with its cost
+                run.add({**entry, "came_back": "Not put on the case: an estimate had just been asked for."})
+            _link_request(store, review, run, now)
+            continue
         words = reply.message if reply and reply.message and _for_a_policyholder(reply.message) else MESSAGE
         case = policyholder.request(case, _iso(now()), words, asks_for=ASKS_FOR)
-        case["messages"][-1]["siu_review"] = review["id"]
+        case["messages"][-1].update(siu_review=review["id"], estimate_request=True)
         store.save_case(case)
         marked = " Marked as not really sent." if case["messages"][-1].get("not_sent") else ""
         came_back = f"Message on the case: \"{words}\"{marked}"
-        if reply:
-            run.add({
-                "agent": "policyholder_assistant", "decided_by": "rule", "action": "write_message",
-                "asked": ASKS_FOR, "reason": "Ask for independent evidence while the SIU reviews.",
-                "came_back": came_back, "siu_review": review["id"], "at": _iso(now()), **reply.log,
-            })
+        if entry:
+            run.add({**entry, "came_back": came_back})
         else:
             run.rule("ask_second_estimate", came_back, siu_review=review["id"], at=_iso(now()))
+
+
+def _link_request(store: WorkingStore, review: dict, run, now: Callable[[], datetime]) -> None:
+    """The claim's earlier request for an estimate becomes the review's, so it isn't asked twice and the investigator
+    sees that it was asked."""
+    case = store.case(run.case_id)
+    policyholder.estimate_request(case)["siu_review"] = review["id"]
+    store.save_case(case)
+    run.rule("link_request", "A corrected or second estimate was already asked for, so the SIU review doesn’t ask "
+                             "again.", siu_review=review["id"], at=_iso(now()))
 
 
 def show(store: WorkingStore, review: dict) -> None:
