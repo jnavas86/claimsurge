@@ -28,5 +28,6 @@ def azd_env() -> dict[str, str]:
 env = azd_env()
 project = AIProjectClient(endpoint=env["FOUNDRY_PROJECT_ENDPOINT"], credential=azure_credential(env))
 for agent in AGENTS:
-    version, created = publish.publish(project, agent.NAME, agent.definition(env["FOUNDRY_MODEL"]))
+    version, created = publish.when_permitted(
+        lambda: publish.publish(project, agent.NAME, agent.definition(env["FOUNDRY_MODEL"])))
     print(f"{agent.NAME}: version {version} {'published' if created else 'already matches the code'}")

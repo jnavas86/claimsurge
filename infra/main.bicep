@@ -37,6 +37,9 @@ param modelVersion string = '2026-09-22'
 @description('Model rate limit, in thousands of tokens per minute. 150 lets the demo control work four claims at once.')
 param modelCapacity int = 150
 
+@description('A different model rate limit for this copy, for a subscription with less quota. Empty keeps modelCapacity.')
+param modelCapacityOverride string = ''
+
 @description('Web app plan. F1 is free, with daily limits and no Always On. B1 costs about $12.40 a month and stays on.')
 @allowed(['F1', 'B1'])
 param appServicePlanSku string = 'F1'
@@ -50,11 +53,11 @@ param allowedClientIp string = ''
 @description('"true" adds an availability test that visits the web app every 5 minutes, so a free-plan app doesn\'t fall asleep. About $4.46 a month, so it is off unless you turn it on.')
 param useKeepAwakeCheck string = 'false'
 
-@description('Other model deployments. For the image model, capacity is requests a minute.')
-param extraModels array = [
-  // Makes the made-up pictures (tasks 3a and 6).
-  { name: 'gpt-image-2.5-sunburst', version: '2026-09-08', capacity: 2 }
-]
+@description('"true" also deploys the image model that made the made-up pictures. The app never calls it: the pictures are in the repository.')
+param useImageModel string = 'false'
+
+@description('Other model deployments.')
+param extraModels array = []
 
 var tags = {
   'azd-env-name': environmentName
@@ -63,6 +66,10 @@ var resourceToken = toLower(uniqueString(subscription().id, environmentName, loc
 // Text, because azd passes settings from its environment as text.
 var usePerimeter = toLower(useNetworkSecurityPerimeter) == 'true'
 var useKeepAwake = toLower(useKeepAwakeCheck) == 'true'
+// Makes the made-up pictures (tasks 3a and 6). Its capacity is requests a minute.
+var imageModels = toLower(useImageModel) == 'true'
+  ? [{ name: 'gpt-image-2.5-sunburst', version: '2026-09-08', capacity: 2 }]
+  : []
 
 resource rg 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   name: resourceGroupName
@@ -80,8 +87,8 @@ module foundry './core/ai/foundry.bicep' = {
     tags: tags
     modelName: modelName
     modelVersion: modelVersion
-    modelCapacity: modelCapacity
-    extraModels: extraModels
+    modelCapacity: empty(modelCapacityOverride) ? modelCapacity : int(modelCapacityOverride)
+    extraModels: concat(extraModels, imageModels)
   }
 }
 
@@ -237,6 +244,9 @@ output APP_SERVICE_PLAN_SKU string = appServicePlanSku
 output USE_NETWORK_SECURITY_PERIMETER string = useNetworkSecurityPerimeter
 output CLAIMSURGE_ALLOWED_IP string = allowedClientIp
 output USE_KEEP_AWAKE_CHECK string = useKeepAwakeCheck
+output CLAIMSURGE_RESOURCE_GROUP string = resourceGroupName
+output CLAIMSURGE_MODEL_CAPACITY string = modelCapacityOverride
+output USE_IMAGE_MODEL string = useImageModel
 output WEB_APP_NAME string = web.outputs.name
 output WEB_APP_URL string = web.outputs.uri
 output SIGN_IN_CLIENT_ID string = signIn.outputs.clientId
