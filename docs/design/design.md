@@ -21,7 +21,7 @@ Approved by Jose on December 23, 2026. Every screen follows this file. Use the `
 | Hairline | `#ECECEE` | Lines between rows |
 | Soft | `#F6F6F7` | Panels, secondary buttons, assistant replies |
 | White | `#FFFFFF` | Page background |
-| Blue | `#3B5BFD` | Sources and links only |
+| Blue | `#3B5BFD` | Sources and links only, with one exception: where the guided tour points |
 | Green | `#12A150` | Established, as a dot |
 | Amber | `#F5A524` | Unsure, as a dot |
 | Red | `#E5484D` | Missing or refused, or a deadline in its last 10 days, as a dot |
@@ -32,6 +32,7 @@ Rules:
 - Black is the only fill for a primary action. There is one primary action per screen.
 - Status is a 10 px dot plus a word in gray. Never a colored word, and never color alone.
 - Blue is never used for buttons.
+- There is one deliberate exception to "blue is for sources and links only": blue also marks where the guided tour is pointing (its two rings and the current step's dot), and nothing else (Jose, December 29).
 - No gradients, no shadows, no colored backgrounds other than the urgency chip.
 
 ## Type
@@ -110,13 +111,16 @@ Marks are simple inline line shapes, with no emoji and no product logos. They're
 Task 24. It walks a visitor through the demo run and never decides anything for them.
 
 - From 1,000 px wide, a white side panel 320 px wide at the right, with a 1 px `#ECECEE` line at its left. The page narrows beside it, with 32 px margins. Narrower, a bottom sheet of at most 55% of the screen, with 20 px top corners and a 1 px `#D4D4D8` line, that shrinks to one line.
-- The steps are rows: a 10 px dot, the number and title, and the word "Done" at the right. The dot is a gray outline until the step is done, then green. What to do first has an amber dot.
+- The steps are rows: a 10 px dot, the number and title, and the word "Done" at the right. The dot is a gray outline until the step is done, then green, and blue for the current step, done or not. What to do first has an amber dot.
 - The current step's title is larger, and opens to the role, one button to switch to it when needed, "Do", "Notice" and "Today" with their words, then "Back" and "Next step".
-- Every button in it is secondary, so each screen keeps its one black button. It has no shadow and no motion.
-- **What the step points at** is ringed, so the panel's words have a place on the page. A 3 px ink ring sits 8 px out from it and follows its corners (16 px where it has none), and the rest of the page is dimmed with 5% ink, the most that keeps all text at 4.5 to 1. The panel isn't dimmed.
-  - The page scrolls it into view once, at once, with no animation, so there's nothing to turn off for reduced motion.
-  - Every click goes through the ring and the dim, and both are hidden from screen readers. They go when the tour closes.
-  - The script's "Points at" notes say what each step rings. When another role comes first, it's the panel's button that switches. When something else has to happen first, it's the control that does it, or nothing.
+- Every button in it is secondary, so each screen keeps its one black button. It has no shadow, and no motion but the ring's pulse.
+- **What the step points at** is highlighted, so the panel's words have a place on the page:
+  - A 3 px blue ring 4 px out from it, following its corners (16 px where it has none), and a pale ring around that: 8 px of the same blue at 20%. No shadow.
+  - Everything else is dimmed with 35% ink. What's pointed at and both rings stay at full brightness, so its text keeps its contrast and the blue ring keeps at least 3 to 1 against what it touches: 5.1 to 1 against white and 3.9 against the pale ring (4.7 and 3.6 on a soft panel). The dim has to start outside the pale ring, since over the dim the blue would fall to 1.8 to 1.
+  - While dimmed, gray text elsewhere reads at about 3.4 to 1. That's the one exception to the 4.5 rule, and it ends when the tour closes.
+  - The panel is never dimmed. Every click goes through the rings and the dim, and both are hidden from screen readers. They go when the tour closes.
+  - The page scrolls it into view once, at once. When the ring moves to something new, the pale ring pulses once, gently; with reduced motion it doesn't.
+  - The script's "Points at" notes say what each step rings. When another role comes first, the panel's button that switches is ringed the same way, and the page isn't dimmed, so it can still be read. When something else has to happen first, it's the control that does it, or nothing.
 - Its words are `docs/design/tour-script.md`.
 
 ## States every screen needs
@@ -128,7 +132,7 @@ Task 24. It walks a visitor through the demo run and never decides anything for 
 
 ## Accessibility
 
-- Text contrast is at least 4.5 to 1. The gray and the blue above meet this on white and on soft gray. Do not lighten them.
+- Text contrast is at least 4.5 to 1. The gray and the blue above meet this on white and on soft gray. Do not lighten them. The one exception is the dim around what the guided tour points at.
 - Every control is at least 44 px tall and reachable by keyboard, with a visible focus ring.
 - Use real buttons, links, inputs and labels.
 - Respect the reduced-motion setting: no pulsing or sliding when it is on.

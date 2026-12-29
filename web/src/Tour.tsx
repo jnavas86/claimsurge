@@ -5,6 +5,7 @@ import {
   useState,
   type Dispatch,
   type KeyboardEvent,
+  type ReactNode,
   type Ref,
   type SetStateAction,
 } from 'react';
@@ -14,7 +15,7 @@ import { useLinkStyles } from './links';
 import { useModelLimit } from './modelLimit';
 import { restartDemo } from './ResetDemo';
 import { color, PHONE } from './theme';
-import { Pointer, spotsFor } from './TourPointer';
+import { Pointer, pulse, RINGS, spotsFor } from './TourPointer';
 import { CLOSING, OPENING, STEPS, type Step } from './tourScript';
 import { DOCKED, useMedia, useTourStatus, type TourState } from './useTour';
 
@@ -100,16 +101,20 @@ const useStyles = makeStyles({
   },
   todo: shorthands.border('1px', 'solid', color.outline),
   done: { backgroundColor: color.green },
+  // The current step's dot, in the blue of the rings, so the two read together.
+  currentDot: { backgroundColor: color.blue, ...shorthands.borderStyle('none') },
+  beside: { display: 'inline-block', marginRight: '8px' },
   status: { fontSize: '13px', fontWeight: 400, color: color.gray },
   step: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '12px', padding: '0 0 20px 22px' },
-  // The page's ring, around the one button or link here that a step can point at. The focus ring fits inside it.
+  // The page's rings, around the one button or link here that a step can point at. The focus ring fits in the gap.
   ringed: {
+    ...RINGS,
     display: 'inline-flex',
-    margin: '-4px -8px',
-    padding: '5px',
-    ...shorthands.border('3px', 'solid', color.ink),
+    margin: '0 -7px',
+    padding: '4px',
     ...shorthands.borderRadius('999px'),
   },
+  reach: { paddingTop: '12px' }, // room for the rings around step 11's link
   note: {
     display: 'grid',
     gridTemplateColumns: '10px minmax(0, 1fr)',
@@ -238,6 +243,9 @@ export function Tour({
             </h2>
             {small ? (
               <p className={styles.now}>
+                {current && (
+                  <span className={mergeClasses(styles.dot, styles.currentDot, styles.beside)} aria-hidden="true" />
+                )}
                 {where}
                 {current && status?.steps[at - 1]?.done && <span className={styles.small}> Done</span>}
               </p>
@@ -340,7 +348,10 @@ function StepRow({
           aria-current={current ? 'step' : undefined}
           onClick={() => onGo(number)}
         >
-          <span className={mergeClasses(styles.dot, state?.done ? styles.done : styles.todo)} aria-hidden="true" />
+          <span
+            className={mergeClasses(styles.dot, state?.done ? styles.done : styles.todo, current && styles.currentDot)}
+            aria-hidden="true"
+          />
           <span>
             {number}. {step.title}
           </span>
@@ -351,11 +362,11 @@ function StepRow({
         <div className={styles.step}>
           <span className={styles.small}>{step.role}</span>
           {wanted && (
-            <span className={ringHere ? styles.ringed : undefined} data-tour-ring={ringHere ? 'panel' : undefined}>
+            <Ringed on={ringHere}>
               <Button className={mergeClasses(button.pill, button.secondary)} onClick={() => onSwitch(wanted.id)}>
                 Switch to {wanted.name}, {wanted.role}
               </Button>
-            </span>
+            </Ringed>
           )}
           {!state?.done && state?.hint && (
             <p className={styles.note}>
@@ -369,12 +380,12 @@ function StepRow({
                 <dt className={styles.label}>{part.label}</dt>
                 <dd className={styles.text}>{part.text}</dd>
                 {number === 11 && part.label === 'Do' && unassigned && role.id === 'adjuster' && (
-                  <dd className={styles.text}>
-                    <span className={ringHere ? styles.ringed : undefined} data-tour-ring={ringHere ? 'panel' : undefined}>
+                  <dd className={mergeClasses(styles.text, styles.reach)}>
+                    <Ringed on={ringHere}>
                       <a href={`#${unassigned}`} className={link.source}>
                         Try a claim that isn’t yours →
                       </a>
-                    </span>
+                    </Ringed>
                   </dd>
                 )}
               </div>
@@ -391,6 +402,20 @@ function StepRow({
         </div>
       )}
     </li>
+  );
+}
+
+/** A button or link in the panel, ringed like the page's targets when it's the way to what the step points at. */
+function Ringed({ on, children }: { on: boolean; children: ReactNode }) {
+  const styles = useStyles();
+  const span = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (on) pulse(span.current!);
+  }, [on]);
+  return (
+    <span ref={span} className={on ? styles.ringed : undefined} data-tour-ring={on ? 'panel' : undefined}>
+      {children}
+    </span>
   );
 }
 

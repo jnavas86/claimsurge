@@ -148,14 +148,21 @@ def switch(page, who):
 
 
 def expect_pointed(page, target):
-    """The ring is around what the step points at, in sight and clear of the panel, and a click there still reaches it."""
+    """The blue ring is 4 px out from what the step points at, the dim starts beyond the pale ring, the thing is in
+    sight and clear of the panel, and a click there still reaches it."""
     expect(target).to_be_visible()
     page.wait_for_function("""target => {
-        const ring = document.querySelector('[data-tour-ring=page]'), panel = document.querySelector('#tour');
-        if (!ring || ring.hidden) return false;
-        const box = target.getBoundingClientRect(), around = ring.getBoundingClientRect();
-        if (around.left > box.left - 7 || around.top > box.top - 7 || around.right < box.right + 7
-            || around.bottom < box.bottom + 7) return false;
+        const ring = document.querySelector('[data-tour-ring=page]'), dim = document.querySelector('[data-tour-dim]');
+        const panel = document.querySelector('#tour');
+        if (!ring || ring.hidden || dim.hidden) return false;
+        const box = target.getBoundingClientRect();
+        // the ring is 3 px wide, outside a 4 px gap; the pale ring is 8 px more, and the dim starts at its edge
+        const around = (layer, out) => {
+            const edge = layer.getBoundingClientRect();
+            return [edge.left - box.left + out, edge.top - box.top + out, box.right + out - edge.right,
+                    box.bottom + out - edge.bottom].every(off => Math.abs(off) < 1.5);
+        };
+        if (!around(ring, 7) || !around(dim, 15)) return false;
         const clear = panel.getBoundingClientRect();
         if (clear.top === 0) {
             if (box.right > clear.left || box.top < -1 || box.top >= innerHeight) return false;
@@ -193,6 +200,7 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     switch(page, "Renee Okafor, supervisor")
     load = page.get_by_role("button", name="Load the storm")
     expect_pointed(page, load)
+    page.locator("header").get_by_role("button", name="Reset demo").click(trial=True)  # dimmed, and still clickable
     expect_not_done(page, 1)
     load.click()
     expect(page.locator("main")).to_contain_text("129cases opened")
@@ -242,7 +250,7 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     expect(page.locator("#record-decision")).to_contain_text("You approved the $2,400 living-expense advance.")
     expect(page.get_by_role("link", name="Open the claims system →")).to_be_visible()
     expect_done(page, 4)
-    expect_pointed(page, page.get_by_role("link", name="Open the claims system →"))
+    expect_pointed(page, page.locator("#record-decision [role=status] p"))
     shot(page, size, 4, "approved")
     next_step(page)
 
@@ -454,6 +462,24 @@ def test_offered_once_closing_changes_nothing_and_the_keyboard_works(first_visit
     expect(page.locator("[data-tour-ring=panel]")).to_contain_text("Switch to Renee Okafor")
     tour(page).get_by_role("button", name="Close the tour").click()
     expect(page.locator("[data-tour-ring]")).to_have_count(0)  # the ring goes with the tour
+
+
+@pytest.mark.parametrize("motion, pulses", [("no-preference", 1), ("reduce", 0)])
+def test_the_ring_pulses_once_on_something_new_unless_motion_is_reduced(browser, app_under_test, motion, pulses):
+    url, _ = app_under_test
+    context = browser.new_context(viewport={"width": 1280, "height": 800}, reduced_motion=motion)
+    page = context.new_page()
+    page.goto(url)
+    tour(page).get_by_role("button", name="Start with a clean demo").click()
+    animations = "document.querySelector('[data-tour-ring=%s]')?.getAnimations().length === %d"
+    expect(page.locator("[data-tour-ring=panel]")).to_be_visible()
+    page.wait_for_function(animations % ("panel", pulses))
+    switch(page, "Renee Okafor, supervisor")
+    expect(page.locator("[data-tour-ring=page]")).to_be_visible()
+    page.wait_for_function(animations % ("page", pulses))
+    page.wait_for_timeout(1500)
+    assert page.locator("[data-tour-ring=page]").evaluate("e => e.getAnimations().length") == 0  # once
+    context.close()
 
 
 def test_at_the_days_limit_the_tour_says_so(first_visit, app_under_test, size):

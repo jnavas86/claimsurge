@@ -1,25 +1,44 @@
-import { makeStyles, shorthands } from '@fluentui/react-components';
+import { makeStyles, mergeClasses, shorthands, type GriffelStyle } from '@fluentui/react-components';
 import { useEffect, useRef, type RefObject } from 'react';
 import type { TourStep } from './api';
 import { color } from './theme';
 
-// The space kept clear inside the ring, around what's pointed at.
-const PAD = 8;
+// The highlight, from docs/design/design.md, in px: a gap around what's pointed at, the blue ring, and a pale ring of
+// the same blue. The dim starts outside the pale ring, so what's pointed at and both rings stay at full brightness.
+const GAP = 4;
+const LINE = 3;
+const HALO = 8;
+const pale = (strength: number) => `rgba(59, 91, 253, ${strength})`; // color.blue
+
+/** The two rings, the same on the page and in the tour's panel. */
+export const RINGS: GriffelStyle = {
+  ...shorthands.border(`${LINE}px`, 'solid', color.blue),
+  outlineStyle: 'solid',
+  outlineWidth: `${HALO}px`,
+  outlineColor: pale(0.2),
+};
 
 const useStyles = makeStyles({
-  // The thing stays as it is, inside an ink ring; the rest of the page is slightly dimmed. The dim is the ring's
-  // outline, so nothing is covered for a pointer, and it has no shadow and no motion.
-  ring: {
-    position: 'fixed',
-    zIndex: 9, // over the page, under the tour's panel
-    boxSizing: 'border-box',
-    pointerEvents: 'none',
-    ...shorthands.border('3px', 'solid', color.ink),
+  // Over the page and under the tour's panel, which is never dimmed. Every click goes through.
+  layer: { position: 'fixed', zIndex: 9, boxSizing: 'border-box', pointerEvents: 'none' },
+  // The dim is an outline around a hole, so nothing covers what's pointed at.
+  dim: {
     outlineStyle: 'solid',
     outlineWidth: '200vmax', // wide enough to reach the far corner of the screen, rounded as it is
-    outlineColor: 'rgba(17, 17, 20, 0.05)', // any darker, and gray text on a soft panel drops below 4.5 to 1
+    outlineColor: 'rgba(17, 17, 20, 0.35)',
   },
+  ring: RINGS,
 });
+
+/** One gentle pulse of the pale ring, unless the viewer asked for less motion. */
+export function pulse(ring: Element) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rest = { outlineWidth: `${HALO}px`, outlineColor: pale(0.2) };
+  ring.animate([rest, { outlineWidth: `${2 * HALO}px`, outlineColor: pale(0.4) }, rest], {
+    duration: 900,
+    easing: 'ease-in-out',
+  });
+}
 
 // One place a step can point at. The first one on the page being shown wins.
 export type Spot = {
@@ -117,15 +136,29 @@ function find(spots: Spot[], role: string): Element | null {
 /** Scrolls the thing into the part of the screen that's free, in the middle when it fits. No motion. */
 function bringIntoView(target: Element, room: number) {
   const box = target.getBoundingClientRect();
-  if (box.top >= PAD && box.bottom <= room - PAD) return;
-  const fits = box.height + 2 * PAD <= room;
-  window.scrollBy({ top: fits ? box.top - (room - box.height) / 2 : box.top - PAD });
+  const clear = GAP + LINE + HALO + 1; // so both rings are in sight too
+  if (box.top >= clear && box.bottom <= room - clear) return;
+  const fits = box.height + 2 * clear <= room;
+  window.scrollBy({ top: fits ? box.top - (room - box.height) / 2 : box.top - clear });
 }
 
-/** A ring around what the step points at, under the sheet on a phone. It follows the page, hides while the thing is
- * out of sight, and lets every click through. */
+/** Puts a layer `out` px around the box. */
+function place(layer: HTMLElement, box: DOMRect, out: number, radius: number, hidden: boolean) {
+  layer.hidden = hidden;
+  Object.assign(layer.style, {
+    top: `${box.top - out}px`,
+    left: `${box.left - out}px`,
+    width: `${box.width + 2 * out}px`,
+    height: `${box.height + 2 * out}px`,
+    borderRadius: `${radius}px`,
+  });
+}
+
+/** Highlights what the step points at, under the sheet on a phone. It follows the page, hides while the thing is out
+ * of sight, pulses once when it moves to something new, and lets every click through. */
 export function Pointer({ spots, role, sheet }: { spots: Spot[]; role: string; sheet: RefObject<HTMLElement | null> | null }) {
   const styles = useStyles();
+  const dim = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const wanted = JSON.stringify(spots);
 
@@ -133,36 +166,41 @@ export function Pointer({ spots, role, sheet }: { spots: Spot[]; role: string; s
     const list = JSON.parse(wanted) as Spot[];
     let frame = 0;
     let shown: Element | undefined;
-    let corner = '';
+    let radius = 0;
+    let moved = false;
     // Each frame, so the ring follows scrolling, resizing and what arrives on screen, such as the agents' steps.
     const follow = () => {
       frame = requestAnimationFrame(follow);
-      const marker = ring.current!;
       const target = find(list, role);
       if (!target) {
-        marker.hidden = true;
+        dim.current!.hidden = ring.current!.hidden = true;
         return;
       }
       const room = window.innerHeight - (sheet?.current?.offsetHeight ?? 0);
       if (target !== shown) {
         shown = target;
-        const radius = parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0;
-        corner = `${radius ? radius + PAD : 16}px`;
+        moved = true;
+        const corner = parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0;
+        radius = corner ? corner + GAP + LINE : 16; // the ring follows the thing's corners
         bringIntoView(target, room); // once for each thing, so it never fights the viewer's own scrolling
       }
       const box = target.getBoundingClientRect();
-      marker.hidden = box.bottom <= 0 || box.top >= room || box.width === 0;
-      Object.assign(marker.style, {
-        top: `${box.top - PAD}px`,
-        left: `${box.left - PAD}px`,
-        width: `${box.width + 2 * PAD}px`,
-        height: `${box.height + 2 * PAD}px`,
-        borderRadius: corner,
-      });
+      const out = box.bottom <= 0 || box.top >= room || box.width === 0;
+      place(dim.current!, box, GAP + LINE + HALO, radius + HALO, out);
+      place(ring.current!, box, GAP + LINE, radius, out);
+      if (moved && !out) {
+        moved = false;
+        pulse(ring.current!);
+      }
     };
     follow();
     return () => cancelAnimationFrame(frame);
   }, [wanted, role, sheet]);
 
-  return <div ref={ring} className={styles.ring} data-tour-ring="page" aria-hidden="true" hidden />;
+  return (
+    <>
+      <div ref={dim} className={mergeClasses(styles.layer, styles.dim)} data-tour-dim="" aria-hidden="true" hidden />
+      <div ref={ring} className={mergeClasses(styles.layer, styles.ring)} data-tour-ring="page" aria-hidden="true" hidden />
+    </>
+  );
 }
