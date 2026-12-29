@@ -104,6 +104,39 @@ def test_a_part_no_picture_shows_damaged_is_unsure(store):
     assert result["recommended_amount"] is None
 
 
+def test_an_estimate_for_more_roof_than_the_home_has_is_unsure_with_both_figures_and_their_source(store):
+    result = work(store, "CS-2026-00445", findings("minor", parts={"roof": True}))
+
+    assert statuses(result)["amount_is_right"] == "unsure"
+    assert (result["recommended_amount"], result["ready_for_decision"]) == (None, "none")
+    condition = next(c for c in result["conditions"] if c["id"] == "amount_is_right")
+    [why] = [item["detail"] for item in condition["evidence"] if item["source"] == "Policy record"]
+    assert "charges for 2,800 sq ft of roof" in why and "roof at 1,500 sq ft" in why
+
+
+@pytest.mark.parametrize("shingles, status", [((23,), "established"), ((12, 12), "unsure")])
+def test_the_roof_margin_is_15_percent_and_only_one_items_lines_are_added_up(store, shingles, status):
+    claim = claim_file(store.case("CS-2026-00446"))
+    lines = [{"code": "RF-TEAR", "description": "Remove", "quantity": 23, "unit_price": 80}]
+    lines += [{"code": "RF-SHNG", "description": "Shingles", "quantity": n, "unit_price": 400} for n in shingles]
+    claim = replace(claim, policy={**claim.policy, "roof_sqft": 2000}, estimate={**claim.estimate, "lines": lines})
+
+    result = checklist.build(claim, findings("minor", parts={"roof": True}))
+
+    assert statuses(result)["amount_is_right"] == status
+
+
+def test_an_oversized_roof_charge_leaves_the_advance_and_a_destroyed_homes_limit_alone(store):
+    claim = claim_file(store.case("CS-2026-00435"))
+    claim = replace(claim, policy={**claim.policy, "roof_sqft": 1500})  # its estimate charges for 1,900 sq ft
+
+    unlivable = checklist.build(claim, findings(parts=ROOF_AND_INSIDE))
+    destroyed = checklist.build(claim, findings("destroyed"))
+
+    assert [payment["kind"] for payment in unlivable["payments"]] == ["advance"]
+    assert [payment["kind"] for payment in destroyed["payments"]] == ["limit"]
+
+
 def test_lines_are_counted_at_no_more_than_the_list_and_the_amount_never_goes_below_zero():
     estimate = {"lines": [
         {"code": "RF-TEAR", "description": "Remove", "quantity": 10, "unit_price": 100},  # high 85, within 25%

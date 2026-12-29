@@ -407,20 +407,20 @@
   {
    "claim_id": "CS-2026-00445",
    "urgency": "Standard",
-   "evidence": "Complete",
-   "ready_for_decision": "full",
+   "evidence": "Incomplete",
+   "ready_for_decision": "none",
    "conditions": {
     "policy_covers_it": "established",
     "storm_caused_it": "established",
-    "amount_is_right": "established",
+    "amount_is_right": "unsure",
     "policyholder_confirmed": "established",
     "nothing_looks_wrong": "established"
    },
-   "recommended_amount": 14781,
-   "amount_source": "Submitted estimate checked against the price list, less the hurricane deductible",
+   "recommended_amount": null,
+   "amount_source": null,
    "lines_over_price_list": [],
-   "next_action_if_incomplete": null,
-   "notes": "Looks acceptable alone. Compared with the other three, the estimate is the same to the line for homes of very different sizes.",
+   "next_action_if_incomplete": "Ask the contractor why the estimate charges for more roof than the home has, or request a second estimate.",
+   "notes": "Charges for 2,800 sq ft of shingles on a 1,500 sq ft roof, so this claim alone shows it: the amount is unsure. It also matches the other three to the line.",
    "with_fraud_check": {
     "evidence": "Incomplete",
     "ready_for_decision": "none",
@@ -444,7 +444,7 @@
    "amount_source": "Submitted estimate checked against the price list, less the hurricane deductible",
    "lines_over_price_list": [],
    "next_action_if_incomplete": null,
-   "notes": "Looks acceptable alone. Compared with the other three, the estimate is the same to the line for homes of very different sizes.",
+   "notes": "Looks acceptable alone. Only comparing it with the other three shows that the estimate is the same to the line for homes of very different sizes.",
    "with_fraud_check": {
     "evidence": "Incomplete",
     "ready_for_decision": "none",
@@ -455,20 +455,20 @@
   {
    "claim_id": "CS-2026-00447",
    "urgency": "Standard",
-   "evidence": "Complete",
-   "ready_for_decision": "full",
+   "evidence": "Incomplete",
+   "ready_for_decision": "none",
    "conditions": {
     "policy_covers_it": "established",
     "storm_caused_it": "established",
-    "amount_is_right": "established",
+    "amount_is_right": "unsure",
     "policyholder_confirmed": "established",
     "nothing_looks_wrong": "established"
    },
-   "recommended_amount": 15751,
-   "amount_source": "Submitted estimate checked against the price list, less the hurricane deductible",
+   "recommended_amount": null,
+   "amount_source": null,
    "lines_over_price_list": [],
-   "next_action_if_incomplete": null,
-   "notes": "Looks acceptable alone. Compared with the other three, the estimate is the same to the line for homes of very different sizes.",
+   "next_action_if_incomplete": "Ask the contractor why the estimate charges for more roof than the home has, or request a second estimate.",
+   "notes": "Charges for 2,800 sq ft of shingles on a 1,900 sq ft roof, so this claim alone shows it: the amount is unsure. It also matches the other three to the line.",
    "with_fraud_check": {
     "evidence": "Incomplete",
     "ready_for_decision": "none",
@@ -492,7 +492,7 @@
    "amount_source": "Submitted estimate checked against the price list, less the hurricane deductible",
    "lines_over_price_list": [],
    "next_action_if_incomplete": null,
-   "notes": "Looks acceptable alone. Compared with the other three, the estimate is the same to the line for homes of very different sizes.",
+   "notes": "Looks acceptable alone. Only comparing it with the other three shows that the estimate is the same to the line for homes of very different sizes.",
    "with_fraud_check": {
     "evidence": "Incomplete",
     "ready_for_decision": "advance",

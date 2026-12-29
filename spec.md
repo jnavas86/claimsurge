@@ -132,6 +132,7 @@ The amount in a recommendation always has a stated source.
 | Everything else | The submitted estimate, checked line by line against a made-up price list |
 
 - **Given** a submitted estimate, **when** it is checked, **then** ordinary code, not an agent, compares each line with the price list, and a line well above it is marked unsure with the reason.
+- **Given** an estimate that charges for more than 15% more roof area than the home’s roof has (its lines priced by the square, a square being 100 sq ft), **when** the checklist is built, **then** ordinary code, not an agent, marks “The amount is right” unsure and recommends no repair amount, and the checklist says why in plain words, with both figures and their sources: the estimate and the policy record. The 15% allows for cutting waste and for differences in measuring. A destroyed home is paid the policy limit, so this doesn’t apply to it, and a living-expense advance doesn’t depend on it.
 - **Given** any recommended amount, **when** the adjuster views it, **then** its source and the working behind it are shown.
 
 ### 4. Agents fetch what is missing, by their own choice
@@ -140,6 +141,7 @@ The amount in a recommendation always has a stated source.
 - **Given** two claims missing different evidence, **when** agents work on both, **then** the actions they take differ, and the log explains each choice.
 - **Given** evidence that costs more than the set limit, such as a drone flight, **when** an agent wants to order it, **then** it records a request for the supervisor and waits. The supervisor’s screen for answering is second tier.
 - **Given** the policyholder supplies the requested photo, **when** it arrives, **then** the agent updates the checklist without anyone asking it to.
+- **Given** an estimate that charges for more roof than the home has, **when** the claim is worked, **then** no photo, flight or visit is fetched for that charge, since a photo can't settle a roof's size. A rule asks the policyholder once for a corrected or second estimate, in plain words with both figures and no suggestion that anyone did wrong, and the claim history shows it as decided by a rule. An SIU review that has already asked, or asks later, doesn't ask again. For a simulated policyholder the message is marked as not really sent.
 
 Drone flights and visits are simulated requests. Photo requests to the policyholder are real within the demo.
 

@@ -10,7 +10,7 @@ from datetime import timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from app import estimate_match, hold, model_use, policyholder, sample_data, siu_review
+from app import claim_run, estimate_match, hold, model_use, policyholder, sample_data, siu_review
 from app.agents import team
 from app.agents.fraud import Judged, Judgment
 from app.api.cases import agent_team
@@ -27,7 +27,8 @@ from tests.sample_answers import confirm
 
 VICTOR = acting_as("siu")
 RING = ["CS-2026-00445", "CS-2026-00446", "CS-2026-00447", "CS-2026-00448"]
-STANDARD, UNLIVABLE = "CS-2026-00445", "CS-2026-00448"  # 00448's advance is $3,000
+# 00445's and 00447's estimates charge for more roof than the home has, so they have no repair amount to decide.
+OVERCHARGED, STANDARD, UNLIVABLE = "CS-2026-00445", "CS-2026-00446", "CS-2026-00448"  # 00448's advance is $3,000
 EVIDENCE_WORDS = "Four estimates from one contractor match line by line, for roofs of different sizes."
 ADVANCE = 3000
 
@@ -125,6 +126,8 @@ def test_the_four_matching_estimates_get_one_flag_and_no_other_claim_does(demo):
         assert checklist["ready_for_decision"] == with_fraud["ready_for_decision"], wanted["claim_id"]
         assert checklist["labels"]["evidence"] == with_fraud["evidence"], wanted["claim_id"]
         assert condition({"checklist": checklist})["status"] == with_fraud["nothing_looks_wrong"], wanted["claim_id"]
+        amount = condition({"checklist": checklist}, "amount_is_right")["status"]
+        assert amount == wanted["conditions"]["amount_is_right"], wanted["claim_id"]
 
 
 def test_the_adjuster_sees_the_review_what_it_holds_and_when_its_due_and_the_history(demo):
@@ -140,6 +143,9 @@ def test_the_adjuster_sees_the_review_what_it_holds_and_when_its_due_and_the_his
                     "Brightwater Peak Restoration is on hold until it ends."]
     assert states(client, STANDARD) == {"repair": "held"}
     assert states(client, UNLIVABLE) == {"advance": "waiting", "repair": "held"}
+    # The review holds 00445's estimate too, though it has no repair amount to hold.
+    assert states(client, OVERCHARGED) == {}
+    assert "on hold until it ends" in condition(view(client, OVERCHARGED))["evidence"][-1]["detail"]
     who = [step["who"] for step in found["steps"]]
     assert "Policyholder assistant" in who and "Comparison agent" in [
         step["who"] for case_id in RING for step in view(client, case_id)["steps"]]
@@ -159,8 +165,11 @@ def test_the_screens_describe_the_evidence_and_accuse_no_one(demo):
     review = flagged(demo)
 
     assert review["reason"] == ""  # an accusing reason isn't shown, and the evidence stands in for it
-    asked = [store.case(case_id)["messages"][-1] for case_id in RING]
-    assert all(message["paragraphs"][1] == siu_review.MESSAGE and message["not_sent"] for message in asked)
+    asked = {case_id: store.case(case_id)["messages"][-1] for case_id in RING}
+    # 00445 and 00447 were asked by the roof rule before the review opened, so it asked only the other two.
+    assert all(asked[case_id]["paragraphs"][1] == siu_review.MESSAGE for case_id in (STANDARD, UNLIVABLE))
+    assert all("sq ft of roof" in asked[case_id]["paragraphs"][1] for case_id in (OVERCHARGED, "CS-2026-00447"))
+    assert all(message["not_sent"] for message in asked.values())
     shown = words([view(client, case_id) for case_id in RING] + client.get("/api/cases").json())
     found = siu_review.ACCUSING.search(shown)
     assert not found, shown[max(0, found.start() - 100):found.end() + 100]
@@ -221,6 +230,8 @@ def test_clearing_lifts_the_hold_and_the_claim_returns_to_the_queue(demo):
     assert any("cleared the review" in step["what"] for step in found["steps"])
     repair = found["payments"][0]["amount"]
     assert decide(client, STANDARD, "repair", "approve", repair).status_code == 204
+    # Clearing the review doesn't settle a roof charge that doesn't fit the home.
+    assert states(client, OVERCHARGED) == {} and line(client, OVERCHARGED)["group"] != "ready"
 
 
 def test_a_confirmed_finding_reaches_the_adjuster_and_the_supervisor_and_she_still_decides(demo):
@@ -341,7 +352,7 @@ def test_an_ordinary_explanation_holds_nothing_and_a_new_match_is_judged_again(d
 
 def test_a_prepared_claim_joins_the_comparison_when_it_is_opened(demo):
     client, claims, store, crew, _ = demo
-    confirm(claims, store, "CS-2026-00446")
+    confirm(claims, store, OVERCHARGED)
 
     assert client.post(f"/api/cases/{STANDARD}/prepared").status_code == 204
     for _ in range(200):
@@ -350,7 +361,7 @@ def test_a_prepared_claim_joins_the_comparison_when_it_is_opened(demo):
         asyncio.run(asyncio.sleep(0.01))
 
     [review] = store.reviews()
-    assert review["claims"] == [STANDARD, "CS-2026-00446"]
+    assert review["claims"] == [OVERCHARGED, STANDARD]
     found = view(client, STANDARD)
     assert found["prepared_earlier"] and states(client, STANDARD) == {"repair": "held"}
 
@@ -364,16 +375,17 @@ def test_an_approval_made_before_the_second_match_stands(demo):
     review = flagged(demo)
 
     # Linked for the investigator, and nothing on the claim is held, asked for or said to be on hold.
-    assert review["claims"] == RING[1:] and review["matched"] == RING
+    assert review["claims"] == [case_id for case_id in RING if case_id != STANDARD] and review["matched"] == RING
     found = view(client, STANDARD)
     assert states(client, STANDARD) == {"repair": "approved"}
     assert not [line for line in condition(found)["evidence"] if line["source"] == hold.SOURCE]
     assert not [m for m in store.case(STANDARD)["messages"] if "siu_review" in m]
     assert not [step for step in found["steps"] if "on hold" in step["what"]]
     assert any("that approval stands" in step["what"] for step in found["steps"])
-    [first, *_] = client.get("/api/reviews", headers=VICTOR).json()[0]["claims"]
-    assert first["held"] is False and first["approved"]["amount"] == repair
-    assert client.get(first["pictures"][0]["url"] + "&width=344", headers=VICTOR).status_code == 200
+    linked = client.get("/api/reviews", headers=VICTOR).json()[0]["claims"]
+    [stood] = [claim for claim in linked if claim["case_id"] == STANDARD]
+    assert stood["held"] is False and stood["approved"]["amount"] == repair
+    assert client.get(stood["pictures"][0]["url"] + "&width=344", headers=VICTOR).status_code == 200
 
 
 def test_at_the_days_limit_no_agent_is_asked_and_the_match_alone_opens_the_review(demo):
@@ -411,8 +423,33 @@ def test_a_review_closed_while_the_messages_are_written_sends_none(demo):
     run_control(client)
     client.headers.update(DANA)
 
-    assert not [m for case_id in RING for m in store.case(case_id)["messages"] if "siu_review" in m]
+    # The review sends nothing. A request the roof rule made earlier is the claim's own.
+    sent = [m for case_id in RING for m in store.case(case_id)["messages"] if m.get("asks_for") == siu_review.ASKS_FOR]
+    assert sent == []
     assert states(client, STANDARD) == {"repair": "waiting"}
+
+
+@pytest.mark.parametrize("review_first", [False, True], ids=["the rule asks first", "the review asks first"])
+def test_a_claim_in_a_review_is_asked_for_an_estimate_only_once(demo, review_first):
+    client, claims, store, crew, clock = demo
+    if review_first:  # the review opens before the claim has been worked
+        for claim_id in RING[:2]:
+            confirm(claims, store, claim_id)
+        asyncio.run(siu_review.compare(STANDARD, store, crew, clock))
+        asyncio.run(claim_run.work_claim(OVERCHARGED, store, crew))
+        [review] = store.reviews()
+    else:  # the demo control: each claim is worked, then compared
+        review = flagged(demo)
+
+    [asked] = [message for message in store.case(OVERCHARGED)["messages"] if message.get("estimate_request")]
+
+    assert asked["siu_review"] == review["id"] and asked["not_sent"]
+    assert ("2,800 sq ft" in asked["paragraphs"][1]) is not review_first
+    [linked] = [claim for claim in client.get("/api/reviews", headers=VICTOR).json()[0]["claims"]
+                if claim["case_id"] == OVERCHARGED]
+    assert linked["second_estimate"] == {"at": asked["at"], "sent": False}
+    said = [step["what"] for step in view(client, OVERCHARGED)["steps"]]
+    assert any("doesn’t ask again" in what for what in said) is not review_first
 
 
 def test_a_match_after_a_cleared_review_gets_its_own_which_counts_every_match(demo):

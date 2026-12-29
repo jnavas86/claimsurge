@@ -94,9 +94,10 @@ Update this table at the end of every session. Status is one of: not started, in
 | 20 | Demo run by someone else | Hosted | Jan 1 | not started |
 | 21 | Policyholder assistant answers open questions | Second | Jan 3 | not started |
 | 22 | The adjuster's queue | Second | Jan 3 | done |
-| 23 | Fraud flag and the SIU hold | Second | Jan 3 | waiting for approval |
+| 23 | Fraud flag and the SIU hold | Second | Jan 3 | done |
+| 23b | An estimate can't charge more roof than the home has | Second | Jan 3 | waiting for approval |
 | 24 | Guided tour | Second | Jan 3 | not started |
-| 25 | Hidden instructions in an upload | Second | Jan 3 | waiting for approval |
+| 25 | Hidden instructions in an upload | Second | Jan 3 | done |
 | 26 | Surge replay | Second | Jan 3 | not started |
 | 27 | Clock, supervisor screen, separate copy per viewer | Second | Jan 3 | not started |
 | 28 | Deploy from the README into a fresh subscription | Second | Jan 3 | waiting for approval |
@@ -325,6 +326,15 @@ Each follows the spec's criteria for its capability.
 - **26. Surge replay** (10). 200 simulated policies.
 - **27. Clock, supervisor screen, separate copy per viewer** (4, 11).
 - **28. Deploy from the README into a fresh subscription** (11).
+
+### Task 23b: An estimate can't charge more roof than the home has
+
+Jose's change from his review of task 23 on December 28: on CS-2026-00445, "The amount is right" read Established while the estimate charges for 2,800 sq ft of shingles on a 1,500 sq ft roof.
+
+- **Read:** spec capability 3 (the roof-area criterion) and 4 (the estimate asked for by rule), `data/README.md`.
+- **Build:** a rule in ordinary code, not an agent, as the criterion says, with a 15% margin. The policy record's panel shows the roof's size. No photo or flight is fetched for a roof charge: a rule asks the policyholder once for a corrected or second estimate, and an SIU review doesn't ask again. No new agent instructions or version. The answer key changes in `scripts/make_data.py`, the data is regenerated, and the checklist, label and fraud benchmarks are rerun, three runs each, with before and after in their write-ups. CS-2026-00446 takes 00445's place among the claims prepared earlier, and in the checks and screenshots that used 00445 as a claim with a repair payment. The README, the fraud write-up and `data/README.md` say that two of the four matching estimates are now caught on one claim by this rule, and the other two only by comparing claims.
+- **Done when:** the new criteria pass, with the estimate asked alone and inside a review; the SIU review still opens on the four matching estimates, and the hold and the batch behave as before; the earlier checks pass; `decisions.md` and the write-ups say that the answer key was changed after seeing results, and why.
+- **Not in this task:** screens beyond what the rule's text needs, setup files (tasks 24 and 28 are in other sessions), deploying.
 
 ### Task 29: Time the benchmark and finish the README
 
