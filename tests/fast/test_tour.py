@@ -202,3 +202,18 @@ def test_at_the_days_limit_the_tour_uses_the_claims_prepared_earlier(client):
     answer(client, LUCIA_PHONE, livable=True, photos=["photo_roof"])
     for number in (6, 7, 8, 9, 13):
         assert number not in done(client) and step(client, number)["hint"] == tour.STOPPED, number
+
+    assert step(client, 12)["hint"] == "Use Diego Duvall’s claim, under Claims prepared earlier."
+    assert client.post(f"/api/cases/{tour.DIEGO}/prepared").status_code == 204
+    settle(client)  # the comparison runs by rule alone, and finds the match with Caleb Abara's
+    open_claim(client, tour.DIEGO)
+    client.get("/api/reviews", headers=VICTOR)
+    assert 12 in done(client)
+
+
+def test_at_the_days_limit_step_12_asks_for_both_claims_it_needs(client):
+    client.app.state.model_use.add(10.0)
+    client.post("/api/storm", headers=RENEE)
+    client.post(f"/api/cases/{tour.DIEGO}/prepared")
+    settle(client)
+    assert step(client, 12)["hint"] == "Use Caleb Abara’s claim, under Claims prepared earlier."

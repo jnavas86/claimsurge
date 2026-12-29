@@ -270,7 +270,8 @@ class _Tour:
             self.opened("SIU investigator", case_id, review["opened_at"]) for case_id in review["matched"])
         hint = None
         if review is None:
-            hint = self.use_prepared(DIEGO)
+            # At the day's limit, only claims prepared earlier are filed, and the match needs two of them.
+            hint = self.use_prepared(DIEGO) or self.use_prepared(ABARA)
             if not hint and not self.loaded:
                 hint = LOAD
             elif not hint and self.agents == "ready" and not self.all_answered():

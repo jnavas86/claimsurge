@@ -304,6 +304,7 @@ Version one leaves these out of the build. The architecture documentation descri
 | More states | Rules beyond Florida | What changes per state: deadlines, required notices, the rule for destroyed homes, wind versus flood, and licensing |
 | Fairness report | Routing checked for unfair differences between groups of policyholders | The method and the data it needs |
 | More queue tools | Sending payments back in a batch, charts, and deadlines other than pay-or-deny, such as the 7-day acknowledgment | Which rule each deadline comes from, and what pauses or extends it |
+| Tour popovers | The guided tour as popovers attached to each element, one per line of a step, with Back and Next, in place of the side panel | That version one ships the side panel with a highlight ring, and popovers are built later if time allows (Jose, December 29) |
 
 ## What production needs
 
