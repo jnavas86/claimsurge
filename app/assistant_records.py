@@ -143,18 +143,24 @@ def evidence(case: dict, view: dict) -> list[Line]:
         lines.append((ESTIMATE, f"Estimate by {estimate['contractor']}, total {money(estimate['total'])}, signed "
                                 f"{_day(estimate['signed_date'])}."))
         for line in estimate["lines"]:
-            high = line["list_high"]
+            high, price = line["list_high"], money(line["unit_price"])
+            per = "each" if line["unit"] == "each" else f"per {line['unit']}"
             if high is None:
-                against = "not on the price list, so not counted"
-            elif line["well_above"]:
-                against = f"well above the price list's high of {money(high)}"
-            elif line["unit_price"] > high:
-                against = f"above the price list's high of {money(high)}, by no more than 25%"
+                against = "Not on the price list, so not counted"
             else:
-                against = f"within the price list's high of {money(high)}"
+                # The list's high is a price for one unit, so it is said of the unit price. Beside the line's total,
+                # the assistant took it for the most the total could be.
+                limit = f"the price list's high of {money(high)} {per}"
+                if line["well_above"]:
+                    against = f"well above {limit}"
+                elif line["unit_price"] > high:
+                    against = f"above {limit}, by no more than 25%"
+                else:
+                    against = f"within {limit}"
+                against = f"The price {per}, {price}, is {against}"
             lines.append((PRICES if line["well_above"] or high is None else ESTIMATE, (
-                f"{line['description']}: {line['quantity']} × {money(line['unit_price'])} per {line['unit']} = "
-                f"{money(line['line_total'])}, {against}."
+                f"{line['description']}: {line['quantity']} × {price} {per} = {money(line['line_total'])} in total. "
+                f"{against}."
             )))
         lines.append((PRICES, (
             f"With each line at no more than the list's high: {money(estimate['counted_total'])}. Less the "
