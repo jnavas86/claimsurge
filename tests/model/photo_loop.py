@@ -1,13 +1,16 @@
 """Runs the photo request loop on CS-2026-00440 with the published agents, through the app's own addresses, and prints
 each logged step with its time and cost. About $0.002. With --demo-control, the demo control first works every sample
-claim, side by side, and is timed, with any rate-limit retries counted: about $0.02.
+claim, side by side, and is timed, with any rate-limit retries counted: about $0.02. With --unlivable, Lucia says she
+can't live there and sends only the roof photo, as in Jose's try-out of December 29, 2026, and the adjuster's assistant
+is asked to message her: about $0.01.
 
 Run from the repository root, after `azd env refresh`, `azd auth login` and `azd hooks run predeploy`:
     .venv\\Scripts\\python.exe -m tests.model.photo_loop
     .venv\\Scripts\\python.exe -m tests.model.photo_loop --demo-control
+    .venv\\Scripts\\python.exe -m tests.model.photo_loop --unlivable
 
 The claims are held in memory, so the demo's data isn't touched. The steps are also written to
-test-results\\photo-loop.json.
+test-results\\photo-loop.json, or unlivable-walk.json.
 """
 
 import argparse
@@ -28,6 +31,7 @@ from app.store import working_store
 
 CASE = "CS-2026-00440"  # Lucia Ibarra's: the estimate charges for two windows no picture shows
 LUCIA = {"x-claimsurge-person": "policyholder-lucia"}
+DANA = {"x-claimsurge-person": "adjuster"}
 OUTPUT = Path(__file__).parents[2] / "test-results" / "photo-loop.json"
 
 
@@ -81,9 +85,59 @@ def show(entries: list[dict]) -> None:
                 print(f"       {key}: {entry[key]}")
 
 
+def unlivable(client, store) -> None:
+    """Jose's try-out, walked with the real agents: each of her answers, and what the adjuster's assistant says."""
+
+    def show_claim(step: str) -> None:
+        mine = settled(client)
+        case = client.get(f"/api/cases/{CASE}", headers=DANA).json()
+        wrong = next(c for c in case["checklist"]["conditions"] if c["id"] == "nothing_looks_wrong")
+        print(f"\n== {step}")
+        print(f"  Her phone asks: {mine['request'] and mine['request']['text']}")
+        print(f"  It offers: {[p['label'] for p in mine['add']['photos']]}, no-photo answer: {mine['add']['no_photo']}")
+        print(f"  Evidence {case['evidence']} ({case['evidence_note']}). Nothing looks wrong: {wrong['status']}.")
+        for payment in case["payments"]:
+            print(f"  Proposed: {payment['kind']} ${payment['amount']:,}. {payment.get('warning', '')}")
+
+    def dana_asks(question: str) -> None:
+        reply = client.post(f"/api/cases/{CASE}/questions", json={"question": question}, headers=DANA)
+        reply.raise_for_status()
+        turn = reply.json()["case"]["conversation"][-1]
+        print(f"\n== Dana: {question}")
+        print(f"  {turn['kind']}: " + " | ".join(part["text"] for part in turn["parts"]))
+
+    def lucia_sends(**what) -> None:
+        client.post("/api/policyholder/photos", json=what, headers=LUCIA).raise_for_status()
+
+    sent = {"damaged": True, "livable": False, "photos": ["photo_roof"]}
+    client.post("/api/policyholder/answer", json=sent, headers=LUCIA).raise_for_status()
+    show_claim("She can't live there, with only the roof photo")
+    dana_asks("Ask Lucia for a photo of why she can't live there.")
+    lucia_sends(photos=["photo_front-side-window", "photo_back-side-window"])
+    show_claim("She sends the window photos")
+    lucia_sends(note="I will try to get a photo of the bedroom tonight.")
+    show_claim("She adds a note")
+    lucia_sends(no_photo=True)
+    show_claim("She says she has no photo")
+    lucia_sends(photos=["photo_bedroom-ceiling"])
+    show_claim("She sends the bedroom ceiling after all")
+    dana_asks("Ask Lucia for a photo of the bedroom from the doorway.")
+
+    case = store.case(CASE)
+    print("\nEvery logged step:")
+    show(case["agent_log"])
+    print(f"\nModel use on the claim: ${sum(e['cost_usd'] for e in case['agent_log']):.5f}, "
+          f"{Retries.count} model calls sent again.")
+    OUTPUT.parent.mkdir(exist_ok=True)
+    OUTPUT.with_name("unlivable-walk.json").write_text(json.dumps(
+        {"log": case["agent_log"], "messages": case["messages"], "conversation": case.get("conversation", []),
+         "checklist": case["checklist"]}, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--demo-control", action="store_true", help="first have the demo control work every claim")
+    parser.add_argument("--unlivable", action="store_true", help="walk Jose's try-out of an unlivable home instead")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     if not os.environ.get("FOUNDRY_PROJECT_ENDPOINT"):
@@ -100,6 +154,9 @@ def main():
                     headers={"x-claimsurge-person": "supervisor"}) as client:
         client.post("/api/storm")
         waits = {}
+        if args.unlivable:
+            unlivable(client, store)
+            return
         if args.demo_control:
             print("The demo control:")
             demo_control(client, store)

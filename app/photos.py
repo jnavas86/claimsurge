@@ -16,8 +16,17 @@ def sample_photos(policy_id: str) -> list[dict]:
 
 
 def all_photos(policy_id: str) -> list[dict]:
-    """Every photo of a home, the ones sent only when asked for included."""
+    """The photos of a home sent with the first answer or when asked for."""
     return [*sample_photos(policy_id), *_listed(policy_id, "later_photos")]
+
+
+def why_unlivable_photos(policy_id: str) -> list[dict]:
+    """Photos that show why the home can't be lived in, offered only once its policyholder says it can't."""
+    return _listed(policy_id, "why_unlivable_photos")
+
+
+def every_photo(policy_id: str) -> list[dict]:
+    return [*all_photos(policy_id), *why_unlivable_photos(policy_id)]
 
 
 def _listed(policy_id: str, key: str) -> list[dict]:
@@ -28,7 +37,7 @@ def _listed(policy_id: str, key: str) -> list[dict]:
 
 def picture(policy_id: str, name: str, width: int) -> bytes | None:
     """One photo as a JPEG of that width, or None when there is no such photo or width."""
-    known = width in imagery.WIDTHS and name in {photo["name"] for photo in all_photos(policy_id)}
+    known = width in imagery.WIDTHS and name in {photo["name"] for photo in every_photo(policy_id)}
     return imagery.resized(_file(policy_id, name), width) if known else None
 
 

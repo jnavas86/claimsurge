@@ -1,11 +1,13 @@
 """Works one claim: the coordinator chooses each next step, a specialist does it, and every step is logged with
 who decided it, what was asked, what came back, why and what it cost. app/work.py starts it.
 
-Plain code keeps the rules: every checklist status (app/checklist.py), how often each specialist is asked, that no
-second message goes while one is unanswered, that what a policyholder sends is read, what evidence an agent may order
-by itself, that a failed read is "unsure", never a "no", and that no model is called past the day's limit
-(app/model_use.py). When an estimate charges for more roof than the home has, no photo or visit is fetched for that,
-and a corrected or second estimate is asked for once. Nothing here touches the insurer's claims system.
+Plain code keeps the rules: every checklist status (app/checklist.py), how often each specialist is asked by the
+agents on their own, that no second message goes while one is unanswered, that what a policyholder sends is read, what
+evidence an agent may order by itself, that a failed read is "unsure", never a "no", and that no model is called past
+the day's limit (app/model_use.py). When an estimate charges for more roof than the home has, no photo or visit is
+fetched for that, and a corrected or second estimate is asked for once. When a home can't be lived in and no picture
+shows why, that photo is asked for once, and "I have none" leaves the advance to the adjuster. Nothing here touches the
+insurer's claims system.
 """
 
 import logging
@@ -27,7 +29,8 @@ if TYPE_CHECKING:  # the team loads Agent Framework, which would slow the app's 
 log = logging.getLogger(__name__)
 
 EVIDENCE_TRIES = 2  # the second only after no answer
-# The most specialist calls (the evidence agent and the policyholder assistant) on one claim, over all its runs.
+# The most specialist calls (the evidence agent and the policyholder assistant) the agents choose on their own on one
+# claim, over all its runs. What the adjuster asks for doesn't count, and what a policyholder sends is always read.
 SPECIALIST_CALLS = 4
 SPECIALISTS = ("evidence", "policyholder_assistant")
 ASK_EVIDENCE = "Read the pictures, photos, estimate and uploads for the checklist."
@@ -40,17 +43,20 @@ ONLY_AN_ESTIMATE = ("The estimate charges for more roof than the home has. A cor
 NEW_ESTIMATE = ("Your repair estimate charges for {charged:,} sq ft of roof, and your policy record puts your home’s roof "
                 "at {roof:,} sq ft. Could you ask your contractor for a corrected estimate, or get a second estimate "
                 "from another contractor? Your claim needs more review before the repair can be decided.")
+# And for a home that can't be lived in, with no picture of why. No suggestion that anything will be paid.
+WHY_UNLIVABLE = ("Please send a photo that shows why you can’t live in your home, such as a ceiling that has come down "
+                 "or water inside. Take it only if it’s safe. If you don’t have one, tell us here.")
 
 
 def specialist_calls(case: dict) -> int:
-    return sum(entry["agent"] in SPECIALISTS for entry in case.get("agent_log", []))
+    """The specialist calls the agents chose on their own."""
+    return sum(entry["agent"] in SPECIALISTS and not entry.get("requested_by") for entry in case.get("agent_log", []))
 
 
 def askable(case: dict) -> bool:
-    """True when the rules would let the adjuster have the policyholder asked for something: the case isn't closed, no
-    message is unanswered, and a specialist call is left to read the reply."""
-    return (policyholder.status(case) != "closed" and not _waiting_for_reply(case)
-            and specialist_calls(case) < SPECIALIST_CALLS - 1)
+    """True when the rules would let the adjuster have the policyholder asked for something: the case isn't closed and
+    no message is unanswered."""
+    return policyholder.status(case) != "closed" and not policyholder.waiting_for_reply(case)
 
 
 def read_already(case: dict) -> bool:
@@ -60,17 +66,35 @@ def read_already(case: dict) -> bool:
 
 
 def needs_work(case: dict) -> bool:
-    """True when something on a filed claim hasn't been read, and a specialist call is left to read it."""
+    """True when something on a filed claim hasn't been read: while the agents have a specialist call left, or when it
+    has arrived since the last try, so what a policyholder sends is always read."""
     if policyholder.status(case) != "filed" or read_already(case):
         return False
     inputs = inputs_read(case)
     arrived = inputs["pictures"] or inputs["statement"] or inputs["uploads"]
-    return bool(arrived) and specialist_calls(case) < SPECIALIST_CALLS
+    if not arrived:
+        return False
+    tried = next((e for e in reversed(case.get("agent_log", [])) if e["agent"] == "evidence"), None)
+    return specialist_calls(case) < SPECIALIST_CALLS or not tried or tried.get("inputs") != inputs
+
+
+def settle_no_photo(case_id: str, store: WorkingStore) -> None:
+    """A rule: once the policyholder says they have no photo of why the home can't be lived in, the checklist says so
+    and the advance goes to the adjuster. Nothing is read, so it costs nothing."""
+    case = store.case(case_id)
+    answer = (case or {}).get("answer") or {}
+    if not answer.get("no_photo") or (case.get("checklist") or {}).get("advance_picture") != "needed":
+        return
+    run = _Run(case_id, store, None)
+    run.save_checklist(_checklist_now(case, claim_file(case)))
+    run.rule("no_photo", f"{case['policy']['holder'].split()[0]} says there is no photo of why the home can’t be lived "
+                         "in. Nothing is refused: the adjuster decides.")
 
 
 async def work_claim(case_id: str, store: WorkingStore, team: "Team", started_by: str = "") -> list[dict]:
     """Works the case until the coordinator stops, and returns this run's steps from the case's log. `started_by`
-    says in a sentence what started it, for the log."""
+    says in a sentence what started it, for the log. Once the agents have used their specialist calls, the coordinator
+    isn't asked, and what arrived is read by rule."""
     run = _Run(case_id, store, team)
     case = store.case(case_id)
     if policyholder.status(case) == "closed":
@@ -86,22 +110,24 @@ async def work_claim(case_id: str, store: WorkingStore, team: "Team", started_by
              **started)
 
     words, outcome, cut_short = "", "Answered", False
-    try:
-        words = await team.coordinator.run(
-            briefing(store.case(case_id), claim, result),
-            {"ask_evidence_agent": run.ask_evidence_agent,
-             "ask_policyholder_assistant": run.ask_policyholder_assistant,
-             "order_evidence": run.order_evidence},
-            run.calls,
-        )
-    except model_use.LimitReached:
-        cut_short = True
-    except Exception as problem:  # logged, never guessed
-        outcome = f"No answer: {type(problem).__name__}: {problem}"[:600]
-    if not cut_short:
-        run.coordinator_step("stop", "", words or outcome, outcome=outcome)
+    if specialist_calls(case) < SPECIALIST_CALLS:
+        try:
+            words = await team.coordinator.run(
+                briefing(store.case(case_id), claim, result),
+                {"ask_evidence_agent": run.ask_evidence_agent,
+                 "ask_policyholder_assistant": run.ask_policyholder_assistant,
+                 "order_evidence": run.order_evidence},
+                run.calls,
+            )
+        except model_use.LimitReached:
+            cut_short = True
+        except Exception as problem:  # logged, never guessed
+            outcome = f"No answer: {type(problem).__name__}: {problem}"[:600]
+        if not cut_short:
+            run.coordinator_step("stop", "", words or outcome, outcome=outcome)
     await run.read_what_was_missed()
     run.mark_unread_unsure()
+    run.ask_why_unlivable()
     run.ask_for_a_new_estimate()
     if cut_short or needs_work(store.case(case_id)):
         run.stopped_at_limit()  # says why, when the limit cut the run short or left something unread
@@ -184,7 +210,7 @@ class _Run:
             return self.refuse("ask_evidence_agent", "The evidence agent has read everything that has arrived.")
         if self.evidence_tries >= EVIDENCE_TRIES:
             return self.refuse("ask_evidence_agent", "The evidence agent gave no answer twice.")
-        if specialist_calls(case) >= SPECIALIST_CALLS:
+        if not self.requested_by and specialist_calls(case) >= SPECIALIST_CALLS:
             return self.refuse("ask_evidence_agent", "This claim has had its four specialist calls.")
         return await self._read_evidence("agent")
 
@@ -210,15 +236,16 @@ class _Run:
         case = self.store.case(self.case_id)
         if model_use.reached():
             return self.refuse("ask_policyholder_assistant", model_use.STOPPED)
-        if self.asked_policyholder or _waiting_for_reply(case):
+        if self.asked_policyholder or policyholder.waiting_for_reply(case):
             return self.refuse("ask_policyholder_assistant", "The policyholder was already asked and hasn't replied.")
         if not self.requested_by and _only_an_estimate_is_needed(case):
             return self.refuse("ask_policyholder_assistant", ONLY_AN_ESTIMATE)
         if not self.requested_by and _nothing_missing(case):
             return self.refuse("ask_policyholder_assistant", "Nothing is missing, so there is nothing to ask for.")
-        if specialist_calls(case) >= SPECIALIST_CALLS - 1:
+        if not self.requested_by and specialist_calls(case) >= SPECIALIST_CALLS - 1:
             return self.refuse("ask_policyholder_assistant",
-                               "A new request would leave no specialist call to read the reply.")
+                               "The agents keep their last call on a claim for reading, so they send no new message "
+                               "themselves.")
 
         written = await self.team.assistant.write(what, case)
         entry = {"agent": "policyholder_assistant", "decided_by": "agent", "action": "write_message", "asked": what,
@@ -256,13 +283,29 @@ class _Run:
         self.rule("record_order", outcome)
         return outcome
 
+    def ask_why_unlivable(self) -> None:
+        """A rule: when the home can't be lived in and no picture shows why, the policyholder is asked once for just
+        that photo. It waits while another message is unanswered, and until everything that arrived is read."""
+        case = self.store.case(self.case_id)
+        if not read_already(case) or case["checklist"].get("advance_picture") != "needed":
+            return
+        if policyholder.why_unlivable_request(case) or policyholder.waiting_for_reply(case):
+            return
+        case = policyholder.request(case, _now(), WHY_UNLIVABLE,
+                                    asks_for="a photo that shows why the home can’t be lived in")
+        case["messages"][-1]["why_unlivable"] = True
+        self.store.save_case(case)
+        marked = " Marked as not really sent." if case["messages"][-1].get("not_sent") else ""
+        self.rule("ask_why_unlivable", "Asked for a photo that shows why the home can’t be lived in. Message on the "
+                                       f"case: \"{WHY_UNLIVABLE}\"{marked}")
+
     def ask_for_a_new_estimate(self) -> None:
         """A rule: when the estimate charges for more roof than the home has, the policyholder is asked once for a
         corrected or second estimate. It waits while another message is unanswered, and until the pictures are read,
         since a destroyed home is paid the limit."""
         case = self.store.case(self.case_id)
         too_much = roof_overcharge(case) if _last_reading(case) else None
-        if not too_much or policyholder.estimate_request(case) or _waiting_for_reply(case):
+        if not too_much or policyholder.estimate_request(case) or policyholder.waiting_for_reply(case):
             return
         words = NEW_ESTIMATE.format(charged=too_much[0], roof=too_much[1])
         case = policyholder.request(case, _now(), words, asks_for="a corrected or second estimate")
@@ -301,10 +344,12 @@ def briefing(case: dict, claim: ClaimFile, result: dict) -> str:
         "open": "The policyholder hasn't replied to the first message.",
         "filed": f"The policyholder confirmed damage and says the home {home} be lived in.",
     }[policyholder.status(case)]
+    if claim.no_photo:
+        reply += " The policyholder says they have no photo showing why the home can't be lived in."
     pictures = ", ".join(picture.name.removeprefix("aerial_") for picture in claim.aerials)
     photos = ", ".join(f"\"{photo['label']}\"" for photo in (case.get("answer") or {}).get("photos", []))
     asked = [message["asks_for"] for message in case.get("messages", []) if message.get("asks_for")]
-    if _waiting_for_reply(case):
+    if policyholder.waiting_for_reply(case):
         waiting = "A message to the policyholder is unanswered, so nothing more can be sent until they reply."
     else:
         waiting = "No message to the policyholder is waiting for a reply."
@@ -390,7 +435,8 @@ def roof_overcharge(case: dict) -> tuple[int, int] | None:
 def _only_an_estimate_is_needed(case: dict) -> bool:
     """A rule: with an estimate for more roof than the home has, nothing is fetched unless something else is open that a
     photo or visit could settle: the storm's damage, why the home can't be lived in, or a part no picture shows."""
-    if not roof_overcharge(case) or case["checklist"].get("why_no_advance"):
+    if not roof_overcharge(case) or case["checklist"].get("why_no_advance") or \
+            case["checklist"].get("advance_picture") == "needed":
         return False
     reading = _last_reading(case)
     if not reading:  # the pictures are read first
@@ -415,13 +461,6 @@ def _what_is_new(case: dict) -> str:
            if photo["name"] not in before["pictures"]]
     new += [f"the {what}" for what in ("statement", "estimate", "uploads") if before[what] != now[what]]
     return ", ".join(new)
-
-
-def _waiting_for_reply(case: dict) -> bool:
-    """True while a message asking the policyholder for something, the first one included, has no reply."""
-    messages = case.get("messages", [])
-    last_request = max((i for i, message in enumerate(messages) if i == 0 or message.get("asks_for")), default=None)
-    return last_request is not None and not any(m["from"] == "policyholder" for m in messages[last_request + 1:])
 
 
 def _now() -> str:

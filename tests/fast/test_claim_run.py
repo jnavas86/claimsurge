@@ -139,7 +139,7 @@ def test_what_the_policyholder_is_asked_goes_on_their_case_with_the_ai_notice_an
     assert message["asks_for"] == "A photo of the window."
     assert "AI assistant" in message["paragraphs"][0] and "CS-2026-00440" in message["paragraphs"][0]
     assert message["paragraphs"][1] == "Please send a photo of the window."
-    assert "Renee Okafor" in message["paragraphs"][2] and message["reach"]
+    assert "Dana Whitfield" in message["paragraphs"][2] and message["reach"]
     assert len(message["paragraphs"]) == 3 and "not_sent" not in message, "Lucia Ibarra has a phone view"
 
 
@@ -180,11 +180,29 @@ def test_a_claim_gets_four_specialist_calls_and_a_request_only_while_one_is_left
 
     assert assistant.asked == [] and reader.calls == 1
     assert [step["reason"] for step in steps if step["action"] == "refuse"] == [
-        "A new request would leave no specialist call to read the reply.",
+        "The agents keep their last call on a claim for reading, so they send no new message themselves.",
         "This claim has had its four specialist calls.",
     ]
     assert claim_run.specialist_calls(store.case(WINDOW_MISSING)) == 4
     assert not claim_run.needs_work(store.case(WINDOW_MISSING)), "a fifth call would follow"
+
+
+def test_what_the_policyholder_sends_is_read_after_the_agents_four_calls_once(world):
+    _, store = world
+    window = findings("minor", parts={"roof": True, "windows": False})
+    work(store, WINDOW_MISSING, Coordinator(EVIDENCE), Reader(window))
+    case = store.case(WINDOW_MISSING)
+    used = [e for e in case["agent_log"] if e["agent"] == "evidence"] * 3
+    store.save_case({**case, "agent_log": [*case["agent_log"], *used]})
+    policyholder.send_photos(store, store.case(WINDOW_MISSING), [], note="The roofer comes Friday.")
+    coordinator, reader = Coordinator(EVIDENCE), Reader(None)
+
+    steps = work(store, WINDOW_MISSING, coordinator, reader)
+
+    assert coordinator.briefing is None and reader.calls == 1
+    assert [(step["agent"], step["action"], step["decided_by"]) for step in steps][1:3] == [
+        ("rules", "read_arrivals", "rule"), ("evidence", "read_evidence", "rule")]
+    assert not claim_run.needs_work(store.case(WINDOW_MISSING)), "an unanswered read isn't tried forever"
 
 
 def test_the_coordinator_cannot_ask_again_when_nothing_has_changed(world):

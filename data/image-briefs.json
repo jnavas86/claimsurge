@@ -130,6 +130,11 @@
      "name": "Back side window",
      "shows": "The side window nearest the back, its glass cracked",
      "on_request": true
+    },
+    {
+     "name": "Bedroom ceiling",
+     "shows": "A large section of the ceiling has come down over the bed, with wet drywall and insulation on the bed and the floor",
+     "on_request": true
     }
    ]
   },

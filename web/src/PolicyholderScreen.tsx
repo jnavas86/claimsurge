@@ -10,6 +10,7 @@ import {
   shorthands,
   Skeleton,
   SkeletonItem,
+  Textarea,
 } from '@fluentui/react-components';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { Picture } from './api';
@@ -20,10 +21,10 @@ import { WorkingDot } from './labels';
 import { useLinkStyles } from './links';
 import { usePageStyles } from './pageStyles';
 import {
+  addToClaim,
   getMyCase,
   getWorking,
   sendAnswer,
-  sendPhotos,
   type Message,
   type MyCase,
   type NewAnswer,
@@ -113,6 +114,18 @@ const useStyles = makeStyles({
   legend: { padding: 0, marginBottom: '12px' },
   submit: { alignSelf: 'stretch' },
   requestForm: { display: 'flex', flexDirection: 'column', gap: '16px' },
+  // A long button's words wrap on a narrow phone.
+  wrap: { height: 'auto', paddingTop: '10px', paddingBottom: '10px', whiteSpace: 'normal', lineHeight: '1.35' },
+  // The note field, with no border around it: white on the soft panel, soft on the page. The focus ring is the
+  // design's, in ink.
+  note: {
+    ...shorthands.borderStyle('none'),
+    ...shorthands.borderRadius('16px'),
+    '::after': { display: 'none' },
+    ':focus-within': { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: color.ink, outlineOffset: '2px' },
+  },
+  noteOnPanel: { backgroundColor: color.white },
+  noteOnPage: { backgroundColor: color.soft },
   // The design's "agent is working" line: a pulsing dot and what is happening.
   working: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: color.gray },
   lines: { width: 'min(260px, 100%)', height: '23px', marginBottom: '24px', ...shorthands.borderRadius('999px') },
@@ -185,6 +198,7 @@ function Thread({ mine }: { mine: MyCase }) {
   const styles = useStyles();
   // The one request still waiting for photos, if there is one.
   const waiting = mine.request ? mine.messages.map((message) => !!message.asks_for).lastIndexOf(true) : -1;
+  const asked = mine.request?.for_photos ? 'Send photos' : 'Reply';
   return (
     <ol className={styles.thread} aria-label="Messages">
       {mine.messages.map((message, index) => (
@@ -196,7 +210,7 @@ function Thread({ mine }: { mine: MyCase }) {
         >
           {message.link && (
             <a href={`#${message.link}`} className={styles.offer}>
-              {index === waiting ? 'Send photos' : mine.answer ? 'See your case' : 'Check on your home'}
+              {index === waiting ? asked : mine.answer ? 'See your case' : 'Check on your home'}
             </a>
           )}
           {message.from === 'policyholder' && <SentPhotos photos={message.photos ?? []} />}
@@ -249,16 +263,25 @@ function SentPhotos({ photos }: { photos: SamplePhoto[] }) {
   );
 }
 
+type Sent = '' | 'answer' | 'photos' | 'note' | 'no_photo';
+
+const THANKS: Record<Exclude<Sent, '' | 'answer'>, string> = {
+  photos: 'Thanks, your photos are in.',
+  note: 'Thanks, your note is on your claim.',
+  no_photo: 'Thanks for telling us. An adjuster will look at your claim and may call you.',
+};
+
 function YourHome({ mine, onSent }: { mine: MyCase; onSent: (mine: MyCase) => void }) {
   const styles = useStyles();
   const page = usePageStyles();
   const link = useLinkStyles();
-  const [justSent, setJustSent] = useState<'' | 'answer' | 'photos'>('');
+  const [justSent, setJustSent] = useState<Sent>('');
 
-  function sent(what: 'answer' | 'photos', latest: MyCase) {
+  function sent(what: Sent, latest: MyCase) {
     setJustSent(what);
     onSent(latest);
-    window.scrollTo(0, 0);
+    // With something still asked for, the form stays where it is and says what arrived.
+    if (!latest.request) window.scrollTo(0, 0);
   }
 
   return (
@@ -275,11 +298,9 @@ function YourHome({ mine, onSent }: { mine: MyCase; onSent: (mine: MyCase) => vo
           Case {mine.case_id} · Policy {mine.policy_id}
         </span>
       </div>
-      {mine.request ? (
-        <PhotoRequest mine={mine} onSent={(latest) => sent('photos', latest)} />
-      ) : (
-        mine.answer && <NextSteps mine={mine} justSent={justSent} />
-      )}
+      {mine.request ? null : mine.answer && <NextSteps mine={mine} justSent={justSent} />}
+      {/* One form, kept where it is, so what's half written stays when a request arrives. */}
+      {mine.add && <SendMore mine={mine} onSent={sent} />}
       <Pictures mine={mine} />
       {!mine.answer && <AnswerForm mine={mine} onAnswered={(answered) => sent('answer', answered)} />}
     </>
@@ -287,7 +308,7 @@ function YourHome({ mine, onSent }: { mine: MyCase; onSent: (mine: MyCase) => vo
 }
 
 /** What happens next, once the policyholder has answered. */
-function NextSteps({ mine, justSent }: { mine: MyCase; justSent: '' | 'answer' | 'photos' }) {
+function NextSteps({ mine, justSent }: { mine: MyCase; justSent: Sent }) {
   const styles = useStyles();
   const title = useRef<HTMLHeadingElement>(null);
   const damaged = mine.answer?.damaged;
@@ -302,7 +323,7 @@ function NextSteps({ mine, justSent }: { mine: MyCase; justSent: '' | 'answer' |
       <h2 id="next-steps" ref={title} tabIndex={-1} className={styles.panelTitle}>
         {damaged ? 'Your claim is filed' : 'Your case is closed'}
       </h2>
-      {justSent === 'photos' && <p>Thanks, your photos are in.</p>}
+      {justSent && justSent !== 'answer' && <p>{THANKS[justSent]}</p>}
       {damaged ? (
         <>
           <p>Claim {mine.case_id} is with your insurer. What happens next:</p>
@@ -321,62 +342,126 @@ function NextSteps({ mine, justSent }: { mine: MyCase; justSent: '' | 'answer' |
   );
 }
 
-/** The photos the assistant asked for, to pick and send. */
-function PhotoRequest({ mine, onSent }: { mine: MyCase; onSent: (mine: MyCase) => void }) {
+/** What the policyholder can send on a filed claim: what the assistant asked for, or a photo or a note at any time. */
+function SendMore({ mine, onSent }: { mine: MyCase; onSent: (what: Sent, latest: MyCase) => void }) {
   const styles = useStyles();
+  const page = usePageStyles();
   const button = useButtonStyles();
   const [picked, setPicked] = useState<string[]>([]);
+  const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState('');
-  const request = mine.request!;
+  // What arrived while the same request stayed open, such as a note beside a request for photos.
+  const [stillAsked, setStillAsked] = useState<{ text: string; what: Exclude<Sent, '' | 'answer'> }>();
+  const status = useRef<HTMLParagraphElement>(null);
+  const request = mine.request;
+  const add = mine.add!;
+  // A photo sent since it was picked is no longer offered.
+  const chosen = picked.filter((name) => add.photos.some((photo) => photo.name === name));
+  const arrived = request && stillAsked?.text === request.text ? stillAsked.what : undefined;
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  useEffect(() => {
+    if (stillAsked) status.current?.focus({ preventScroll: true });
+  }, [stillAsked]);
+
+  function delivered(what: Exclude<Sent, '' | 'answer'>, latest: MyCase) {
+    setPicked([]);
+    setNote('');
+    setSending(false);
+    if (latest.request) setStillAsked({ text: latest.request.text, what });
+    onSent(what, latest);
+  }
+
+  async function deliver(noPhoto: boolean) {
     if (sending) return;
-    if (!picked.length) return setProblem('Pick a photo, then send.');
+    const words = note.trim();
+    if (!noPhoto && !chosen.length && !words) {
+      return setProblem(request?.for_photos ? 'Pick a photo, then send.' : 'Write a note or pick a photo, then send.');
+    }
     setSending(true);
     setProblem('');
+    const what = noPhoto ? 'no_photo' : chosen.length ? 'photos' : 'note';
     try {
-      return onSent(await sendPhotos(picked));
+      return delivered(what, await addToClaim({ photos: chosen, note: words, no_photo: noPhoto }));
     } catch {
-      // The photos may have arrived although the reply didn't.
+      // It may have arrived although the reply didn't.
       const latest = await getMyCase().catch(() => undefined);
-      if (latest?.case && !latest.case.request) return onSent(latest.case);
+      if (latest?.case && latest.case.messages.length > mine.messages.length) return delivered(what, latest.case);
     }
     setSending(false);
     setProblem('That didn’t send. Try again.');
   }
 
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    deliver(false);
+  }
+
+  // A request keeps the name the guided tour points at (web/src/TourPointer.tsx).
+  const heading = request ? 'photos-needed' : 'add-to-claim';
+
   return (
-    <section className={styles.panel} aria-labelledby="photos-needed">
-      <h2 id="photos-needed" className={styles.panelTitle}>
-        We need more photos
+    <section className={request ? styles.panel : styles.section} aria-labelledby={heading}>
+      <h2 id={heading} className={request ? styles.panelTitle : page.section}>
+        {!request ? 'Add to your claim' : request.for_photos ? 'We need more photos' : 'We have a question'}
       </h2>
-      <p>{request.text}</p>
-      {request.photos.length ? (
-        <form className={styles.requestForm} onSubmit={submit}>
+      {request ? (
+        <p>{request.text}</p>
+      ) : (
+        <p className={styles.gray}>Add a photo or a short note at any time. It goes on your claim and is read like the rest.</p>
+      )}
+      {request && arrived && (
+        <p ref={status} tabIndex={-1} role="status">
+          {THANKS[arrived]}
+          {request.for_photos && ' We still need the photos.'}
+        </p>
+      )}
+      <form className={styles.requestForm} onSubmit={submit}>
+        {add.photos.length ? (
           <PhotoPicker
-            legend="Choose the photos to send"
-            photos={request.photos}
-            picked={picked}
+            legend={request ? 'Choose the photos to send' : 'Choose photos to add'}
+            photos={add.photos}
+            picked={chosen}
             onPick={(names) => {
               setPicked(names);
               setProblem('');
             }}
           />
-          {problem && <p role="alert">{problem}</p>}
+        ) : (
+          request?.for_photos && <p>There are no more sample photos for this home.</p>
+        )}
+        <Field label={request ? 'Add a short note (optional)' : 'Your note'}>
+          <Textarea
+            appearance="filled-lighter"
+            className={mergeClasses(styles.note, request ? styles.noteOnPanel : styles.noteOnPage)}
+            value={note}
+            maxLength={500}
+            rows={3}
+            onChange={(_, data) => {
+              setNote(data.value);
+              setProblem('');
+            }}
+          />
+        </Field>
+        {problem && <p role="alert">{problem}</p>}
+        <Button
+          type="submit"
+          className={mergeClasses(button.pill, request ? button.primary : button.secondary, styles.submit)}
+          disabledFocusable={sending}
+        >
+          {sending ? 'Sending…' : !request ? 'Add to my claim' : request.for_photos ? 'Send photos' : 'Send'}
+        </Button>
+        {add.no_photo && (
           <Button
-            type="submit"
-            className={mergeClasses(button.pill, button.primary, styles.submit)}
+            className={mergeClasses(button.pill, request ? button.onPanel : button.secondary, styles.submit, styles.wrap)}
             disabledFocusable={sending}
+            onClick={() => deliver(true)}
           >
-            {sending ? 'Sending…' : 'Send photos'}
+            I don’t have a photo of why I can’t live there
           </Button>
-        </form>
-      ) : (
-        <p>There are no more sample photos for this home.</p>
-      )}
-      <Reach message={mine.messages[0]} />
+        )}
+      </form>
+      {request && <Reach message={mine.messages[0]} />}
     </section>
   );
 }

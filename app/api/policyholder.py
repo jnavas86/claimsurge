@@ -1,11 +1,12 @@
-"""The policyholder's phone view: their messages, their answer, the photos they're asked for and the sample photos they
-can pick. Each demo policyholder with a phone sees only their own case. What they send starts the agents."""
+"""The policyholder's phone view: their messages, their answer, the sample photos they can pick, and what they can add
+to their claim afterwards: photos, a short note, or that they have no photo of why the home can't be lived in. Each
+demo policyholder with a phone sees only their own case. What they send starts the agents."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from app import photos, policyholder, sample_data
+from app import claim_run, photos, policyholder, sample_data
 from app.api.cases import PICTURE_CACHE, acting_as, admit, agent_team, picture_links, working_store
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem
@@ -20,8 +21,10 @@ class Answer(BaseModel):
     photos: list[str] = []
 
 
-class Photos(BaseModel):
-    photos: list[str]
+class Additions(BaseModel):
+    photos: list[str] = []
+    note: str = Field("", max_length=policyholder.NOTE_LIMIT)
+    no_photo: bool = False  # they have no photo of why the home can't be lived in
 
 
 def _case(request: Request, store: WorkingStore) -> dict | None:
@@ -33,6 +36,23 @@ def _case(request: Request, store: WorkingStore) -> dict | None:
     return case if case and case.get("messages") else None
 
 
+def _not_sent_yet(case: dict) -> list[dict]:
+    """The photos of the home they can still send. The ones that show why it can't be lived in are offered only once
+    they say it can't."""
+    answer = case.get("answer") or {}
+    offered = photos.all_photos(case["policy_id"])
+    if answer.get("livable") is False:
+        offered += photos.why_unlivable_photos(case["policy_id"])
+    sent = {photo["name"] for photo in answer.get("photos", [])}
+    return [photo for photo in offered if photo["name"] not in sent]
+
+
+def _can_say_no_photo(case: dict) -> bool:
+    """True when a photo of why the home can't be lived in has been asked for, and they can say they have none."""
+    asked = any(message.get("asks_for") for message in case.get("messages", []))
+    return asked and (case.get("checklist") or {}).get("advance_picture") == "needed"
+
+
 def _view(request: Request, case: dict) -> dict:
     """What the policyholder sees of their own case."""
     policy, person = case["policy"], acting_as(request)["id"]  # admit has let them in
@@ -42,7 +62,7 @@ def _view(request: Request, case: dict) -> dict:
             "url": f"/api/policyholder/photos/{photo['name']}"
             f"?v={photos.version(case['policy_id'], photo['name'])}&as={person}",
         }
-        for photo in photos.all_photos(case["policy_id"])
+        for photo in photos.every_photo(case["policy_id"])
     }
     sent = [photo["name"] for photo in (case.get("answer") or {}).get("photos", [])]
     wanted = policyholder.open_request(case)
@@ -51,6 +71,8 @@ def _view(request: Request, case: dict) -> dict:
     messages = [{key: value for key, value in message.items() if key != "siu_review"} for message in case["messages"]]
     if wanted and ("siu_review" in wanted or "estimate_request" in wanted):
         wanted = None
+    filed = policyholder.status(case) == "filed"
+    left = [every[photo["name"]] for photo in _not_sent_yet(case)] if filed else []
     return {
         "case_id": case["case_id"],
         "policy_id": case["policy_id"],
@@ -66,8 +88,11 @@ def _view(request: Request, case: dict) -> dict:
         "sample_photos": [every[photo["name"]] for photo in photos.sample_photos(case["policy_id"])],
         "request": wanted and {
             "text": wanted["paragraphs"][1],  # the assistant's words
-            "photos": [photo for name, photo in every.items() if name not in sent],
+            "photos": left,
+            "for_photos": policyholder.asks_for_photos(wanted),
         },
+        # What they can add to a filed claim, asked for or not.
+        "add": {"photos": left, "no_photo": _can_say_no_photo(case)} if filed else None,
         "working": request.app.state.work.busy(case["case_id"]),
     }
 
@@ -126,24 +151,34 @@ async def answer(
 
 
 @router.post("/photos")
-async def send_photos(
-    request: Request, body: Photos, store: WorkingStore = Depends(working_store), team=Depends(agent_team)
+async def add_to_claim(
+    request: Request, body: Additions, store: WorkingStore = Depends(working_store), team=Depends(agent_team)
 ) -> dict:
-    """Sends photos the assistant asked for, which starts the agents again."""
+    """Adds photos, a short note, or that they have no photo of why the home can't be lived in, to a filed claim,
+    whether or not anything was asked. What is read starts the agents again."""
     case = _case(request, store)
     if case is None:
         raise HTTPException(404, "You have no case yet.")
     admit(request, case, "phone")
-    if not policyholder.open_request(case):
-        raise HTTPException(409, "No photos have been asked for.")
-    sent = {photo["name"] for photo in case["answer"]["photos"]}
-    left = {photo["name"]: photo for photo in photos.all_photos(case["policy_id"]) if photo["name"] not in sent}
-    if not body.photos or not set(body.photos) <= set(left):
+    if policyholder.status(case) != "filed":
+        raise HTTPException(409, "You have no claim to add to.")
+    note = body.note.strip()
+    if not (body.photos or note or body.no_photo):
+        raise HTTPException(422, "Pick a photo or write a note.")
+    left = {photo["name"]: photo for photo in _not_sent_yet(case)}
+    if not set(body.photos) <= set(left):
         raise HTTPException(422, "There is no such photo to send.")
-    case = policyholder.send_photos(store, case, [left[name] for name in dict.fromkeys(body.photos)])
+    if body.no_photo and not _can_say_no_photo(case):
+        raise HTTPException(409, "No photo of that has been asked for.")
+    asked = policyholder.open_request(case)
+    case = policyholder.send_photos(
+        store, case, [left[name] for name in dict.fromkeys(body.photos)], note=note, no_photo=body.no_photo
+    )
+    claim_run.settle_no_photo(case["case_id"], store)
     if team:
-        request.app.state.work.start(case["case_id"], store, team, "The requested photos arrived.")
-    return {"case": _view(request, case)}
+        why = "The requested photos arrived." if asked and body.photos else "The policyholder added to the claim."
+        request.app.state.work.start(case["case_id"], store, team, why)
+    return {"case": _view(request, store.case(case["case_id"]))}
 
 
 @router.get("/photos/{name}")

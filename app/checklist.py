@@ -138,36 +138,54 @@ def build(claim: ClaimFile, findings: Findings | None, no_reading: str = "Nothin
     policy = claim.policy
     check = price_check(claim.estimate, claim.price_list, policy["hurricane_deductible"]) if claim.estimate else None
     destroyed = bool(findings) and findings.dwelling.damage == "destroyed"
+    advance_picture = _advance_picture(claim, findings, destroyed)
 
     judged = {
         "policy_covers_it": _policy_covers_it(policy),
         "storm_caused_it": _storm_caused_it(claim, findings, no_reading),
         "amount_is_right": _amount_is_right(claim, findings, check, destroyed, no_reading),
-        "policyholder_confirmed": _policyholder_confirmed(claim),
+        "policyholder_confirmed": _policyholder_confirmed(claim, findings, advance_picture),
         "nothing_looks_wrong": _nothing_looks_wrong(claim, findings, no_reading),
     }
     conditions = [_condition(name, *judged[name]) for name in CONDITIONS]
     _mark_quoted(conditions, claim, findings)
     statuses = {name: status for name, (status, _) in judged.items()}
-    recommendation = _recommendation(claim, findings, check, destroyed, statuses)
-    labels = _labels(claim, destroyed, statuses)
+    recommendation = _recommendation(claim, findings, check, destroyed, statuses, advance_picture)
+    labels = _labels(claim, destroyed, statuses, advance_picture)
     return {
         "conditions": conditions,
         "lines_over_price_list": sorted(check["well_above"]) if check else [],
         **recommendation,
         "labels": labels,
         "ready_for_decision": _ready_for_decision(recommendation["recommended_amount"], destroyed, labels, statuses),
+        **({"advance_picture": advance_picture} if advance_picture else {}),
     }
 
 
-def _labels(claim: ClaimFile, destroyed: bool, statuses: dict) -> dict:
-    """Urgency: destroyed in the pictures, else can't be lived in by the policyholder's own answer, else standard.
-    Evidence is complete when nothing is left to gather: a coverage question is the adjuster's to settle."""
-    urgency = "Destroyed" if destroyed else "Unlivable" if claim.livable is False else "Standard"
-    complete = statuses["policy_covers_it"] != MISSING and all(
+def _advance_picture(claim: ClaimFile, findings: Findings | None, destroyed: bool) -> str | None:
+    """For a home the policyholder says can't be lived in, once the pictures are read and none shows why: "needed"
+    while a photo is wanted, or "none" once they say they have none. Otherwise None, as when the policy doesn't
+    cover it or the home is destroyed."""
+    if findings is None or claim.livable is not False or destroyed or _shows_why_unlivable(findings):
+        return None
+    if _policy_covers_it(claim.policy)[0] != ESTABLISHED:
+        return None
+    return "none" if claim.no_photo else "needed"
+
+
+def evidence_label(statuses: dict, advance_picture: str | None) -> str:
+    """Complete only when nothing is left to gather for any payment, the advance's picture included: a coverage
+    question is the adjuster's to settle."""
+    complete = not advance_picture and statuses["policy_covers_it"] != MISSING and all(
         status == ESTABLISHED for name, status in statuses.items() if name != "policy_covers_it"
     )
-    return {"urgency": urgency, "evidence": COMPLETE if complete else INCOMPLETE}
+    return COMPLETE if complete else INCOMPLETE
+
+
+def _labels(claim: ClaimFile, destroyed: bool, statuses: dict, advance_picture: str | None) -> dict:
+    """Urgency: destroyed in the pictures, else can't be lived in by the policyholder's own answer, else standard."""
+    urgency = "Destroyed" if destroyed else "Unlivable" if claim.livable is False else "Standard"
+    return {"urgency": urgency, "evidence": evidence_label(statuses, advance_picture)}
 
 
 def _ready_for_decision(amount: float | None, destroyed: bool, labels: dict, statuses: dict) -> str:
@@ -296,7 +314,7 @@ def _amount_is_right(claim: ClaimFile, findings, check, destroyed: bool, no_read
     return (ESTABLISHED if sound and not not_shown else UNSURE), evidence
 
 
-def _policyholder_confirmed(claim: ClaimFile):
+def _policyholder_confirmed(claim: ClaimFile, findings: Findings | None, advance_picture: str | None):
     if claim.closed:
         return MISSING, [(THREAD, "The policyholder said the home has no damage, so the case is closed.")]
     if not claim.confirmed:
@@ -305,7 +323,18 @@ def _policyholder_confirmed(claim: ClaimFile):
     evidence = [(THREAD, f"Confirmed damage and said the home {home} be lived in.")]
     if claim.statement:
         evidence.append((STATEMENT, f"\"{claim.statement}\""))
+    if advance_picture:  # what they said, beside what the pictures show
+        evidence += [
+            (PICTURES, f"The house: {DWELLING[findings.dwelling.damage]}. No photo shows damage inside it."),
+            (PICTURES, "No picture shows why the home can’t be lived in."),
+        ]
+        if advance_picture == "none":
+            evidence.append((THREAD, f"{_first_name(claim)} says there is no photo that shows why."))
     return ESTABLISHED, evidence
+
+
+def _first_name(claim: ClaimFile) -> str:
+    return claim.policy["holder"].split()[0]
 
 
 def _nothing_looks_wrong(claim: ClaimFile, findings: Findings | None, no_reading: str):
@@ -339,16 +368,25 @@ def _payment(kind: str, amount: float, source: str, rule: str | None, working: l
     return {"kind": kind, "amount": amount, "source": source, "rule": rule, "working": working}
 
 
-def _advance(claim: ClaimFile) -> dict:
+def _advance(claim: ClaimFile, no_picture: bool = False) -> dict:
+    """The living-expense advance. `no_picture` adds that no picture shows why the home can't be lived in, so the
+    adjuster calls first."""
     size = claim.policy["household_size"]
     tier = advance_tier(size, claim.advances)
-    return _payment(
+    payment = _payment(
         "advance",
         tier["amount"],
         f"Standard advance schedule, tier {tier['tier']}, {tier['days']} days",
         "A home that can’t be lived in gets a living-expense advance from the standard schedule, made up for this demo.",
         [f"Household of {size}: tier {tier['tier']}, {money(tier['amount'])} for {tier['days']} days"],
     )
+    if no_picture:
+        first = _first_name(claim)
+        payment["warning"] = (
+            f"No picture shows why the home can’t be lived in, and {first} says there is no photo of it. Call {first} "
+            f"at {claim.policy['phone']}, the number on the claim, before you decide."
+        )
+    return payment
 
 
 def _limit(claim: ClaimFile) -> dict:
@@ -380,10 +418,12 @@ def _shows_why_unlivable(findings: Findings) -> bool:
     return inside or findings.dwelling.damage in ("major", "destroyed")
 
 
-def _recommendation(claim: ClaimFile, findings, check, destroyed: bool, statuses: dict) -> dict:
+def _recommendation(claim: ClaimFile, findings, check, destroyed: bool, statuses: dict,
+                    advance_picture: str | None) -> dict:
     """The payments that can be proposed now, each with the rule it relies on, or why there is none. An adjuster
     decides each one separately. A home that can't be lived in gets the advance first, whether or not the repair
-    amount is settled. The recommended amount is the repair or the limit once that is settled, else the advance."""
+    amount is settled, once a picture shows why, or once the policyholder says they have no photo of it. The
+    recommended amount is the repair or the limit once that is settled, else the advance."""
 
     def none(why: str) -> dict:
         return {"recommended_amount": None, "amount_source": None, "working": [], "why_no_amount": why,
@@ -401,8 +441,9 @@ def _recommendation(claim: ClaimFile, findings, check, destroyed: bool, statuses
     # A destroyed home's fast payment is its limit, so only a home that isn't destroyed gets the advance.
     unlivable = claim.livable is False and not destroyed
     shown = unlivable and _shows_why_unlivable(findings)
+    on_their_word = advance_picture == "none"
     photo_needed = "A photo showing why the home can't be lived in is needed before an advance."
-    payments = [_advance(claim)] if shown else []
+    payments = [_advance(claim, no_picture=on_their_word)] if shown or on_their_word else []
     if statuses["amount_is_right"] == ESTABLISHED:
         payments.append(_limit(claim) if destroyed else _repair(check))
     if not payments:
@@ -414,5 +455,5 @@ def _recommendation(claim: ClaimFile, findings, check, destroyed: bool, statuses
         "working": main["working"],
         "why_no_amount": None,
         "payments": payments,
-        "why_no_advance": photo_needed if unlivable and not shown else None,
+        "why_no_advance": photo_needed if unlivable and not (shown or on_their_word) else None,
     }

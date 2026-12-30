@@ -59,7 +59,7 @@ const useStyles = makeStyles({
 
 const READY = 'Ready for your decision';
 
-type Card = { eyebrow?: string; title: string; why: string; note?: string; link?: Source };
+type Card = { eyebrow?: string; title: string; why: string; warning?: string; note?: string; link?: Source };
 
 /** The payment to decide now: the first one waiting, the fast payment first, else the first one sent back, else the
  * one an SIU review holds. */
@@ -98,6 +98,14 @@ function cardFor(found: Case, list: Checklist, payment: Payment | undefined): Ca
   if (!payment) {
     const approved = found.decisions.filter((d) => d.outcome === 'approved');
     if (approved.some((d) => d.kind === 'repair' || d.kind === 'limit')) {
+      if (list.advance_picture === 'needed' && !approved.some((d) => d.kind === 'advance')) {
+        const first = found.policy.holder.split(' ')[0];
+        return {
+          eyebrow: 'Repair approved',
+          title: 'The advance is still open',
+          why: `It waits on a photo from ${first} that shows why the home can’t be lived in.`,
+        };
+      }
       return { eyebrow: 'Decided', title: 'Nothing left to decide', why: 'Your decisions are in the claims system.' };
     }
     if (approved.length) {
@@ -153,7 +161,10 @@ function cardFor(found: Case, list: Checklist, payment: Payment | undefined): Ca
       return {
         eyebrow,
         title: 'Living-expense advance',
-        why: `The home can’t be lived in. ${rest}`,
+        why: payment.warning
+          ? `${found.policy.holder.split(' ')[0]} says the home can’t be lived in. ${rest}`
+          : `The home can’t be lived in. ${rest}`,
+        warning: payment.warning,
         note: `For a household of ${found.policy.household_size}.`,
       };
     }
@@ -283,6 +294,12 @@ export function DecisionPanel({
             {card.title}
           </h2>
           <p className={styles.why}>{card.why}</p>
+          {card.warning && (
+            <p className={styles.problem}>
+              <span className={styles.dot} style={{ backgroundColor: color.amber }} aria-hidden="true" />
+              <span>{card.warning}</span>
+            </p>
+          )}
           {sentBack && (
             <p className={styles.small}>
               Sent back by {sentBack.decided_by}: “{sentBack.reason}”

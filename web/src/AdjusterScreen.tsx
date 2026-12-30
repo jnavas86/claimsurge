@@ -296,6 +296,7 @@ function Prepared({ lines, onOpened }: { lines: CaseLine[]; onOpened: () => void
                     sent_back: null,
                     why_no_amount: null,
                     siu_review: null,
+                    advance_picture: null,
                   })}
                 </span>
                 <span className={styles.small}>{line.case_id}</span>
@@ -365,7 +366,8 @@ function toDecide({
   sent_back,
   why_no_amount,
   siu_review,
-}: Pick<CaseLine, 'group' | 'waiting' | 'approved' | 'sent_back' | 'why_no_amount' | 'siu_review'>) {
+  advance_picture,
+}: Pick<CaseLine, 'group' | 'waiting' | 'approved' | 'sent_back' | 'why_no_amount' | 'siu_review' | 'advance_picture'>) {
   const paid = approved.map((p) => `${PAYMENT[p.kind].toLowerCase()} ${money(p.amount)}`).join(' and ');
   const held =
     siu_review?.status === 'open' && !approved.some((p) => p.kind === 'repair' || p.kind === 'limit')
@@ -385,7 +387,9 @@ function toDecide({
   if (group === 'sent_back') return `Sent back: ${sent_back}`;
   if (group === 'decided') return `Approved: ${paid}`;
   if (held) return paid ? `Approved: ${paid}. ${held}` : held;
-  return paid ? `Approved: ${paid}. The repair is still open` : why_no_amount;
+  if (!paid) return why_no_amount;
+  const advanceOpen = advance_picture === 'needed' && approved.some((p) => p.kind === 'repair' || p.kind === 'limit');
+  return `Approved: ${paid}. The ${advanceOpen ? 'advance' : 'repair'} is still open`;
 }
 
 /** The claim's or case's state, after its number. */
@@ -415,7 +419,12 @@ function Row({ line }: { line: CaseLine }) {
         </span>
         {(line.evidence || line.days_left !== null || line.siu_review) && (
           <span className={styles.status}>
-            {line.evidence && <span>Evidence {line.evidence.toLowerCase()}</span>}
+            {line.evidence && (
+              <span>
+                Evidence {line.evidence.toLowerCase()}
+                {line.evidence_note && ` · ${line.evidence_note}`}
+              </span>
+            )}
             {line.days_left !== null && <DaysLeft days={line.days_left} />}
             {line.siu_review && <ReviewMark review={line.siu_review} />}
           </span>

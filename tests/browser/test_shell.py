@@ -362,7 +362,7 @@ def test_the_policyholder_confirms_damage_on_their_phone(page, insurer, size):
 
     messages = page.get_by_role("list", name="Messages").get_by_role("listitem")
     expect(messages).to_have_count(1)
-    for words in ("AI assistant", "I’m writing because", "Renee Okafor, Florida adjuster license DEMO-0001"):
+    for words in ("AI assistant", "I’m writing because", "Dana Whitfield, Florida adjuster license DEMO-0002"):
         expect(messages.first).to_contain_text(words)
     call = messages.first.get_by_role("link", name="To reach a person, call (941) 555-0100.")
     expect(call).to_have_attribute("href", "tel:+19415550100")

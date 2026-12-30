@@ -194,7 +194,7 @@ def case_view(case_id: str, request: Request, claims: ClaimsSystem, store: Worki
         "working": working,
         "now": case_records.now_doing(case) if working else None,
         **decisions.view(case, record),
-        **{key: shown[key] for key in ("status", "group", "urgency", "evidence")},
+        **{key: shown[key] for key in ("status", "group", "urgency", "evidence", "evidence_note")},
         "filed_at": record["filed_at"] if record else None,
         "askable": claim_run.askable(case),
         "conversation": assistant_run.conversation(case),

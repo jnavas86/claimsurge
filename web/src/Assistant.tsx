@@ -283,7 +283,10 @@ export function Assistant({
       {limit ? (
         <p className={styles.stopped}>
           <span className={styles.dot} aria-hidden="true" />
-          <span>{stoppedForToday(limit)}</span>
+          <span>
+            {stoppedForToday(limit)} To reach {found.policy.holder.split(' ')[0]}, call {found.policy.phone}, the number on
+            the claim.
+          </span>
         </p>
       ) : (
         <form className={styles.box} onSubmit={submit}>

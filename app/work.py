@@ -80,8 +80,11 @@ class Work:
 
     async def _run(self, case_id: str, store: WorkingStore, team, started_by: str) -> None:
         async with self._locks.setdefault(case_id, asyncio.Lock()):
-            case = store.case(case_id)
-            if case is None or not claim_run.needs_work(case):
+            if store.case(case_id) is None:
+                return
+            # A run under way when the policyholder said they have no photo may have saved the checklist without it.
+            claim_run.settle_no_photo(case_id, store)
+            if not claim_run.needs_work(store.case(case_id)):
                 return
             try:
                 await claim_run.work_claim(case_id, store, team, started_by)

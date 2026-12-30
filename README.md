@@ -30,6 +30,7 @@
 > One pattern is found across claims: a rule matches estimates from one contractor line by line, a fraud agent with no tools judges them, and an SIU review holds only the payments that rely on them. With a planted pattern, it flagged the four planted claims and no other in 3 of 3 runs ([results, not a blind test](docs/evaluation/fraud-benchmark.md); `python -m tests.model.score_fraud` re-runs it, about $0.03; [screenshots](docs/screenshots/task-23/)). Two of the four, CS-2026-00445 and 00447, are also caught on a single claim, by the roof rule below. The other two, 00446 and 00448, are caught only by comparing claims with each other.
 > An upload that tries to give orders is marked suspicious on the checklist, with its words quoted. The planted letter and two differently worded ones were each marked in 3 of 3 runs, and a letter with no orders never was ([one claim's check](docs/evaluation/hidden-instructions.md); `python -m tests.model.hidden_instructions` re-runs it, about $0.002 a run).
 > An estimate that charges for more than 15% more roof than the home has leaves "the amount is right" unsure, with both figures and no repair amount. No photo is asked for, since a photo can't settle a roof's size: a rule asks once for a corrected or second estimate ([screenshots](docs/screenshots/task-23b/)).
+> Changed after a try-out: when a home can't be lived in and no picture shows why, a rule asks once for just that photo, "I have none" leaves the advance to the adjuster to decide after a call, and a policyholder can add a photo or a short note to a claim at any time ([screenshots](docs/screenshots/task-12d/); `python -m tests.model.photo_loop --unlivable` walks it with the real agents, about $0.005).
 > [The deploy steps](#deploy-your-own-copy) set up a second copy from a fresh download, which ran the demo and was then removed. An administrator ran them, not a stranger.
 > A guided tour walks a visitor through the demo run in 14 steps, marking each done only when the app has its result ([words](docs/design/tour-script.md), [screenshots](docs/screenshots/task-24/); checked in a browser with scripted stand-ins for the agents).
 
@@ -57,9 +58,13 @@ Agents run the process and adjusters own the decisions. A case is opened before 
 
 <img src="docs/screenshots/task-10/phone-policyholder-thread.png" width="300" alt="The policyholder's messages on a phone: the first message, their answer with two photos, and what happens next">
 
-**Agents fetch what is missing.** A coordinator agent works each filed claim and chooses what to get: a photo from the policyholder, or a drone flight or site visit. When a requested photo arrives, the checklist updates without anyone asking. A visit or flight costs more than the agents may order, so it waits for the supervisor. It asks for nothing more while a message is unanswered, and each claim gets at most four specialist calls.
+**Agents fetch what is missing.** A coordinator agent works each filed claim and chooses what to get: a photo from the policyholder, or a drone flight or site visit. When a requested photo arrives, the checklist updates without anyone asking. A visit or flight costs more than the agents may order, so it waits for the supervisor. It asks for nothing more while a message is unanswered, and on their own the agents use at most four specialist calls on a claim; what the adjuster asks for doesn't count.
 
 <img src="docs/screenshots/task-12c/phone-photos-asked.jpg" width="300" alt="Lucia Ibarra's phone: we need more photos, the two cracked windows, with sample photos to pick and a Send photos button">
+
+**A home that can't be lived in gets a way to show why.** When no picture shows why, a rule asks once for just that photo, the claim says its evidence is incomplete and that the advance waits on the policyholder, and the repair goes ahead. They can send the photo, or say they have none: then nothing is refused, and the advance goes to the adjuster to decide after calling them. After filing, they can add a photo or a short note at any time; a note is read exactly like an uploaded file, as evidence and never as an instruction. This came out of a try-out of the demo.
+
+<img src="docs/screenshots/task-12d/phone-02-follow-up.jpg" width="300" alt="Lucia Ibarra's phone: a request for one photo that shows why she can't live in her home, the bedroom ceiling to pick, a note field, a Send photos button and a button to say she has no such photo">
 
 **The work is visible as it happens.** The adjuster's open claim keeps a history, oldest first: who acted (a rule, an agent or a person), what they did and why. While the agents work, each step appears as they take it, and a pulsing row says what is happening now.
 
@@ -230,7 +235,7 @@ Your own computer is then shut out of the database, so the "from this computer" 
 Everything is made up. The button at the top right shows who you are acting as; switch there.
 
 1. As **Renee Okafor**, the supervisor, press **Load the storm**. A case opens for each home in its path. **Play the sample answers** then fills the adjuster's queue, marked as simulated (about a minute and a half, about $0.01).
-2. As **Lucia Ibarra**, a policyholder, read the message, say the home is damaged, answer whether you can live there, add a photo and press **File my claim**. The agents start. When they ask for more photos, send them.
+2. As **Lucia Ibarra**, a policyholder, read the message, say the home is damaged, answer whether you can live there, add a photo and press **File my claim**. The agents start. When they ask for more photos, send them. If you said you can't live there, the phone also offers a photo that shows why, or lets you say you have none. After that, you can add a photo or a short note at any time.
 3. As **Dana Whitfield**, the desk adjuster, open her claim. Look at the checklist, the evidence and the claim history, ask the assistant a question, then approve.
 4. Follow **Open the claims system** to see the claim, the decision and the payment request.
 5. End the address with `#CS-2026-01001`, a claim that isn't Dana's: it is refused, and logged.
@@ -334,7 +339,7 @@ This is a demo. These are simulated or left for later:
 
 - All data is made up, including the images, which are AI-generated. It does not prove accuracy on real storm damage.
 - Only the 20 sample homes have pictures. The other 109 cases say "Aerial imagery not received yet".
-- Two made-up policyholders, Marisol Vega and Lucia Ibarra, have a phone view. They pick from sample photos; uploading your own isn't built.
+- Two made-up policyholders, Marisol Vega and Lucia Ibarra, have a phone view. They pick from sample photos and can type a short note; uploading your own photos or documents isn't built.
 - The other sample policyholders' answers are played by a demo control on the supervisor's screen, and marked as simulated. One of them hasn't been reached, so nothing is played for that home. An agent's message to one of them is marked as not really sent and stays unanswered.
 - The insurer's claims system, payments, the imagery source, drone flights and site visits are stand-ins. A drone flight or visit an agent asks for is recorded for the supervisor; the screen to answer it isn't built yet.
 - Microsoft 365 controls (Entra access packages, Teams, DLP) are documented, not running.
@@ -344,10 +349,11 @@ This is a demo. These are simulated or left for later:
 - Sending a claim back records the adjuster's reason. The agents don't act on it yet. Claims can't be sent back in a batch.
 - The check across claims is narrow: it compares estimates from one contractor, on this demo's claims only. A match (the same lines, each quantity and price within 5%) and the 5-day review are assumptions. In production the comparison would run across all open claims and earlier storms.
 - A pattern only shows once a second matching claim arrives, and an approval made before that stands. The review shows it.
-- A second estimate can be asked for, but not sent: the phone view takes photos only. An open review doesn't stop the count of days left to pay or deny.
+- A second estimate can be asked for, but not sent: the phone view takes photos and short notes, not documents. An open review doesn't stop the count of days left to pay or deny.
 - Days left follow only Florida's pay-or-deny deadline, not others such as the 7-day acknowledgment, and leave out what's listed above: the regulators' extension, the statute's pauses and its excuse for fraud or lack of cooperation.
 - There is no deny button: version one approves, changes an amount or sends back.
-- The adjuster's assistant can put a question to the policyholder, but in the demo they can reply only with photos, or by phone. The policyholder can't ask the assistant questions yet.
+- The adjuster's assistant can put a question to the policyholder, but in the demo they can reply only with a photo or a short note, or by phone. The policyholder can't ask the assistant questions yet.
+- A note that tries to give orders is marked on the checklist and, like an uploaded letter that does, holds that claim's payments until a person has looked. There's no button to clear it.
 - The adjuster minutes on the Results page are assumed for both paths. The demo's own timing is someone deciding made-up claims, not a real review.
 - No stranger has deployed this from the README. Its builder did, as an administrator, on one kind of subscription ([what was tested](#deploy-your-own-copy)). The guest invitation in `scripts\invite-user.ps1` has never been run.
 
