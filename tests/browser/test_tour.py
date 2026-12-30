@@ -307,7 +307,11 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     send = page.get_by_role("link", name="Send photos")
     expect_pointed(page, send)
     send.click()
-    expect_pointed(page, page.locator("section[aria-labelledby='photos-needed']"))
+    needed = page.locator("section[aria-labelledby='photos-needed']")
+    expect_pointed(page, needed)
+    # She can still live there, so no ceiling photo and no "I don't have one" come up on the tour's path (task 12d).
+    expect(needed.get_by_role("checkbox")).to_have_count(2)  # the two windows
+    expect(page.get_by_role("button", name=re.compile("have a photo of why"))).to_have_count(0)
     page.get_by_role("checkbox", name="Front side window").check()
     page.get_by_role("checkbox", name="Back side window").check()
     page.wait_for_timeout(1000)  # the access log keeps times to the second, and a real read takes longer than that
@@ -321,6 +325,8 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     expect_pointed(page, lucia)
     lucia.click()
     expect(page.locator("#record-decision")).to_contain_text("$2,721")
+    history = page.get_by_role("region", name="Claim history")
+    expect(history).not_to_contain_text("shows why the home can’t be lived in")  # no follow-up for her
     expect_done(page, 7)
     expect_pointed(page, page.locator("#record-decision"))
     shot(page, size, 7, "updated-by-itself")
