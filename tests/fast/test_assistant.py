@@ -157,6 +157,22 @@ def test_its_tools_show_only_the_open_claim_and_take_no_claim_to_read(demo):
         assert not {"case_id", "claim_id", "claim", "case"} & set(tool.parameters.get("properties", {}))
 
 
+def test_the_price_lists_high_is_said_of_the_price_for_one_never_of_the_lines_total(demo):
+    client, _, _, crew = demo
+    crew.adjuster = Scripted(tools=[("read_evidence", {})], parts=[("Made up.", "Repair estimate")])
+
+    ready(demo, LUCIA_CASE)
+    ask(client, LUCIA_CASE, "Why this amount?")
+    # $1,810 is the two windows together: the list's high is what one may cost.
+    assert ("Window replacement, impact rated: 2 × $905 each = $1,810 in total. "
+            "The price each, $905, is within the price list's high of $1,400 each.") in crew.adjuster.heard[0]
+
+    ready(demo, MARISOL)
+    ask(client, MARISOL, "Why this amount?")
+    assert ("Architectural shingles, installed: 15 × $882 per square = $13,230 in total. "
+            "The price per square, $882, is well above the price list's high of $420 per square.") in crew.adjuster.heard[0]
+
+
 def test_words_in_an_upload_reach_it_fenced_as_evidence(demo):
     client, _, store, crew = demo
     seen = findings(parts={"roof": True}).model_copy(update={"nothing_looks_wrong": LooksWrong(
