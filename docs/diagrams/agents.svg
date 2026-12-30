@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 596" width="880" height="596" role="img" aria-labelledby="title desc" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title id="title">The five agents, what each can do, and the limits they work within</title>
+  <desc id="desc">Five agents, numbered. Agent 1, the coordinator, works each filed claim and chooses the next step. It has three tools and each only asks. Two of them call other agents: agent 2, the evidence agent, which reads pictures, photos, statements and estimates and has no tools; and agent 3, the policyholder assistant, which words each message and has no tools. The third tool is not an agent: it records a request for a drone flight or a site visit, which waits for the supervisor when it costs more than the agents may order. When requested evidence arrives, the coordinator starts again by itself. Two more agents work beside people. Agent 4, the adjuster's assistant, has eight tools: five read the open claim and three only ask for evidence. Agent 5, the comparison agent, has no tools and judges matches that a rule found across claims, for the SIU investigator. Limits apply to all of them: at most four specialist calls on a claim that they choose on their own, one unanswered message at a time, every step logged with its reason and cost, and a daily spending limit. The agents are defined in Microsoft Foundry and run by Microsoft Agent Framework.</desc>
+  <style>
+    .loop { stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -12; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#6B6F76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <rect width="880" height="596" rx="20" fill="#FFFFFF"/>
+  <text x="40" y="52" fill="#6B6F76" font-size="13">On every filed claim</text>
+  <rect x="40" y="68" width="262" height="176" rx="16" fill="#111114"/>
+  <circle cx="74" cy="104" r="15" fill="#FFFFFF"/><path d="M0,-7 C1,-2 2,-1 7,0 C2,1 1,2 0,7 C-1,2 -2,1 -7,0 C-2,-1 -1,-2 0,-7Z" transform="translate(74 104)" fill="#111114"/><circle cx="87" cy="92" r="8.5" fill="#3B5BFD"/><text x="87" y="95.7" fill="#FFFFFF" font-size="10.5" font-weight="700" text-anchor="middle">1</text>
+  <text x="100" y="110" fill="#FFFFFF" font-size="19" font-weight="500">Coordinator</text>
+  <text x="62" y="146" fill="#B4B6BC" font-size="12.5">Picks the next step and says why.</text>
+  <text x="62" y="178" fill="#FFFFFF" font-size="13">3 tools. Each one only asks.</text>
+  <text x="62" y="202" fill="#FFFFFF" font-size="13">Stops when the claim is ready</text>
+  <text x="62" y="220" fill="#FFFFFF" font-size="13">for a person, or waiting on one.</text>
+  <rect x="382" y="68" width="458" height="52" rx="14" fill="#F6F6F7"/>
+  <circle cx="412" cy="94" r="15" fill="#111114"/><path d="M0,-7 C1,-2 2,-1 7,0 C2,1 1,2 0,7 C-1,2 -2,1 -7,0 C-2,-1 -1,-2 0,-7Z" transform="translate(412 94)" fill="#FFFFFF"/><circle cx="425" cy="82" r="8.5" fill="#3B5BFD"/><text x="425" y="85.7" fill="#FFFFFF" font-size="10.5" font-weight="700" text-anchor="middle">2</text>
+  <text x="440" y="90" fill="#111114" font-size="14.5" font-weight="500">Evidence agent</text>
+  <text x="440" y="108" fill="#6B6F76" font-size="12">Reads pictures, photos, statements and estimates. No tools.</text>
+  <line x1="308" y1="94" x2="374" y2="94" stroke="#111114" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="382" y="128" width="458" height="52" rx="14" fill="#F6F6F7"/>
+  <circle cx="412" cy="154" r="15" fill="#111114"/><path d="M0,-7 C1,-2 2,-1 7,0 C2,1 1,2 0,7 C-1,2 -2,1 -7,0 C-2,-1 -1,-2 0,-7Z" transform="translate(412 154)" fill="#FFFFFF"/><circle cx="425" cy="142" r="8.5" fill="#3B5BFD"/><text x="425" y="145.7" fill="#FFFFFF" font-size="10.5" font-weight="700" text-anchor="middle">3</text>
+  <text x="440" y="150" fill="#111114" font-size="14.5" font-weight="500">Policyholder assistant</text>
+  <text x="440" y="168" fill="#6B6F76" font-size="12">Words each message to the policyholder. No tools.</text>
+  <line x1="308" y1="154" x2="374" y2="154" stroke="#111114" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="382.75" y="188.75" width="456.5" height="54.5" rx="14" fill="none" stroke="#D4D4D8" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <text x="402" y="211" fill="#111114" font-size="14.5" font-weight="500">A drone flight or a site visit</text>
+  <text x="402" y="229" fill="#6B6F76" font-size="12">Not an agent. A request the coordinator records; it waits for the supervisor.</text>
+  <line x1="308" y1="216" x2="374" y2="216" stroke="#111114" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#a)"/>
+  <path class="loop" d="M 611 252 C 611 290, 171 290, 171 256" fill="none" stroke="#3B5BFD" stroke-width="1.6"/>
+  <path d="M 164 264 L 171 254 L 178 264" fill="none" stroke="#3B5BFD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="391" y="306" fill="#6B6F76" font-size="12.5" text-anchor="middle">When the evidence arrives, the coordinator starts again by itself</text>
+  <line x1="40" y1="330" x2="840" y2="330" stroke="#ECECEE"/>
+  <text x="40" y="362" fill="#6B6F76" font-size="13">Beside people</text>
+  <rect x="40" y="376" width="390" height="132" rx="16" fill="#F6F6F7"/>
+  <circle cx="74" cy="412" r="15" fill="#111114"/><path d="M0,-7 C1,-2 2,-1 7,0 C2,1 1,2 0,7 C-1,2 -2,1 -7,0 C-2,-1 -1,-2 0,-7Z" transform="translate(74 412)" fill="#FFFFFF"/><circle cx="87" cy="400" r="8.5" fill="#3B5BFD"/><text x="87" y="403.7" fill="#FFFFFF" font-size="10.5" font-weight="700" text-anchor="middle">4</text>
+  <text x="102" y="410" fill="#111114" font-size="16" font-weight="500">Adjuster's assistant</text>
+  <text x="102" y="428" fill="#6B6F76" font-size="12.5">Answers from the open claim, with sources.</text>
+  <text x="62" y="458" fill="#111114" font-size="12.5">8 tools: 5 read the open claim,</text>
+  <text x="62" y="475" fill="#111114" font-size="12.5">3 only ask for more evidence.</text>
+  <text x="62" y="492" fill="#111114" font-size="12.5">It can't see other claims or SIU notes.</text>
+  <rect x="450" y="376" width="390" height="132" rx="16" fill="#F6F6F7"/>
+  <circle cx="484" cy="412" r="15" fill="#111114"/><path d="M0,-7 C1,-2 2,-1 7,0 C2,1 1,2 0,7 C-1,2 -2,1 -7,0 C-2,-1 -1,-2 0,-7Z" transform="translate(484 412)" fill="#FFFFFF"/><circle cx="497" cy="400" r="8.5" fill="#3B5BFD"/><text x="497" y="403.7" fill="#FFFFFF" font-size="10.5" font-weight="700" text-anchor="middle">5</text>
+  <text x="512" y="410" fill="#111114" font-size="16" font-weight="500">Comparison agent</text>
+  <text x="512" y="428" fill="#6B6F76" font-size="12.5">Works for the SIU investigator.</text>
+  <text x="472" y="458" fill="#111114" font-size="12.5">No tools. A rule finds estimates that</text>
+  <text x="472" y="475" fill="#111114" font-size="12.5">match across claims. The agent judges</text>
+  <text x="472" y="492" fill="#111114" font-size="12.5">whether there is an ordinary explanation.</text>
+  <rect x="40" y="526" width="216" height="30" rx="15" fill="none" stroke="#D4D4D8"/>
+  <text x="148.0" y="545.5" fill="#111114" font-size="11" text-anchor="middle">At most 4 calls a claim on their own</text>
+  <rect x="268" y="526" width="198" height="30" rx="15" fill="none" stroke="#D4D4D8"/>
+  <text x="367.0" y="545.5" fill="#111114" font-size="11" text-anchor="middle">One unanswered message at a time</text>
+  <rect x="478" y="526" width="206" height="30" rx="15" fill="none" stroke="#D4D4D8"/>
+  <text x="581.0" y="545.5" fill="#111114" font-size="11" text-anchor="middle">Every step logged: reason and cost</text>
+  <rect x="696" y="526" width="144" height="30" rx="15" fill="none" stroke="#D4D4D8"/>
+  <text x="768.0" y="545.5" fill="#111114" font-size="11" text-anchor="middle">A daily spending limit</text>
+  <text x="40" y="579" fill="#6B6F76" font-size="12">Defined in Microsoft Foundry and run by Microsoft Agent Framework. Rules in ordinary code set every status and amount.</text>
+</svg>

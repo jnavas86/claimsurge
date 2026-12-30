@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 520" width="880" height="520" role="img" aria-labelledby="title desc" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title id="title">Symptoms and the two root causes beneath them</title>
+  <desc id="desc">An iceberg. Above the water are the symptoms everyone sees: policyholders wait weeks for a callback, deadlines are at risk, fraud slips through, the backlog grows, data leaked twice last season, and surge adjusters are slow to start. Below the water are two root causes. First, the adjuster's time goes to work that needs no judgment: every manual step on every claim, photos chased by hand, everything waiting its turn. Second, surge onboarding trades security for speed: independent adjusters are needed in days, so shared mailboxes, file shares and broad access expose data. A slow process demands more people, and rushing them in invites leaks. ClaimSurge goes after both causes.</desc>
+  <style>
+    .in { animation: rise .7s ease-out backwards; }
+    @keyframes rise { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .in { animation: none; } }
+  </style>
+  <rect width="880" height="520" rx="20" fill="#FFFFFF"/>
+  <rect x="20" y="200" width="840" height="300" rx="16" fill="#F6F6F7"/>
+  <line x1="20" y1="200" x2="860" y2="200" stroke="#D4D4D8" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <g transform="translate(40 200) scale(0.9) translate(-40 -200)">
+    <polygon points="96,200 132,118 152,146 176,84 206,150 226,128 254,200" fill="#FFFFFF" stroke="#111114" stroke-width="2.2" stroke-linejoin="round"/>
+    <polygon points="80,200 170,200 170,470 126,464 72,418 52,300" fill="#111114"/>
+    <polygon points="170,200 262,200 290,292 276,410 216,466 170,470" fill="#6B6F76"/>
+    <g fill="#FFFFFF" font-size="14" font-weight="600" text-anchor="middle">
+      <text x="114" y="326">Slow claim</text><text x="114" y="345">process</text>
+      <text x="226" y="326">Rushed</text><text x="226" y="345">onboarding</text>
+    </g>
+  </g>
+  <text x="306" y="50" fill="#6B6F76" font-size="13">What everyone sees</text>
+  <g font-size="12" fill="#6B6F76">
+    <circle cx="604" cy="46" r="4" fill="#111114"/><text x="614" y="50">The claim process</text>
+    <circle cx="734" cy="46" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5"/><text x="744" y="50">Surge onboarding</text>
+  </g>
+  <g class="in" style="animation-delay:0.20s">
+    <rect x="306" y="66" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE"/><circle cx="321" cy="85" r="4" fill="#111114"/>
+    <text x="333" y="89" fill="#111114" font-size="13.5" font-weight="500">Policyholders wait</text>
+    <text x="333" y="106" fill="#6B6F76" font-size="11.5">weeks for a callback</text>
+  </g>
+  <g class="in" style="animation-delay:0.35s">
+    <rect x="489" y="66" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE"/><circle cx="504" cy="85" r="4" fill="#111114"/>
+    <text x="516" y="89" fill="#111114" font-size="13.5" font-weight="500">Deadlines at risk</text>
+    <text x="516" y="106" fill="#6B6F76" font-size="11.5">60 days to pay or deny</text>
+  </g>
+  <g class="in" style="animation-delay:0.50s">
+    <rect x="672" y="66" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE"/><circle cx="687" cy="85" r="4" fill="#111114"/>
+    <text x="699" y="89" fill="#111114" font-size="13.5" font-weight="500">Fraud slips through</text>
+    <text x="699" y="106" fill="#6B6F76" font-size="11.5">no time to spot it</text>
+  </g>
+  <g class="in" style="animation-delay:0.65s">
+    <rect x="306" y="126" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE"/><circle cx="321" cy="145" r="4" fill="#111114"/>
+    <text x="333" y="149" fill="#111114" font-size="13.5" font-weight="500">Backlog grows</text>
+    <text x="333" y="166" fill="#6B6F76" font-size="11.5">180,000 in one week</text>
+  </g>
+  <g class="in" style="animation-delay:0.80s">
+    <rect x="489" y="126" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE"/><circle cx="504" cy="145" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5"/>
+    <text x="516" y="149" fill="#111114" font-size="13.5" font-weight="500">Data leaks</text>
+    <text x="516" y="166" fill="#6B6F76" font-size="11.5">two last season</text>
+  </g>
+  <g class="in" style="animation-delay:0.95s">
+    <rect x="672" y="126" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE"/><circle cx="687" cy="145" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5"/>
+    <text x="699" y="149" fill="#111114" font-size="13.5" font-weight="500">Slow starts</text>
+    <text x="699" y="166" fill="#6B6F76" font-size="11.5">onboarding takes days</text>
+  </g>
+  <text x="306" y="234" fill="#6B6F76" font-size="13">What sits underneath</text>
+  <g class="in" style="animation-delay:1.30s">
+    <rect x="306" y="246" width="259" height="166" rx="14" fill="#FFFFFF" stroke="#ECECEE"/><circle cx="328" cy="270" r="4" fill="#111114"/>
+    <text x="340" y="274" fill="#6B6F76" font-size="12">Root cause 1</text>
+    <text x="324" y="300" fill="#111114" font-size="14.5" font-weight="500">The adjuster's time goes to</text>
+    <text x="324" y="319" fill="#111114" font-size="14.5" font-weight="500">work that needs no judgment</text>
+    <g fill="#6B6F76" font-size="12.5"><text x="324" y="348">Every manual step, on every claim</text><text x="324" y="368">Photos and documents chased</text><text x="324" y="388">Everything waits its turn</text></g>
+  </g>
+  <g class="in" style="animation-delay:1.55s">
+    <rect x="581" y="246" width="259" height="166" rx="14" fill="#FFFFFF" stroke="#ECECEE"/><circle cx="603" cy="270" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5"/>
+    <text x="615" y="274" fill="#6B6F76" font-size="12">Root cause 2</text>
+    <text x="599" y="300" fill="#111114" font-size="14.5" font-weight="500">Surge onboarding trades</text>
+    <text x="599" y="319" fill="#111114" font-size="14.5" font-weight="500">security for speed</text>
+    <g fill="#6B6F76" font-size="12.5"><text x="599" y="348">Independent adjusters in days</text><text x="599" y="368">Shared mailboxes and file shares</text><text x="599" y="388">Broad access exposes data</text></g>
+  </g>
+  <text x="306" y="446" fill="#111114" font-size="15" font-weight="500">A slow process demands more people. Rushing them in invites leaks.</text>
+  <text x="306" y="470" fill="#6B6F76" font-size="14">ClaimSurge goes after both causes, not the symptoms.</text>
+</svg>

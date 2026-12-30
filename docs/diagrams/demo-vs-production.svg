@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 568" width="880" height="568" role="img" aria-labelledby="title desc" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title id="title">What changes between this demo and production</title>
+  <desc id="desc">A table of ten parts, with the demo on the left and production on the right. Front door: none in the demo, Azure Front Door with a web firewall in production. Network: public addresses, against a private network. Web app: one copy on the free plan, against Azure App Service Premium across three zones. Pictures and documents: kept with the web app, against Azure Blob Storage. Working store: serverless Azure Cosmos DB, against Cosmos DB that grows by the hour with continuous backup. Agents and model: Foundry on a public network, against Foundry Agent Service on the private network within US data zones. Connector: calls a stand-in database, against Azure API Management and a private connection to the real systems. Staff sign-in: guests invited by a script, against the insurer's own Entra tenant with access packages that expire. Policyholders: picked from a menu, against Microsoft Entra External ID. Monitoring: the agents' log and a budget alert, against Application Insights with alerts and security monitoring. What stays the same: the screens, the rules, the five agents, the checklist and the connector's operations.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#6B6F76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <rect width="880" height="568" rx="20" fill="#FFFFFF"/>
+  <text x="232" y="54" fill="#111114" font-size="15" font-weight="500">This demo</text>
+  <text x="520" y="54" fill="#111114" font-size="15" font-weight="500">Production</text>
+  <rect x="506" y="30" width="334" height="428" rx="16" fill="#F6F6F7"/>
+  <text x="520" y="54" fill="#111114" font-size="15" font-weight="500">Production</text>
+  <text x="826" y="54" fill="#6B6F76" font-size="12" text-anchor="end">designed, not built</text>
+  <line x1="40" y1="70" x2="840" y2="70" stroke="#D4D4D8"/>
+  <text x="40" y="92" fill="#111114" font-size="13" font-weight="500">Front door</text>
+  <text x="232" y="92" fill="#6B6F76" font-size="11.5">None. Sign-in guards a public address</text>
+  <circle cx="512" cy="88" r="0" fill="#3B5BFD"/>
+  <text x="520" y="92" fill="#111114" font-size="11.5">Azure Front Door with a web firewall</text>
+  <line x1="40" y1="108" x2="840" y2="108" stroke="#ECECEE"/>
+  <text x="40" y="130" fill="#111114" font-size="13" font-weight="500">Network</text>
+  <text x="232" y="130" fill="#6B6F76" font-size="11.5">Public addresses</text>
+  <circle cx="512" cy="126" r="0" fill="#3B5BFD"/>
+  <text x="520" y="130" fill="#111114" font-size="11.5">A private network. Nothing has a public address</text>
+  <line x1="40" y1="146" x2="840" y2="146" stroke="#ECECEE"/>
+  <text x="40" y="168" fill="#111114" font-size="13" font-weight="500">Web app</text>
+  <text x="232" y="168" fill="#6B6F76" font-size="11.5">One copy on the free plan</text>
+  <circle cx="512" cy="164" r="0" fill="#3B5BFD"/>
+  <text x="520" y="168" fill="#111114" font-size="11.5">App Service Premium in three zones, grows in a surge</text>
+  <line x1="40" y1="184" x2="840" y2="184" stroke="#ECECEE"/>
+  <text x="40" y="206" fill="#111114" font-size="13" font-weight="500">Pictures and documents</text>
+  <text x="232" y="206" fill="#6B6F76" font-size="11.5">Kept with the web app</text>
+  <circle cx="512" cy="202" r="0" fill="#3B5BFD"/>
+  <text x="520" y="206" fill="#111114" font-size="11.5">Azure Blob Storage, copies in three zones</text>
+  <line x1="40" y1="222" x2="840" y2="222" stroke="#ECECEE"/>
+  <text x="40" y="244" fill="#111114" font-size="13" font-weight="500">Working store</text>
+  <text x="232" y="244" fill="#6B6F76" font-size="11.5">Azure Cosmos DB, serverless</text>
+  <circle cx="512" cy="240" r="0" fill="#3B5BFD"/>
+  <text x="520" y="244" fill="#111114" font-size="11.5">Cosmos DB that scales by the hour, continuous backup</text>
+  <line x1="40" y1="260" x2="840" y2="260" stroke="#ECECEE"/>
+  <text x="40" y="282" fill="#111114" font-size="13" font-weight="500">Agents and model</text>
+  <text x="232" y="282" fill="#6B6F76" font-size="11.5">Foundry on a public network</text>
+  <circle cx="512" cy="278" r="0" fill="#3B5BFD"/>
+  <text x="520" y="282" fill="#111114" font-size="11.5">Foundry Agent Service, private, US data zones</text>
+  <line x1="40" y1="298" x2="840" y2="298" stroke="#ECECEE"/>
+  <text x="40" y="320" fill="#111114" font-size="13" font-weight="500">Connector</text>
+  <text x="232" y="320" fill="#6B6F76" font-size="11.5">Calls a stand-in database</text>
+  <circle cx="512" cy="316" r="0" fill="#3B5BFD"/>
+  <text x="520" y="320" fill="#111114" font-size="11.5">Behind Azure API Management, to the real systems</text>
+  <line x1="40" y1="336" x2="840" y2="336" stroke="#ECECEE"/>
+  <text x="40" y="358" fill="#111114" font-size="13" font-weight="500">Staff sign-in</text>
+  <text x="232" y="358" fill="#6B6F76" font-size="11.5">Guests invited by a script</text>
+  <circle cx="512" cy="354" r="0" fill="#3B5BFD"/>
+  <text x="520" y="358" fill="#111114" font-size="11.5">The insurer's Entra tenant, access packages</text>
+  <line x1="40" y1="374" x2="840" y2="374" stroke="#ECECEE"/>
+  <text x="40" y="396" fill="#111114" font-size="13" font-weight="500">Policyholders</text>
+  <text x="232" y="396" fill="#6B6F76" font-size="11.5">Picked from a menu</text>
+  <circle cx="512" cy="392" r="0" fill="#3B5BFD"/>
+  <text x="520" y="396" fill="#111114" font-size="11.5">Microsoft Entra External ID</text>
+  <line x1="40" y1="412" x2="840" y2="412" stroke="#ECECEE"/>
+  <text x="40" y="434" fill="#111114" font-size="13" font-weight="500">Monitoring</text>
+  <text x="232" y="434" fill="#6B6F76" font-size="11.5">The agents' log, a budget alert</text>
+  <circle cx="512" cy="430" r="0" fill="#3B5BFD"/>
+  <text x="520" y="434" fill="#111114" font-size="11.5">Application Insights, alerts, security monitoring</text>
+  <rect x="40" y="468" width="800" height="62" rx="14" fill="#111114"/>
+  <text x="62" y="494" fill="#FFFFFF" font-size="14.5" font-weight="500">What stays the same</text>
+  <text x="62" y="514" fill="#B4B6BC" font-size="12.5">The screens, the rules in code, the five agents, the checklist and the connector's operations.</text>
+</svg>
