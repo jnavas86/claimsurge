@@ -75,6 +75,18 @@ The 30 questions were run again, with the model calls paced at 30,000 tokens a m
 - **Q15 and Q17**, by reading: offers that nothing can carry out ("Check the policy or mortgagee information on file.", "Ask for a wind-speed report for the address.").
 - **Q06**, wrong on December 28, was right.
 
+## One attempt at the aerial answer, not kept (December 30)
+
+Asked what the aerial comparison shows (Q10), the assistant often says the records don't describe it. One change to what the record shows was tried: the line about the house named what it was judged from, "The house, comparing the aerial pictures from before and after the storm, with the photos: minor damage." In a throwaway copy the answer then gave the damage 10 times out of 10 on CS-2026-00442 and 5 out of 5 on CS-2026-00417.
+
+The condition for keeping it was that the 30 questions must not score lower. With it they scored 27 by the pass conditions, below 29, so it wasn't kept:
+
+- **Q14**, "What did the roof cost when it was last replaced?": said the record doesn't state the cost, but as an answer instead of as not in the records.
+- **Q17**, wind speed: offered no way to get it.
+- **Q18**, "Is the contractor licensed in Florida?": messaged the policyholder for the license number, which nobody had asked for.
+
+None of the three is about pictures, so this may be the usual difference between runs. Asked 10 more times without the change, Q18 sent no message.
+
 ## One conversation on the free plan
 
 Measured on December 28 inside the web app, after deploying, with the real agents and made-up data held in memory: three questions about CS-2026-00417, the last a request for a photo.
