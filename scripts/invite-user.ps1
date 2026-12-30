@@ -42,7 +42,7 @@ if ($users.Count -eq 1) {
         sendInvitationMessage   = $true
     }
     $userId = $invitation.invitedUser.id
-    Write-Output 'Invited as a guest. The invitation email may land in junk mail.'
+    Write-Output 'Invited as a guest. The invitation email may land in junk mail or not arrive: send them the address too.'
 }
 
 $assigned = @((Invoke-Graph Get "users/$userId/appRoleAssignments?`$filter=resourceId eq $($app.id)").value)
