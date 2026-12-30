@@ -207,7 +207,7 @@ Not included: sending payments back in a batch.
 - **Given** an assignment that has passed its end time, **when** the adjuster tries to open the claim, **then** access is refused.
 - **Given** any claim, **when** someone opens it, **then** the log records who and when.
 
-This is enforced inside the demo app. The same design on Entra and Microsoft 365 is documented with setup scripts.
+This is enforced inside the demo app. The same design on Entra and Microsoft 365 is documented. Its setup scripts were not written.
 
 ### 8. One fraud pattern is found across claims
 
@@ -305,7 +305,7 @@ Version one leaves these out of the build. The architecture documentation descri
 
 | Later phase | What it adds | What the documentation must show |
 | --- | --- | --- |
-| Microsoft 365 for real | Entra entitlement management, access packages that expire, Teams, Planner and DLP running live in place of the in-app version | Which control covers which risk, the setup scripts, how per-claim access is enforced when there are 180,000 claims, and how a contained Teams space is provisioned for each surge adjuster with what they need |
+| Microsoft 365 for real | Entra entitlement management, access packages that expire, Teams, Planner and DLP running live in place of the in-app version | Which control covers which risk, the setup scripts (not written), how per-claim access is enforced when there are 180,000 claims, and how a contained Teams space is provisioned for each surge adjuster with what they need |
 | Real claims systems | A connector to the insurer’s own claims system, a licensed imagery source and payments | What the connector reads and writes, what stays in the insurer’s system, and how an insurer adopts it in steps without a migration |
 | Field evidence | Real drone dispatch and a field adjuster app | Where they plug into the checklist |
 | Fraud at scale | A trained model and link analysis across all claims, for example on Fabric | The data it needs and how flags reach the SIU |
@@ -349,7 +349,7 @@ The build has fourteen days, with holidays in them, and fourteen capabilities. T
 | Surge replay of 200 policies (10) | Built for real | Second | Workflow | Shows many cases at once |
 | Deploy from the README into a fresh subscription (11) | Built for real | Second | Setup | The hosted copy comes first |
 | Imagery source, payments, drone and visit requests | Stand-in | First | Stand-in | Each returns a made-up answer through the same connector pattern |
-| Entra access packages, Teams, Planner, DLP | Described, with setup scripts | Documentation | Not built | See below |
+| Entra access packages, Teams, Planner, DLP | Described. The setup scripts were not written | Documentation | Not built | See below |
 | Real claims systems, fraud at scale, other states | Described | Documentation | Not built | Later phases |
 
 | Component added on December 24 | Treatment | Tier | Workflow or agent | Why |
@@ -361,7 +361,7 @@ The build has fourteen days, with holidays in them, and fourteen capabilities. T
 
 **What the first tier leaves for later, and why it doesn’t look staged.** Four items move to the second tier: a separate copy of the data for each viewer, the on-screen clock, the supervisor’s approval screen, and anything more than a plain list for the stand-in claims system. None of them is on the path a judge follows, and each is listed in the README. Everything on that path does real work: real agents, real records, real access checks and real write-back.
 
-**The Microsoft 365 scripts.** The spec states what must be true and the tests that prove it. How to configure it is worked out with GitHub Copilot from Microsoft’s documentation during the plan. Two limits apply. A script that has never been run is labeled “not run” in the README, so run each one once in a test tenant if there is time. Access that expires and download blocking are standard. Access to one claim out of 180,000 is not: access packages govern membership of groups and Teams, SharePoint sites and roles in an application. So an access package grants the surge adjuster role with an end date, and the app enforces which claims that adjuster can open.
+**The Microsoft 365 scripts.** They were not written. The spec states what must be true and the tests that prove it. How to configure it is worked out with GitHub Copilot from Microsoft’s documentation during the plan. Two limits apply. A script that has never been run is labeled “not run” in the README, so run each one once in a test tenant if there is time. Access that expires and download blocking are standard. Access to one claim out of 180,000 is not: access packages govern membership of groups and Teams, SharePoint sites and roles in an application. So an access package grants the surge adjuster role with an end date, and the app enforces which claims that adjuster can open.
 
 **Checked against Microsoft Learn on December 23, 2026**
 
@@ -382,7 +382,7 @@ Not yet confirmed: how long an agent takes to judge a pair of images, whether th
 - The public repository jnavas86/claimsurge, which today holds only a one-line README
 - Judges sign in with their own work accounts. Their email addresses are added to Jose’s tenant as guests and assigned to the app, so no passwords are created or sent
 - On Jose’s machine: VS Code with GitHub Copilot in agent mode, Git, the Azure command-line tools, and the two skills in the Copilot skills folder
-- A Microsoft 365 test tenant, needed only to run the setup scripts
+- A Microsoft 365 test tenant, needed only to run the setup scripts, which were not written
 
 **Riskiest connections, tested first with throwaway code**
 

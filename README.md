@@ -21,11 +21,11 @@ The delays, the missed deadlines, the fraud and the data leaks look like separat
 
 ## Why it matters
 
-- **Families wait for the money that pays for a hotel and a tarp.** Nearly six months after Hurricanes Helene and Milton, only about half of Florida's residential claims had been paid.
-- **The law sets a clock.** Florida gives an insurer 60 days to pay or deny a claim, and fined ten insurers $2.575 million for how they handled claims after Hurricanes Ian and Idalia.
-- **Every day a claim stays open costs the insurer money.** It adds handling cost, and living expenses for families who are out of their homes. For the insurer in this case, a claim cycle 30% faster is worth about $45 million in one major storm, and a 20% cut in fraud losses about $30 million more.
+- **Families wait for the money that pays for a hotel and a tarp.** Nearly six months after Hurricanes Helene and Milton, [only about half of Florida's residential claims had been paid](https://floridapolitics.com/archives/721667-nearly-half-of-residential-insurance-claims-from-hurricanes-helene-and-milton-havent-been-paid/).
+- **The law sets a clock.** Florida gives an insurer [60 days to pay or deny a claim](https://m.flsenate.gov/statutes/627.70131), and [fined ten insurers $2.575 million](https://floir.gov/newsroom/archives/item-details/2025/11/03/commissioner-yaworsky-penalizes-two-more-companies-for-misconduct-during-hurricanes-ian---idalia) for how they handled claims after Hurricanes Ian and Idalia.
+- **Every day a claim stays open costs the insurer money.** It adds handling cost, and living expenses for families who are out of their homes. For the insurer in this case, the case brief puts a claim cycle 30% faster at about $45 million in one major storm, and a 20% cut in fraud losses at about $30 million more.
 
-Sources for every figure are in the [white paper](#further-reading).
+Each figure here is linked to its source, or marked as from the case brief.
 
 ## The hypothesis
 
@@ -51,19 +51,19 @@ No public time study of a desk adjuster's work in a catastrophe was found, so th
 | Decide and enter the payment | 10 (5 to 15) | 10 | Nothing. Only a person decides |
 | **Total** | **132 (75 to 215)** | **33** | |
 
-- **Today's minutes are assumed.** They are sized to the case's statement that adjusters spend about half their time on documents and photos: here that is 72 of 132 minutes, or 55%. Public estimates range from 30% to 65%.
+- **Today's minutes are assumed.** They are sized to the case's statement that adjusters spend about half their time on documents and photos: here that is 72 of 132 minutes, or 55%.
 - **ClaimSurge's minutes are projected:** what is left for the adjuster in each step once the work arrives prepared.
 - **Only the desk is counted.** A field adjuster's travel and inspection are not.
-- **How wrong can it be?** The case's own goal is 40% more claims for each adjuster, which needs 94 minutes a claim. If ClaimSurge delivers only half of the projected saving, the adjuster spends 83 minutes and still handles 60% more claims.
+- **How wrong can it be?** The case brief's goal is 40% more claims for each adjuster, which needs 94 minutes a claim. If ClaimSurge delivers only half of the projected saving, the adjuster spends 83 minutes and still handles 60% more claims.
 - **The arithmetic:** 180,000 claims × 132 minutes ÷ (60 days × 6 productive hours a day) = 1,100 adjusters. At 33 minutes it is 275.
 
-You can change every one of these numbers on the demo's Results page and in [`data/baseline-assumptions.json`](data/baseline-assumptions.json). The references are in the [white paper](#further-reading).
+You can change every one of these numbers on the demo's Results page and in [`data/baseline-assumptions.json`](data/baseline-assumptions.json).
 
 </details>
 
 ### Rethink the process, don't just speed it up
 
-Most proposals ask how AI can make each step of a claim faster. One estimate puts that gain at 5% to 20% of an adjuster's time. ClaimSurge asks an earlier question of every step: **does this need a licensed adjuster, or has the adjuster simply always done it?**
+Most proposals ask how AI can make each step of a claim faster. [One industry estimate](https://www.oliverwyman.com/content/dam/ow/uploads/oliver-wyman-keeping-up-with-generative-artificial-intelligence-in-insurance.pdf) puts the saving from document tools alone at 5% to 20% of an adjuster's time. ClaimSurge asks an earlier question of every step: **does this need a licensed adjuster, or has the adjuster simply always done it?**
 
 Agents that can read a photo, check an estimate and ask a policyholder for what is missing make that question worth asking again. It removes four habits that are older than the tools:
 
@@ -212,7 +212,7 @@ The demo proves the approach on a small, free footprint, inside its subscription
 | Agents whose tools only read or ask | Agents that can write decisions or payments | A person must be accountable for every payment, and a model can be talked into things |
 | One connector on top of the existing claims system | Replacing the claims system, or letting agents call it | No migration before a storm season, and one tested path for everything written to the system of record |
 | Agents defined in Microsoft Foundry and run by Microsoft Agent Framework | Copilot Studio | The agents live in code, so their instructions and tools are versioned and checked by the fast checks (`scripts\check.ps1`) |
-| `gpt-6-luna` at medium effort | `gpt-6.1-terra` | The same quality on the test at about a tenth of the cost, and no slower ([the test](#the-model-was-chosen-by-test)) |
+| `gpt-6-luna` at medium effort | `gpt-6.1-terra` | 79 of 80 right on the test, against terra's 24 of 24 at low effort, at about a tenth of the cost and no slower ([the test](#the-model-was-chosen-by-test)) |
 | Per-claim access enforced in the app | Access packages alone | A package grants roles and Teams spaces, not one claim out of 180,000 |
 | A daily spending limit kept by the app | An Azure budget alone | A budget only sends alerts. It doesn't stop spending |
 | Sign-in built into App Service, with Azure identities | Sign-in code of our own, or a stored secret | Nothing to leak or rotate |
@@ -225,7 +225,7 @@ Each of these, with its date and reason, is in [decisions.md](decisions.md).
 | | In this demo | Target and result |
 | --- | --- | --- |
 | **What is recorded** | Every agent step with its reason, seconds and model cost. The claim's history shows the steps and reasons, with the total time and cost; the Results page totals the model cost. Every claim opened or refused, with who and when | |
-| **Speed** | Timed on every run | Agents finish a claim within 60 seconds. Measured: 11 to 20 seconds |
+| **Speed** | Timed on every run | Agents finish a claim within 60 seconds. Measured: 11 to 34 seconds |
 | **Quality** | Seven tests that can be run again with one command each | At least 18 of 20 claims with both labels right. Measured: 18 or 19 |
 | **Cost for each claim** | Counted from the agents' log | Measured: about $0.0009 of model use on a demo claim. Production estimate: about 3 cents of model use, and about 5 cents of Azure cost in a surge |
 | **When something fails** | Claims prepared earlier stay available if a live run is slow or the daily limit is reached. At the daily limit, ClaimSurge's screens say why the agents have stopped | |
@@ -233,15 +233,21 @@ Each of these, with its date and reason, is in [decisions.md](decisions.md).
 
 ## Results
 
-Everything here was run on 20 made-up claims with AI-generated pictures. It shows the design works as intended. It does not show accuracy on real storm damage.
+What each result ran on:
+
+- **The 20 made-up claims,** with AI-generated pictures: the checklist, the labels, the fraud pattern and the picture readings. The agents' times were taken on a few of them, and the assistant's 30 questions are asked on five of them.
+- **Something else:** the model test used 8 before-and-after pairs of two other made-up homes. The upload test used one claim, with its letter swapped for each wording.
+- **Not test results:** the adjuster minutes are assumed or projected, and the Azure cost of a hurricane month is an estimate.
+
+The results show the design works as intended. They don't show accuracy on real storm damage.
 
 | What | Result | Kind |
 | --- | --- | --- |
 | A desk adjuster's minutes on each claim | 132 today, 33 with ClaimSurge | Assumed, projected |
 | Desk adjusters to decide 180,000 claims in 60 days | 1,100 today, 275 with ClaimSurge | Projected |
-| Agents working one claim, start to ready | About 20 seconds and $0.0009 of model use | Measured |
-| From a requested photo arriving to an updated checklist | 12 seconds, with nobody asking | Measured |
-| Checklist conditions set correctly | Four conditions 20 of 20; "the amount is right" 18 or 19 of 20 | Measured, three runs |
+| Agents working one claim | 11 to 34 seconds across recorded runs. About $0.0009 of model use on a demo claim | Measured |
+| From a requested photo arriving to an updated checklist | 12 to 13 seconds, with nobody asking | Measured |
+| Checklist conditions set correctly | Four conditions 20 of 20. "The amount is right" 19 of 20 in each of the checklist test's latest three runs; earlier runs had 18, and the first three 17 | Measured, three runs |
 | Urgency and evidence labels both right | 18 or 19 of 20 | Measured, three runs |
 | The planted fraud pattern | The four planted claims flagged and no other, in all six runs | Measured |
 | Uploads that try to give orders | Three wordings, each marked 3 of 3; an ordinary letter never | Measured |
@@ -278,7 +284,7 @@ The test, its pictures and its limits: [docs/evaluation/model-choice.md](docs/ev
 | Hidden instructions | Whether an upload that gives orders is marked, and an ordinary one isn't | [hidden-instructions.md](docs/evaluation/hidden-instructions.md) |
 | Adjuster's assistant | 30 questions with pass conditions, including ones it must refuse | [assistant-questions.md](docs/evaluation/assistant-questions.md) |
 
-Each page says how to run the test again and what it missed. Known failures are named, not averaged away: a gutter charged for that no picture shows damaged is missed every time, and the assistant got one question wrong by reading the wrong record. The demo's Results page shows the minutes and the projection, and lets you change every assumption.
+Each page says how to run the test again and what it missed. Known failures are named, not averaged away: the street photo shows a bent gutter that an estimate charges for, and the model misses it every time; and the assistant got one question wrong by reading the wrong record. The demo's Results page shows the minutes and the projection, and lets you change every assumption.
 
 ## For the judges: where each criterion is covered
 
