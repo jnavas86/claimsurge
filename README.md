@@ -34,7 +34,7 @@
 > [The deploy steps](#deploy-your-own-copy) set up a second copy from a fresh download, which ran the demo and was then removed. An administrator ran them, not a stranger.
 > A guided tour walks a visitor through the demo run in 14 steps, marking each done only when the app has its result ([words](docs/design/tour-script.md), [screenshots](docs/screenshots/task-24/); checked in a browser with scripted stand-ins for the agents).
 
-<!-- Opening: link to the hosted demo and a short moving capture of the demo run. Added at tasks 19 and 20. -->
+<!-- Opening: a short moving capture of the demo run. Added at task 20. The hosted demo's address is sent with the invitation and never written here. -->
 
 ## The problem
 
@@ -126,9 +126,7 @@ The solution works on top of the insurer's existing claims system through one co
 
 ## Try it
 
-**Opening the hosted demo:** the first load can take up to a minute while the app wakes up. After that it is fast.
-
-<!-- The hosted link. Added at task 19. -->
+**Opening the hosted demo:** the link is sent with your invitation. The first load can take up to a minute while the app wakes up. After that it is fast.
 
 ### Deploy your own copy
 
@@ -315,6 +313,13 @@ After that, the browser walk-through checks the screens at desktop and phone siz
 
 After `azd up`, `scripts\check-azure.ps1` checks the Azure setup. One of its checks reads the database from your computer: with the network security perimeter on, your computer must be listed by its public address (`azd env set CLAIMSURGE_ALLOWED_IP <address>`, then `azd provision`), and a computer whose address keeps changing can't be let in.
 
+To walk the whole demo run on a hosted copy with the real agents, run this from the folder that has its `azd` settings. A window opens on Microsoft sign-in: sign in there. It takes about 5 minutes and a few cents of model use, and **it erases that copy's demo data**.
+
+```powershell
+$env:CLAIMSURGE_HOSTED_URL = azd env get-value WEB_APP_URL
+.venv\Scripts\python.exe -m pytest tests\hosted -s
+```
+
 ## Limits of this demo
 
 The hosted copy runs on Azure's free web hosting plan, and its database is reached through a feature Microsoft still offers as a preview, with no service guarantee. Both are because the demo subscription enforces cost and security rules.
@@ -326,7 +331,7 @@ The hosted copy runs on Azure's free web hosting plan, and its database is reach
 - **A daily download may take about half of the data.** Once a day something signed in with access to the web app downloads the app's folder through its admin site. Azure's graph showed 77 MB for it on December 28 and 29. It isn't part of this project; it is probably a check the subscription runs, but that isn't confirmed. Azure's [metrics](https://learn.microsoft.com/azure/app-service/web-sites-monitor#metrics) include admin-site requests, but Microsoft Learn doesn't say whether they count toward the 165 MB. If they do, there is room for about 300 first visits a day that open a claim instead of 550, and about 145 policyholder first visits instead of 270.
 - **Following the agents live costs little.** An open claim asks for new steps every second while the agents work and every 2 seconds otherwise, and not at all while its tab is hidden. Following one claim's run adds about 15 KB, in about 20 requests for new steps. A claim left open with nothing happening sends about 0.3 MB an hour, somewhat more on the hosted copy, which adds its own headers.
 - **Model use is capped at $0.50 a day**, about 20 runs of the whole demo. An Azure budget only sends alerts, so the app keeps this limit itself: at it, the agents stop until midnight UTC and every screen says why. `CLAIMSURGE_DAILY_MODEL_LIMIT_USD` sets another limit.
-- **The adjuster's assistant can be wrong.** For example, on test question 6, "Is the home livable according to the policyholder?" (CS-2026-00435), it answered that the records don't say, although the policyholder had answered that the home can't be lived in: it read only their statement, not their answer. Check what it says against the linked source. It handled 29 of the 30 test questions by their pass conditions and 27 on a strict reading ([every miss](docs/evaluation/assistant-questions.md)).
+- **The adjuster's assistant can be wrong.** For example, on test question 6, "Is the home livable according to the policyholder?" (CS-2026-00435), it answered that the records don't say, although the policyholder had answered that the home can't be lived in: it read only their statement, not their answer. Check what it says against the linked source. It handled 29 of the 30 test questions by their pass conditions and 27 on a strict reading ([every miss](docs/evaluation/assistant-questions.md)). On the hosted copy on December 30, its answer to "Why this amount?" on CS-2026-00440 said every estimate line was within the price list except the windows, at $905 each against a maximum of $1,400, although the windows are within it too. The amount was right, since a rule works it out, not the model.
 
 A copy you deploy gets the same free plan and limits unless you choose B1, and no preview feature unless you turn it on ([settings](#settings)).
 

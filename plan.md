@@ -318,7 +318,7 @@ Jose's change from his try-out on December 28: the assistant was hard to tell ap
 ### Task 19: Final check of the hosted copy
 
 - **Read:** spec capability 11, "The demo run that defines done".
-- **Build:** nothing new unless a check fails. Add the hosted link to the README. The deploy steps are already there, written and tested in task 28. The invitation in `scripts\invite-user.ps1` gets its first real run here.
+- **Build:** nothing new unless a check fails, apart from the browser test of the demo run on the hosted copy (`tests/hosted`). The hosted address is never written in the README or any committed file: it goes to judges by email, and the README says the link is sent with the invitation (Jose, December 29). The deploy steps are already there, written and tested in task 28. The invitation in `scripts\invite-user.ps1` gets its first real run here. Jose runs it for each judge himself.
 - **Done when:** the browser test completes the demo run on the hosted copy, the budget alert is set, the repository scan finds no secrets, and the judges are invited and assigned.
 
 ### Task 20: Demo run by someone else
