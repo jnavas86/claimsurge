@@ -10,10 +10,10 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from app import access, assistant_records, checklist, claim_run, model_use, policyholder
+from app import access, assistant_records, checklist, claim_run, deadline, model_use, policyholder
 from app.agents.cost import total_usage, usage_log
 from app.assistant_records import CHECKLIST, LOG
-from app.checklist import THREAD
+from app.checklist import POLICY, THREAD
 from app.claim_file import claim_file
 from app.store.working_store import WorkingStore
 from app.work import Work
@@ -51,7 +51,7 @@ class Reset(Exception):
 
 class _Requested(claim_run._Run):
     """One question, and the tools that answer it. What it asks the agents to get goes through the coordinator's own
-    steps, limits and log."""
+    steps, limits and log, except the four specialist calls, which are the agents' own."""
 
     def __init__(self, case_id: str, store: WorkingStore, team: "Team", work: Work, adjuster: str, question: str,
                  view: Callable[[dict], dict]):
@@ -61,6 +61,8 @@ class _Requested(claim_run._Run):
         self.why = f"{adjuster} asked: “{question}”"
         self.seen: set[str] = set()  # the sources its tools showed it
         self.actions: list[dict] = []  # what it asked for, and whether that was done
+        self.why_not: str | None = None  # why something she asked for wasn't done, in words for her
+        self.unsent = False  # a message was put on the case but can't reach the policyholder
 
     def case(self) -> dict:
         case = self.store.case(self.case_id)
@@ -108,6 +110,7 @@ class _Requested(claim_run._Run):
 
     def _not_done(self, action: str, why: str) -> str:
         self.actions.append({"tool": action, "done": False})
+        self.why_not = why
         return self._shown(LOG, self.refuse(action, why))
 
     async def _in_turn(self, action: Callable[[], Awaitable[str]]) -> str:
@@ -120,6 +123,8 @@ class _Requested(claim_run._Run):
         case = self.case()
         if policyholder.status(case) == "closed":
             return self._not_done("ask_policyholder", CLOSED)
+        if policyholder.waiting_for_reply(case):
+            return self._not_done("ask_policyholder", _unanswered(case))
         before, statuses = len(case.get("messages", [])), _statuses(case)
         result = await self._in_turn(lambda: self.ask_policyholder_assistant(what, self.why))
         messages = self.case().get("messages", [])
@@ -127,12 +132,26 @@ class _Requested(claim_run._Run):
         self.actions.append({"tool": "ask_policyholder", "done": sent is not None, "message": sent,
                              "statuses": statuses})
         if sent is None:
+            self.why_not = result.removeprefix("Not done. ")
             return self._shown(LOG, result)
         message = messages[sent]
+        self.unsent = bool(message.get("not_sent"))
         reply = ("It isn’t really sent, because this policyholder has no phone view in this demo, so no reply will "
-                 "come." if message.get("not_sent") else
-                 "A reply can take hours. In this demo they reply with photos, or by phone.")
+                 "come." if self.unsent else "A reply can take hours. In this demo they reply with photos, or by phone.")
         return self._shown(THREAD, f"Done. The message is on the case: “{message['paragraphs'][1]}” {reply}")
+
+    def with_what_to_do_instead(self, shown: dict) -> dict:
+        """When something she asked for wasn't done, or a message can't reach the policyholder, the reply ends with
+        what she can do, in the app's own words. Words that only say nothing was done give way to why."""
+        if not self.unsent and all(action["done"] for action in self.actions):
+            return shown
+        case = self.case()
+        parts = shown["parts"]
+        if self.why_not and parts and parts[0]["text"] in (NOTHING_DONE, UNBACKED):
+            parts = [{"text": self.why_not, "source": LOG}]
+        first, phone = case["policy"]["holder"].split()[0], case["policy"]["phone"]
+        call = {"text": f"You can call {first} at {phone}, the number on the claim.", "source": POLICY}
+        return {**shown, "parts": [*parts, call]}
 
     async def read_evidence_again(self) -> str:
         case = self.case()
@@ -189,6 +208,7 @@ async def ask(case_id: str, store: WorkingStore, team: "Team", work: Work, who: 
     shown = None
     if reply:
         shown, outcome = checked(reply, run.seen, any(action["done"] for action in run.actions))
+        shown = run.with_what_to_do_instead(shown)
     run.answer_step(shown and shown["kind"], outcome)
     if cut_short:
         run.stopped_at_limit()
@@ -238,7 +258,9 @@ def _came_back(case: dict, action: dict) -> dict | None:
     if action.get("message") is None:
         return None
     messages = case.get("messages", [])
-    reply = next((m for m in messages[action["message"] + 1:] if m["from"] == "policyholder"), None)
+    request = messages[action["message"]]
+    reply = next((m for m in messages[action["message"] + 1:]
+                  if m["from"] == "policyholder" and policyholder.answers(m, request)), None)
     if reply is None:
         return None
     name = case["policy"]["holder"].split()[0]
@@ -262,6 +284,14 @@ def _came_back(case: dict, action: dict) -> dict | None:
 
 def _statuses(case: dict) -> dict[str, str]:
     return {c["id"]: c["status"] for c in (case.get("checklist") or {}).get("conditions", [])}
+
+
+def _unanswered(case: dict) -> str:
+    """Why no new message can go while one is unanswered, in the adjuster's words."""
+    asked = policyholder.open_request(case) or case["messages"][0]
+    first, sent = case["policy"]["holder"].split()[0], deadline.day(asked["at"])
+    return (f"{first} hasn’t answered the message of {sent:%b} {sent.day} yet, so nothing more can be sent until "
+            f"{first} does.")
 
 
 def _readings(case: dict) -> int:

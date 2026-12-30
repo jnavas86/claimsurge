@@ -50,7 +50,7 @@ While the agents worked, each step showed 0.2 to 1.2 seconds after it was logged
 
 | Decided by | What |
 | --- | --- |
-| Rules | Every checklist status and the recommended amount. No re-reading when nothing has arrived. No second message while one is unanswered, the first message included. Nothing asked when nothing is missing. At most four specialist calls a claim, one of them kept to read a reply. What a policyholder sends is read even if the coordinator doesn't ask. Evidence above $150 waits for the supervisor. When the evidence agent gives no answer, what it would settle is "unsure". |
+| Rules | Every checklist status and the recommended amount. No re-reading when nothing has arrived. No second message while one is unanswered, the first message included. Nothing asked when nothing is missing. At most four specialist calls the agents choose on their own on a claim, one of them kept to read a reply; what the adjuster asks for doesn't count. What a policyholder sends is always read, even if the coordinator doesn't ask. A home that can't be lived in with no picture of why: that photo is asked for once, and "I have none" leaves the advance to the adjuster (task 12d). Evidence above $150 waits for the supervisor. When the evidence agent gives no answer, what it would settle is "unsure". |
 | Coordinator (agent) | Which specialist to ask next, what to ask the policyholder for, whether to order a drone flight or a site visit, when to stop, and why |
 | Evidence agent | What the pictures, photos and uploads show. Its one judgment is "nothing looks wrong" |
 | Policyholder assistant | The words of the message |
@@ -81,6 +81,22 @@ December 28, 2026. CS-2026-00445 and 00447 charge for 2,800 sq ft of shingles on
 | A rule asked for a corrected or second estimate, with both figures | Not built | 4 of 4 |
 
 Photos can't settle a roof's size, and an unanswered request for them would have stopped the SIU review from asking for a second estimate. The coordinator's instructions and version are unchanged: what it's told about the claim now says to get nothing for the roof charge, and its tools refuse a photo or a flight when only that is open.
+
+## A home that can't be lived in (task 12d)
+
+December 29, 2026, after a try-out: as Lucia Ibarra, Jose said her home can't be lived in, sent only the roof photo, and then the conversation ended for her. Walked again with every published agent (`python -m tests.model.photo_loop --unlivable`), about $0.0052:
+
+| Step | What happened |
+| --- | --- |
+| Filed, with the roof photo | The coordinator asked for both windows and, in the same message, photos of what makes the home unlivable. Her phone offered the two windows and the bedroom ceiling, and "I don't have a photo of why I can't live there" |
+| The adjuster asks her assistant to message Lucia | "Lucia hasn't answered the message already sent on Dec 29", and the number on the claim to call |
+| Lucia sends the windows only | The repair ($2,721) was proposed. The coordinator tried to ask again and was refused, as it keeps its last call for reading. The rule then asked for just the photo of why |
+| She adds "I will try to get a photo of the bedroom tonight." | Read, and not marked as giving orders. The request stayed open |
+| She says she has no photo | The $2,400 advance went to the adjuster, with the warning to call first |
+| She sends the ceiling after all | Evidence "Complete", and the advance stood on the picture |
+| The adjuster asks her assistant for a photo from the doorway | Sent, though the agents had used their four calls |
+
+No agent's instructions or version changed: all of it is rules in ordinary code. No benchmark claim's expected answer changed.
 
 ## Limits
 

@@ -55,6 +55,10 @@ Three more runs on December 28, 2026, after the roof rule ([the checklist write-
 
 After, CS-2026-00438 missed in all three runs (the gutter), and CS-2026-00433's urgency in run 2 (read as "major"). Every run still has at least 18 of 20.
 
+## The advance's picture (task 12d)
+
+**The label rule changed after a try-out**, on December 29, 2026: evidence also reads Incomplete while an advance waits for a picture of why the home can't be lived in. No expected answer changed, and nothing was re-run. The new rule, applied to what the agent reported in the six recorded runs of both benchmarks, touches only CS-2026-00437, already "Incomplete".
+
 ## Run it again
 
 ```powershell

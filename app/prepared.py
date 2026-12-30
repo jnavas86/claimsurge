@@ -58,7 +58,9 @@ def with_work(case: dict) -> dict:
             or entry["agent"] == "comparison" or entry.get("action") == "compare_estimates"]
     asked = [message for message in case.get("messages", []) if "siu_review" in message]
     work = {key: saved[key] for key in WORK}
-    return {**case, **work, "agent_log": [*saved["agent_log"], *kept], "messages": [*saved["messages"], *asked],
+    # Work prepared before claims were assigned a name carries the supervisor's in its messages.
+    messages = [policyholder.naming(message, case) for message in saved["messages"]]
+    return {**case, **work, "agent_log": [*saved["agent_log"], *kept], "messages": [*messages, *asked],
             "prepared_earlier": saved["prepared_at"]}
 
 

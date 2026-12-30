@@ -92,6 +92,8 @@ def checklist(case: dict, view: dict) -> list[Line]:
         lines.append((source, f"Recommended: {PAYMENTS[payment['kind']]}{amount}, {STATES[payment['state']]}."
                               f"{because}"))
         lines += [(source, f"{PAYMENTS[payment['kind']]}: {step}") for step in payment.get("working", [])]
+        if payment.get("warning"):
+            lines.append((CHECKLIST, payment["warning"]))
     kinds = {payment["kind"] for payment in view["payments"]}
     if result.get("why_no_amount"):
         lines.append((CHECKLIST, f"No amount is recommended yet. {result['why_no_amount']}"))

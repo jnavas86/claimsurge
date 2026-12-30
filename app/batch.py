@@ -39,6 +39,8 @@ def checks(case: dict, amount: float) -> list[dict]:
         ("No SIU review is open", open_review is None,
          f"one is open, due {hold.day(open_review['due_at'])}" if open_review else "none is open"),
     ]
+    if (case.get("checklist") or {}).get("advance_picture"):  # decided on its own, after a call
+        results.append(("A picture shows why the home can’t be lived in", False, "none does"))
     return [{"title": title, "passed": passed, "detail": detail} for title, passed, detail in results]
 
 

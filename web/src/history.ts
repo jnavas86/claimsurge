@@ -52,6 +52,14 @@ export function historyOf(found: Case): Entry[] {
           ? `Confirmed the home is damaged and ${home} be lived in. ${photos}`
           : 'Reported no damage, so the case is closed.';
         if (found.answer.simulated) text += ' Simulated answer, played by the demo control.';
+      } else if (reply.note || reply.no_photo) {
+        text = [
+          sent.length ? photos : '',
+          reply.note ? `Added a note: “${reply.note}”` : '',
+          reply.no_photo ? 'Said there is no photo that shows why the home can’t be lived in.' : '',
+        ]
+          .filter(Boolean)
+          .join(' ');
       }
       add(1, { key: `reply-${index}`, time: reply.at, kind: 'Policyholder', who: found.policy.holder, text });
     });

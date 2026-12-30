@@ -63,6 +63,10 @@ export type CaseLine = {
   // Filled once a filed claim's checklist has been worked.
   urgency: Urgency | null;
   evidence: Evidence | null;
+  // What the advance waits for while no picture shows why the home can't be lived in: a photo, or a call once the
+  // policyholder says they have none.
+  evidence_note: string | null;
+  advance_picture: 'needed' | 'none' | null;
   ready: 'policy_limit' | 'full' | 'advance' | 'adjuster_review' | 'none' | null;
   amount: number | null;
   why_no_amount: string | null;
@@ -102,6 +106,7 @@ export type Checklist = {
   working: string[];
   why_no_amount: string | null;
   why_no_advance: string | null; // a home that can't be lived in, with nothing that shows why
+  advance_picture?: 'needed' | 'none';
   lines_over_price_list: string[];
   ready_for_decision: NonNullable<CaseLine['ready']>;
 };
@@ -113,6 +118,7 @@ export type Payment = {
   amount: number | null; // none for a coverage question
   source: string | null;
   rule: string | null; // the rule a fast payment relies on
+  warning?: string; // an advance with no picture of why: call before deciding
   // held: an SIU review holds the estimate it relies on. unpaid: approved, but the payment request didn't arrive.
   state: 'waiting' | 'held' | 'sent_back' | 'approved' | 'unpaid';
 };
@@ -195,6 +201,7 @@ export type Case = {
   group: CaseLine['group'];
   urgency: Urgency | null;
   evidence: Evidence | null;
+  evidence_note: string | null;
   checklist?: Checklist;
   // The records behind the checklist, the photos the policyholder sent and what the agents did.
   storm_record: { name: string; category: number; landfall: string; reach_km: number };

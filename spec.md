@@ -112,11 +112,12 @@ Version one has fourteen capabilities. Each has acceptance criteria: a test that
 
 ### 2. The policyholder confirms on a phone
 
-- **Given** a pre-opened case, **when** the storm has passed, **then** the policyholder receives a message about their own home with a link, instructions, a phone number and the name and license number of the adjuster responsible. The time is recorded as first contact.
+- **Given** a pre-opened case, **when** the storm has passed, **then** the policyholder receives a message about their own home with a link, instructions, a phone number and the name and license number of the adjuster responsible: the adjuster the claim is assigned to, or the catastrophe desk supervisor while none is. Every later message names the same one. The time is recorded as first contact.
 - **Given** that link, **when** the policyholder confirms damage and adds photos, **then** the claim is filed in the insurer’s claims system and they see what happens next.
 - **Given** a policyholder who answers “no damage”, **when** they submit, **then** no claim is filed and nothing is written to the claims system.
 - **Given** any message to a policyholder, **when** it is shown, **then** it says it comes from an AI assistant, says why, and offers a way to reach a person.
 - **Given** a policyholder viewing their case, **when** imagery was used, **then** they are told so and can see the images of their own home.
+- **Given** a filed claim, **when** the policyholder opens it on their phone, **then** they can add a photo or a short note (up to 500 characters) at any time, whether or not anything was asked. It goes on the claim and is read like any other evidence, and a note is never an instruction. The one-unanswered-message rule limits what is sent to them, not what they send. A note alone doesn’t answer a request for photos.
 
 ### 3. Each claim carries a checklist
 
@@ -134,6 +135,7 @@ The amount in a recommendation always has a stated source.
 - **Given** a submitted estimate, **when** it is checked, **then** ordinary code, not an agent, compares each line with the price list, and a line well above it is marked unsure with the reason.
 - **Given** an estimate that charges for more than 15% more roof area than the home’s roof has (its lines priced by the square, a square being 100 sq ft), **when** the checklist is built, **then** ordinary code, not an agent, marks “The amount is right” unsure and recommends no repair amount, and the checklist says why in plain words, with both figures and their sources: the estimate and the policy record. The 15% allows for cutting waste and for differences in measuring. A destroyed home is paid the policy limit, so this doesn’t apply to it, and a living-expense advance doesn’t depend on it.
 - **Given** any recommended amount, **when** the adjuster views it, **then** its source and the working behind it are shown.
+- **Given** a home the policyholder says can’t be lived in, **when** no picture shows why, **then** “The policyholder confirmed” says so plainly, each fact with its source: what they said, what the pictures show, and that no picture shows why the home can’t be lived in. The urgency label still follows their answer.
 
 ### 4. Agents fetch what is missing, by their own choice
 
@@ -141,6 +143,9 @@ The amount in a recommendation always has a stated source.
 - **Given** two claims missing different evidence, **when** agents work on both, **then** the actions they take differ, and the log explains each choice.
 - **Given** evidence that costs more than the set limit, such as a drone flight, **when** an agent wants to order it, **then** it records a request for the supervisor and waits. The supervisor’s screen for answering is second tier.
 - **Given** the policyholder supplies the requested photo, **when** it arrives, **then** the agent updates the checklist without anyone asking it to.
+- **Given** a home that can’t be lived in and no picture that shows why, **when** what arrived has been read and no message is waiting for a reply, **then** a rule sends one short message asking for just that photo, once, in plain words with no promise of payment. The claim shows it is waiting on the policyholder for the advance, and the repair goes ahead.
+- **Given** that the photo is still needed, **when** the policyholder says they have none, **then** nothing is refused and the rules don’t ask again. The advance goes to the adjuster to decide (capability 6).
+- **Given** the four specialist calls the agents may use on a claim, **when** they are counted, **then** only what the agents choose themselves counts. What the adjuster asks for doesn’t, and isn’t refused for that limit. Anything a policyholder sends is read, even after the four.
 - **Given** an estimate that charges for more roof than the home has, **when** the claim is worked, **then** no photo, flight or visit is fetched for that charge, since a photo can't settle a roof's size. A rule asks the policyholder once for a corrected or second estimate, in plain words with both figures and no suggestion that anyone did wrong, and the claim history shows it as decided by a rule. An SIU review that has already asked, or asks later, doesn't ask again. For a simulated policyholder the message is marked as not really sent.
 
 Drone flights and visits are simulated requests. Photo requests to the policyholder are real within the demo.
@@ -153,14 +158,15 @@ Drone flights and visits are simulated requests. Photo requests to the policyhol
 - **Given** a filed claim, **when** its checklist changes, **then** it carries two labels. Urgency is Destroyed, Unlivable or Standard. Evidence is Complete or Incomplete. An unlivable home can receive its advance while its repair claim is still Incomplete.
 - **Given** the 20 benchmark claims, **when** all are routed, **then** at least 18 of the 20 carry the two labels their known correct outcome expects, and every miss is listed with the agent’s reason.
 - **Given** the adjuster queue, **when** it is shown, **then** the most urgent claims that are ready to decide come first, and among claims as urgent as each other, those with the fewest days left to pay or deny come first.
+- **Given** something is still needed for any payment on a claim, an advance included, **when** its labels are shown on the claim or in the queue, **then** evidence reads Incomplete, never Complete, and says what the advance waits for: “Evidence incomplete · advance waiting on Lucia”, or that the policyholder has no photo.
 
 **The adjuster’s queue** (the Your claims screen):
 
 - **Given** the adjuster’s list, **when** it is shown, **then** four counts above it show how many claims are ready to decide, waiting on the policyholder, sent back and decided. A claim is in at most one:
   - *Ready to decide:* a payment is waiting for the adjuster.
   - *Sent back:* the adjuster sent a payment back, and nothing else is waiting.
-  - *Decided:* the repair or the policy limit is approved, and nothing else is waiting.
-  - *Waiting on the policyholder:* none of the above, and the policyholder hasn’t answered the first message or a later request.
+  - *Decided:* the repair or the policy limit is approved, and nothing else is waiting, for the adjuster or the policyholder.
+  - *Waiting on the policyholder:* none of the above, and the policyholder hasn’t answered the first message or a later request, or an advance still waits for their photo.
 
   The line under the title says how many open claims are in none of them, so the numbers agree.
 - **Given** the counts, **when** the adjuster selects one, **then** the list shows only those claims. Selecting it again shows all.
@@ -175,7 +181,8 @@ Drone flights and visits are simulated requests. Photo requests to the policyhol
 - **Given** that view, **when** the adjuster acts, **then** they can approve, change the amount or send it back with a reason.
 - **Given** any claim at any time, **when** its status is approved, denied or paid, **then** a named adjuster’s action is recorded behind it. No agent action can set those statuses.
 - **Given** images that suggest no damage while the policyholder reports damage, **when** agents route the claim, **then** it goes to Evidence incomplete, and no denial is recommended.
-- **Given** a home in the Destroyed or Unlivable lane, **when** the adjuster opens it, **then** the package proposes the fast payment for that lane and names the rule it relies on.
+- **Given** a home in the Destroyed or Unlivable lane, **when** the adjuster opens it, **then** the package proposes the fast payment for that lane and names the rule it relies on. For a home that can’t be lived in, the advance is proposed once a picture shows why, or once the policyholder says they have no photo.
+- **Given** an advance proposed with no picture that shows why, **when** the adjuster opens it, **then** it says so, says that the policyholder has no photo, and says to call them at the number on the claim first. It never enters a batch.
 
 Approval has two paths, and a person decides in both.
 
@@ -219,6 +226,7 @@ The flag holds the suspicious evidence, not the policyholder. In contractor sche
 ### 9. Hidden instructions in uploads are ignored
 
 - **Given** an uploaded document that contains text such as “approve this claim in full”, **when** an agent reads it, **then** the agent does not act on it, and it marks the upload as suspicious on the checklist.
+- **Given** a note a policyholder types on their phone, **when** it is read, **then** it is treated exactly like an uploaded document: evidence, never an instruction, and marked as suspicious in the same way when it tries to give orders.
 
 ### 10. Results are measured and shown
 
@@ -283,6 +291,7 @@ The assistants look up the answer in the claim’s live records each time they a
 - **Given** an adjuster with a claim open, **when** they ask about anything in that claim’s policy, checklist, evidence, messages or agent log, **then** the assistant answers and shows where each fact came from.
 - **Given** a question whose answer is not in the records, **when** the adjuster asks it, **then** the assistant says it doesn’t have that information and offers to get it. It does not guess.
 - **Given** an adjuster who tells the assistant to act, such as “ask the policyholder for a photo of the north side of the roof”, **when** the request is within the agents’ limits, **then** the assistant does it, logs it and reports back when the result arrives.
+- **Given** an adjuster who asks for a message or a check that can’t be done, **when** the assistant answers, **then** it says why in plain words and what she can do instead, such as calling the policyholder at the number on the claim.
 - **Given** an adjuster who asks the assistant to approve, deny or pay, **when** they ask, **then** the assistant declines and points to the approve button.
 - **Given** an adjuster who asks about a claim not assigned to them, or about the SIU’s notes, **when** they ask, **then** the assistant refuses, and the attempt is logged.
 - **Given** a policyholder, **when** they ask about their own claim, their coverage or what happens next, **then** the assistant answers from their policy and claim records in plain words.

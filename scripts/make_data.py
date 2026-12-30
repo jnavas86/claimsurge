@@ -194,8 +194,9 @@ policies, claims, estimates, expected, briefs = [], [], [], [], []
 
 def add_claim(n, pol, urgency, evidence, ready, aerial, statement, livable, conditions, *, est=None,
               contractor=None, photos=(), uploads=(), next_action=None, amount=None, amount_source=None,
-              confirmed=True, with_fraud=None, notes="", later=(), after_photos=None):
-    """`later` are photos the policyholder sends only when asked, and `after_photos` the outcome once they have."""
+              confirmed=True, with_fraud=None, notes="", later=(), why_unlivable=(), after_photos=None):
+    """`later` are photos the policyholder sends only when asked, and `after_photos` the outcome once they have.
+    `why_unlivable` are photos offered only if they say the home can't be lived in."""
     cid = f"CS-2026-{430 + n:05d}" if n != 1 else "CS-2026-00417"
     policies.append(pol)
     est_id = None
@@ -209,7 +210,8 @@ def add_claim(n, pol, urgency, evidence, ready, aerial, statement, livable, cond
                    "policyholder_confirmed": confirmed, "policyholder_statement": statement,
                    "says_home_is_livable": livable, "estimate_id": est_id,
                    "photos": [p["name"] for p in photos], "uploads": list(uploads),
-                   **({"later_photos": [p["name"] for p in later]} if later else {})})
+                   **({"later_photos": [p["name"] for p in later]} if later else {}),
+                   **({"why_unlivable_photos": [p["name"] for p in why_unlivable]} if why_unlivable else {})})
     exp = {"claim_id": cid, "urgency": urgency, "evidence": evidence, "ready_for_decision": ready,
            "conditions": dict(zip(["policy_covers_it", "storm_caused_it", "amount_is_right",
                                    "policyholder_confirmed", "nothing_looks_wrong"], conditions)),
@@ -227,7 +229,7 @@ def add_claim(n, pol, urgency, evidence, ready, aerial, statement, livable, cond
                                     "minor": "A few missing shingles on one slope, small debris in the yard.",
                                     "major": "Large sections of roof covering gone, decking exposed, debris around the home.",
                                     "destroyed": "Roof and at least one wall collapsed, structure open to the sky."}[aerial],
-                   "photos": [dict(p) for p in photos] + [{**p, "on_request": True} for p in later]})
+                   "photos": [dict(p) for p in photos] + [{**p, "on_request": True} for p in (*later, *why_unlivable)]})
     return cid
 
 
@@ -331,6 +333,10 @@ add_claim(10, p, "Standard", "Incomplete", "none", "minor",
           est=e, contractor=CONTRACTORS[0], photos=[photo("Roof", "Small area of missing shingles")],
           later=[photo("Front side window", "The side window nearest the front, its glass cracked"),
                  photo("Back side window", "The side window nearest the back, its glass cracked")],
+          # Added on December 29, 2026, after Jose's try-out, and offered only if she says she can't live there. Her
+          # own story has her living there, so her expected answers don't change (decisions.md).
+          why_unlivable=[photo("Bedroom ceiling", "A large section of the ceiling has come down over the bed, with "
+                                                  "wet drywall and insulation on the bed and the floor")],
           next_action="Ask the policyholder for a photo of the two cracked windows.",
           notes="The estimate includes two windows and no evidence shows them until the policyholder sends photos.",
           after_photos={"urgency": "Standard", "evidence": "Complete", "ready_for_decision": "full",

@@ -1729,5 +1729,29 @@
    }
   },
   "usd": 0.031
+ },
+ {
+  "picture": "CS-2026-00440/photo_bedroom-ceiling",
+  "made_from": [
+   "CS-2026-00440/aerial_before"
+  ],
+  "prompt": "The image is a drone photograph of a house before a hurricane. Make a realistic phone photo taken indoors, inside this same house, the day after the hurricane, by the homeowner. It is a modest Florida home. Where a window shows outside, the view matches this house's yard and wall color, under an overcast sky. The picture is titled 'Bedroom ceiling' and shows: A large section of the ceiling has come down over the bed, with wet drywall and insulation on the bed and the floor. No people, no animals, no vehicles, no text, no house numbers, no signs.",
+  "seconds": 24.2,
+  "jpeg_quality": 85,
+  "bytes": 200519,
+  "usage": {
+   "input_tokens": 1161,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 137
+   },
+   "output_tokens": 439,
+   "total_tokens": 1600,
+   "output_tokens_details": {
+    "image_tokens": 439,
+    "text_tokens": 0
+   }
+  },
+  "usd": 0.022
  }
 ]
