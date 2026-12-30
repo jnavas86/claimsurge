@@ -78,6 +78,8 @@ const PHONE = [
 const ASK = 'section[aria-labelledby="ask-title"]';
 const DECIDE = '#record-decision';
 const LUCIAS = { role: 'policyholder-lucia' };
+// The assistant's request for photos, on Lucia's phone.
+const HER_REQUEST = { ...at('section[aria-labelledby="photos-needed"]'), ...LUCIAS };
 const CONTROL = [at('section[aria-label="Demo control"] button'), at('section[aria-label="Demo control"]')];
 
 // Steps 3 and 4 follow Marisol's claim, or the one prepared earlier that stands in for it.
@@ -97,10 +99,11 @@ const STEPS: Spot[][] = [
   PHONE,
   opening(MARISOL),
   deciding(MARISOL),
-  PHONE,
+  // Step 5: once the agents ask for photos, the request takes the place of "Your claim is filed".
+  [PHONE[0], HER_REQUEST, ...PHONE.slice(1)],
   [row(LUCIA), on(LUCIA, '#record-log'), back(LUCIA)],
   [
-    { ...at('section[aria-labelledby="photos-needed"]'), ...LUCIAS },
+    HER_REQUEST,
     { ...at('main ol[aria-label="Messages"] li:last-child a[href^="#"]'), ...LUCIAS },
     row(LUCIA),
     on(LUCIA, DECIDE),

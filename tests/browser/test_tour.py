@@ -283,9 +283,11 @@ def test_the_tour_from_reset_demo_to_results(first_visit, app_under_test, size):
     page.get_by_role("radio", name="Yes, I can stay there").check()
     page.get_by_role("checkbox", name="Roof", exact=True).check()
     page.get_by_role("button", name="File my claim").click()
-    # The stand-in agents answer at once, so her phone may already ask for the photos.
-    expect(page.get_by_role("heading", name=re.compile("Your claim is filed|We need more photos"))).to_be_visible()
+    # Once the agents ask for photos, the request takes the place of "Your claim is filed", and the ring goes to it.
+    needed = page.locator("section[aria-labelledby='photos-needed']")
+    expect(needed).to_be_visible(timeout=15000)  # her phone looks for news every few seconds
     expect_done(page, 5)
+    expect_pointed(page, needed)
     shot(page, size, 5, "lucia-filed")
     next_step(page)
 

@@ -88,7 +88,7 @@ Do: Choose Check on your home. Say the home is damaged and that you can still li
 
 Notice: Her contractor's estimate charges for two cracked windows, and she sent a photo of the roof only.
 
-Points at: on her phone, Check on your home, then the form, then what says her claim is filed.
+Points at: on her phone, Check on your home, then the form, then what says her claim is filed, or the request for photos that takes its place.
 
 ## Step 6. Watch the agents work, and read why
 
