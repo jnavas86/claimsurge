@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app import access, claim_queue, decisions, results
+from app import access, claim_queue, decisions, results, tour
 from app.api.cases import acting_as, working_store
 from app.api.claims_system import claims_system
 from app.connector import ClaimsSystem, ClaimsSystemError
@@ -88,6 +88,7 @@ def approve_batch(
             raise HTTPException(why.status_code, f"{', '.join(approved)} approved, then {case['case_id']} failed: "
                                                  f"{why.detail}") from why
         approved.append(case["case_id"])
+    tour.note(store, "batch", now)  # nothing else records that they were approved together
     return {"approved": approved}
 
 

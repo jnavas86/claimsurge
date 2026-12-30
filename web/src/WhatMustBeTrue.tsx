@@ -86,7 +86,11 @@ export function WhatMustBeTrue({ found, list, onShow }: { found: Case; list: Che
       </h2>
       <ul className={styles.list}>
         {list.conditions.map((condition) => (
-          <li key={condition.id} className={styles.row}>
+          <li
+            key={condition.id}
+            className={styles.row}
+            data-tour={condition.evidence.some((item) => item.quoted) ? 'suspicious' : undefined}
+          >
             <span className={styles.dot} style={{ backgroundColor: STATUS[condition.status].color }} aria-hidden="true" />
             <h3 className={styles.title}>{condition.title}</h3>
             <span className={styles.status}>{STATUS[condition.status].word}</span>

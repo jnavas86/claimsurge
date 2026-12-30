@@ -81,7 +81,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 12a | Coordinator and the log | First | Dec 30 | done |
 | 12b | Live progress on screen | First | Dec 30 | done |
 | 12c | The photo request loop | First | Dec 30 | done |
-| 12d | A home that can't be lived in, and adding to a claim | First | Dec 30 | waiting for approval |
+| 12d | A home that can't be lived in, and adding to a claim | First | Dec 30 | done |
 | 13 | Labels and the queue | First | Dec 30 | done |
 | 14a | Decision view, read-only | First | Dec 30 | done |
 | 14b | Decisions and write-back | First | Dec 30 | done |
@@ -96,12 +96,12 @@ Update this table at the end of every session. Status is one of: not started, in
 | 21 | Policyholder assistant answers open questions | Second | Jan 3 | not started |
 | 22 | The adjuster's queue | Second | Jan 3 | done |
 | 23 | Fraud flag and the SIU hold | Second | Jan 3 | done |
-| 23b | An estimate can't charge more roof than the home has | Second | Jan 3 | waiting for approval |
-| 24 | Guided tour | Second | Jan 3 | not started |
+| 23b | An estimate can't charge more roof than the home has | Second | Jan 3 | done |
+| 24 | Guided tour | Second | Jan 3 | waiting for approval |
 | 25 | Hidden instructions in an upload | Second | Jan 3 | done |
 | 26 | Surge replay | Second | Jan 3 | not started |
 | 27 | Clock, supervisor screen, separate copy per viewer | Second | Jan 3 | not started |
-| 28 | Deploy from the README into a fresh subscription | Second | Jan 3 | waiting for approval |
+| 28 | Deploy from the README into a fresh subscription | Second | Jan 3 | done |
 | 29 | Time the benchmark and finish the README | Finish | Jan 5 | not started |
 | 30 | Video and rehearsal | Finish | Jan 5 | not started |
 
@@ -338,7 +338,7 @@ Each follows the spec's criteria for its capability.
   - Done when: the new criteria of capability 5 and the batch criteria of capability 6 pass, task 14b's rules hold for a batch, and a check proves no agent action can approve.
   - Not in this task: batch send-back, charts, deadlines other than pay-or-deny.
 - **23. Fraud flag and the SIU hold** (8). One planted pattern. The hold blocks only what relies on the held evidence. Built in one session with task 25 (Jose's choice, December 28), as Part A, with its own commits and results.
-- **24. Guided tour** (11). A side panel that walks the demo run.
+- **24. Guided tour** (11). A side panel that walks the demo run. Its words are `docs/design/tour-script.md`. Before its one deploy (Jose, December 29): update from `main` once task 12d is merged, recheck steps 5 to 9 against its new screens, tell Jose, then `azd deploy`, code only, by December 31.
 - **25. Hidden instructions in an upload** (9). Built with task 23 as Part B, with its own commits and results.
 - **26. Surge replay** (10). 200 simulated policies.
 - **27. Clock, supervisor screen, separate copy per viewer** (4, 11).

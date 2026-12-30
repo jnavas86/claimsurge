@@ -204,6 +204,8 @@ def size(request):
 def page(browser, size):
     width, height = SIZES[size]
     context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    # The guided tour, already closed: it's offered on a first visit only, and tests\browser\test_tour.py walks it.
+    context.add_init_script("localStorage.setItem('claimsurge.tour', JSON.stringify({open: false, at: 0}))")
     yield context.new_page()
     context.close()
 
@@ -268,6 +270,8 @@ def test_keyboard_alone_can_switch_roles(page, url):
     expect(page.get_by_role("link", name=re.compile("^Results"))).to_be_focused()
     page.keyboard.press("Tab")
     expect(page.get_by_role("link", name=re.compile("^Claims system"))).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("button", name=re.compile("tour", re.I))).to_be_focused()
     page.keyboard.press("Tab")
     expect(page.get_by_role("button", name="Reset demo")).to_be_focused()
     page.keyboard.press("Tab")

@@ -14,7 +14,7 @@ export const PAYMENT_WORDS: Record<PaymentKind, string> = {
 };
 
 const useStyles = makeStyles({
-  buttons: { display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' },
+  buttons: { display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', width: 'fit-content' },
   form: { display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '480px' },
   // White on the soft panel, with no border around it. The focus ring is the design's, in ink.
   field: {
@@ -112,7 +112,7 @@ export function DecisionActions({
   return (
     <>
       {mode === 'choose' ? (
-        <div className={styles.buttons}>
+        <div className={styles.buttons} data-tour="actions">
           {payment.state === 'unpaid' ? (
             <Button className={primary} disabledFocusable={busy} onClick={() => approve(payment.amount!)}>
               {busy ? 'Saving…' : `Request the ${money(payment.amount!)} payment`}
@@ -141,7 +141,8 @@ export function DecisionActions({
           )}
         </div>
       ) : (
-        <form className={styles.form} onSubmit={submit} aria-label={mode === 'change' ? 'Change amount' : 'Send back'}>
+        <form className={styles.form} onSubmit={submit} aria-label={mode === 'change' ? 'Change amount' : 'Send back'}
+          data-tour="actions">
           {mode === 'change' && (
             <Field label="New amount" hint={`No more than ${money(cover)}, the policy’s cover for it.`}>
               <Input

@@ -251,6 +251,7 @@ The flag holds the suspicious evidence, not the policyholder. In contractor sche
 A guided tour lets a judge experience the demo run without instructions from Jose.
 
 - **Given** a signed-in judge, **when** they start the tour, **then** a side panel lists the steps of the demo run, says what to do and what to notice at each, and marks each step done as they complete it.
+- **Given** a step shown in the tour, **when** what it points at is on screen, **then** it's ringed and scrolled into view while the rest of the page is dimmed, a click on it still works, and the highlight goes when the tour is closed. When motion is reduced, nothing pulses.
 - **Given** a step that belongs to another role, **when** the judge reaches it, **then** one click switches them to that role (policyholder, desk adjuster, supervisor or SIU investigator), and the screen always shows which role they are in.
 - **Given** a judge who wants to explore, **when** they close the tour, **then** the app works the same without it.
 - **Given** a demo that has been used, **when** anyone presses reset, **then** the sample data returns to its starting state.
@@ -313,6 +314,7 @@ Version one leaves these out of the build. The architecture documentation descri
 | More states | Rules beyond Florida | What changes per state: deadlines, required notices, the rule for destroyed homes, wind versus flood, and licensing |
 | Fairness report | Routing checked for unfair differences between groups of policyholders | The method and the data it needs |
 | More queue tools | Sending payments back in a batch, charts, and deadlines other than pay-or-deny, such as the 7-day acknowledgment | Which rule each deadline comes from, and what pauses or extends it |
+| Tour popovers | The guided tour as popovers attached to each element, one per line of a step, with Back and Next, in place of the side panel | That version one ships the side panel with a highlight ring, and popovers are built later if time allows (Jose, December 29) |
 
 ## What production needs
 

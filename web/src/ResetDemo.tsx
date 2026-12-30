@@ -12,6 +12,12 @@ const useStyles = makeStyles({
   failed: { color: color.ink },
 });
 
+/** Puts the sample data back to its starting state, for the top bar's button and the guided tour. */
+export async function restartDemo() {
+  forgetSampleAnswers(); // the demo control stops before the data it works on goes
+  await resetDemo();
+}
+
 export function ResetDemo({ onReset }: { onReset: () => void }) {
   const styles = useStyles();
   const button = useButtonStyles();
@@ -25,9 +31,8 @@ export function ResetDemo({ onReset }: { onReset: () => void }) {
 
   async function reset() {
     setResult(undefined);
-    forgetSampleAnswers(); // the demo control stops before the data it works on goes
     try {
-      await resetDemo();
+      await restartDemo();
       onReset();
       setResult('done');
     } catch {

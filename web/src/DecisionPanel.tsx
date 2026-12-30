@@ -32,8 +32,9 @@ const useStyles = makeStyles({
     alignItems: 'flex-end',
     gap: '6px',
     maxWidth: '300px',
+    marginLeft: 'auto', // stays at the right when it wraps, as beside the tour's panel
     textAlign: 'right',
-    [PHONE]: { alignItems: 'flex-start', textAlign: 'left' },
+    [PHONE]: { alignItems: 'flex-start', marginLeft: 0, textAlign: 'left' },
   },
   amount: { fontSize: '56px', fontWeight: 300, letterSpacing: '-0.04em', lineHeight: '1' },
   held: { color: color.gray },

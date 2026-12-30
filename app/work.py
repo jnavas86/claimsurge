@@ -61,6 +61,10 @@ class Work:
     def busy(self, case_id: str) -> bool:
         return case_id in list(self._runs.values())  # a copy: the phone view asks from another thread
 
+    def working(self) -> set[str]:
+        """The claims the agents are working on."""
+        return set(list(self._runs.values()))
+
     async def stop(self) -> None:
         """Stops every run, so none writes after a reset."""
         runs = list(self._runs)

@@ -345,15 +345,44 @@ export const actAs = (roleId: string) => {
 /** The app said no. The message is its sentence saying why. */
 export class Refused extends Error {}
 
+// Told after each request that can change the demo or be what a tour step waits for, so the tour checks its steps.
+const requestListeners = new Set<() => void>();
+export function afterRequest(listener: () => void) {
+  requestListeners.add(listener);
+  return () => void requestListeners.delete(listener);
+}
+// Not the tour's own reads, nor the ones that only ask whether the agents are still working.
+const noteRequest = (path: string) => {
+  if (!/^(tour|roles)\b|\/progress|\/working/.test(path)) requestListeners.forEach((listener) => listener());
+};
+
 export async function call(path: string, init?: RequestInit) {
   const headers = new Headers(init?.headers);
   headers.set('x-claimsurge-person', person);
   const response = await fetch(`/api/${path}`, { ...init, headers });
   noteModelLimit(response);
+  noteRequest(path);
   if (response.status === 403) throw new Refused((await response.json()).detail);
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   return response;
 }
+
+// The guided tour (app/tour.py): each step's state from what the app has recorded.
+export type TourStep = {
+  done: boolean;
+  roles: string[]; // the roles that can do what's next
+  hint: string | null; // what to do first, when it can't be done yet
+  point: string | null; // what the screen rings (app/tour.py), or null for nothing
+  limit_note?: boolean; // step 12's line for the daily limit applies
+};
+export type TourStatus = {
+  working: boolean; // the agents are working on a claim
+  agents: 'ready' | 'stopped' | 'off'; // stopped at the day's limit on model use, or not connected
+  unassigned: string | null; // a claim the desk adjuster can't open, for step 11
+  steps: TourStep[];
+};
+
+export const getTour = async (): Promise<TourStatus> => (await call('tour')).json();
 
 export const getRoles = async (): Promise<Role[]> => (await call('roles')).json();
 
@@ -380,6 +409,7 @@ async function changeReview(path: string, body: object) {
     headers: { 'Content-Type': 'application/json', 'x-claimsurge-person': person },
     body: JSON.stringify(body),
   });
+  noteRequest(`reviews/${path}`);
   if (response.ok) return;
   const why = (await response.json().catch(() => null))?.detail;
   throw new Refused(typeof why === 'string' ? why : 'That couldn’t be saved. Try again.');
@@ -410,6 +440,7 @@ export async function approveBatch(advances: { case_id: string; amount: number }
     headers: { 'Content-Type': 'application/json', 'x-claimsurge-person': person },
     body: JSON.stringify({ advances }),
   });
+  noteRequest('batch-approvals');
   if (response.ok) return;
   const why = (await response.json().catch(() => null))?.detail;
   throw new Refused(typeof why === 'string' ? why : 'The batch couldn’t be approved. Check the list and try again.');
@@ -429,6 +460,7 @@ export async function decide(
     },
     body: JSON.stringify(decision),
   });
+  noteRequest(`cases/${caseId}/decisions`);
   if (response.ok) return;
   const why = (await response.json().catch(() => null))?.detail;
   throw new Refused(typeof why === 'string' ? why : 'The decision couldn’t be saved. Try again.');
@@ -442,6 +474,7 @@ export async function ask(caseId: string, question: string): Promise<{ case: Cas
     body: JSON.stringify({ question }),
   });
   noteModelLimit(response); // so the box says when the agents have stopped for today
+  noteRequest(`cases/${caseId}/questions`);
   if (response.ok) return response.json();
   // A sentence saying why, with nothing to try again, unless the assistant just gave no answer.
   const why = (await response.json().catch(() => null))?.detail;

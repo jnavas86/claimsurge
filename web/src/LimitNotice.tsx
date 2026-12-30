@@ -11,7 +11,7 @@ const useStyles = makeStyles({
     maxWidth: '1280px',
     marginLeft: 'auto',
     marginRight: 'auto',
-    padding: '24px 48px 0',
+    padding: '24px var(--page-side, 48px) 0',
     [PHONE]: { paddingLeft: '24px', paddingRight: '24px' },
   },
   dot: {
