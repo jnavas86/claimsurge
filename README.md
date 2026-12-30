@@ -33,7 +33,7 @@
 > Changed after a try-out: when a home can't be lived in and no picture shows why, a rule asks once for just that photo, "I have none" leaves the advance to the adjuster to decide after a call, and a policyholder can add a photo or a short note to a claim at any time ([screenshots](docs/screenshots/task-12d/); `python -m tests.model.photo_loop --unlivable` walks it with the real agents, about $0.005).
 > [The deploy steps](#deploy-your-own-copy) set up a second copy from a fresh download, which ran the demo and was then removed. An administrator ran them, not a stranger.
 > A guided tour walks a visitor through the demo run in 14 steps, marking each done only when the app has its result ([words](docs/design/tour-script.md), [screenshots](docs/screenshots/task-24/); checked in a browser with scripted stand-ins for the agents).
-> The hosted copy passed the demo run in a browser test with the real agents, its budget alert is set and a secret scan of every commit is clean (`tests\hosted`). A tester was refused before being invited, and was then invited as a guest.
+> The hosted copy passed the demo run in a browser test with the real agents, its budget alert is set and a secret scan of every commit is clean (`tests\hosted`). A tester was refused before being invited. Once invited, they were still stopped, by a sign-in rule of the tenant: see [who can get in](#limits-of-this-demo).
 
 <!-- Opening: a short moving capture of the demo run. Added at task 20. The hosted demo's address is sent with the invitation and never written here. -->
 
@@ -127,7 +127,7 @@ The solution works on top of the insurer's existing claims system through one co
 
 ## Try it
 
-**Opening the hosted demo:** the link is sent with your invitation. The first load can take up to a minute while the app wakes up. After that it is fast.
+**Opening the hosted demo:** you need an invitation, and a work or school Microsoft account whose own organization handles the second sign-in step ([why](#limits-of-this-demo)). The builder sends you the link, since Microsoft's invitation email may not arrive. If you can't get in, use the demo video (to come) or [deploy your own copy](#deploy-your-own-copy). The first load can take up to a minute while the app wakes up. After that it is fast.
 
 ### Deploy your own copy
 
@@ -244,7 +244,7 @@ Everything is made up. The button at the top right shows who you are acting as; 
 
 #### How your copy differs from the hosted demo
 
-- **Only you can sign in** until you invite someone: `powershell -ExecutionPolicy Bypass -File .\scripts\invite-user.ps1 -Email someone@example.com`. Microsoft emails them an invitation, which may land in junk mail or not arrive, so send them your copy's address too: a [direct link](https://learn.microsoft.com/entra/external-id/redemption-experience) works the same way. Your tenant's Global Administrators can always get in. A personal account that isn't in your tenant can't.
+- **Only you can sign in** until you invite someone: `powershell -ExecutionPolicy Bypass -File .\scripts\invite-user.ps1 -Email someone@example.com`. Microsoft emails them an invitation, which may land in junk mail or not arrive, so send them your copy's address too: a [direct link](https://learn.microsoft.com/entra/external-id/redemption-experience) works the same way. Your tenant's Global Administrators can always get in. A personal account that isn't in your tenant can't. An invited guest also has to pass your tenant's own sign-in rules; ours [stop personal email accounts](#limits-of-this-demo).
 - **No network perimeter and no keep-awake test** unless you turn them on. On the free plan, the first visit after 20 quiet minutes takes about a minute.
 - **No image model.** The pictures are already in the repository.
 - **Your own database and agents,** with the same made-up data. The agents' wording, and now and then a reading, differs from run to run.
@@ -325,6 +325,7 @@ $env:CLAIMSURGE_HOSTED_URL = azd env get-value WEB_APP_URL
 
 The hosted copy runs on Azure's free web hosting plan, and its database is reached through a feature Microsoft still offers as a preview, with no service guarantee. Both are because the demo subscription enforces cost and security rules.
 
+- **Not everyone invited can get in.** The demo's tenant requires a second sign-in step, and a guest can only set one up in it from certain Microsoft networks. So the hosted copy works for a work or school Microsoft account whose own organization handles that step, which [this tenant accepts](https://learn.microsoft.com/entra/external-id/authentication-conditional-access). A personal email account, such as Gmail or Outlook.com, is stopped, unless its second step was set up from one of those networks. Anyone who can't get in can use the demo video (to come) or [deploy their own copy](#deploy-your-own-copy). Microsoft's invitation email may not arrive, so the builder sends the link.
 - **The first visit is slow.** After 20 quiet minutes the app goes to sleep. The next visitor waits about a minute before the sign-in page appears (58 seconds when measured). After that it answers at once. For the judging days, January 1 to 6, the keep-awake test below keeps it awake: on the night of December 28 the app stayed awake all night, about 9 hours of it with the test as its only visitor.
 - **There are daily limits:** 60 minutes of processor time and 165 MB of data sent. Past either, every visit gets an error until midnight UTC ([quotas](https://learn.microsoft.com/azure/app-service/web-sites-monitor), [limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits)).
 - **Processor time is well inside the limit.** Waking the app takes about 25 seconds of it, showing a claim a fraction of a second, and a three-question conversation with the adjuster's assistant under a second ([measured](docs/evaluation/assistant-questions.md#one-conversation-on-the-free-plan)).
@@ -352,7 +353,7 @@ This is a demo. These are simulated or left for later:
 - Microsoft 365 controls (Entra access packages, Teams, DLP) are documented, not running.
 - Only Florida's rules are modeled.
 - No real text message or email is ever sent.
-- One sign-in guards the hosted copy, for invited people; the tenant's Global Administrators can always get in. Real sign-in for each adjuster is a later phase.
+- One sign-in guards the hosted copy, for invited people with work or school accounts ([who can get in](#limits-of-this-demo)); the tenant's Global Administrators can always get in. Real sign-in for each adjuster is a later phase.
 - Sending a claim back records the adjuster's reason. The agents don't act on it yet. Claims can't be sent back in a batch.
 - The check across claims is narrow: it compares estimates from one contractor, on this demo's claims only. A match (the same lines, each quantity and price within 5%) and the 5-day review are assumptions. In production the comparison would run across all open claims and earlier storms.
 - A pattern only shows once a second matching claim arrives, and an approval made before that stands. The review shows it.
@@ -362,7 +363,7 @@ This is a demo. These are simulated or left for later:
 - The adjuster's assistant can put a question to the policyholder, but in the demo they can reply only with a photo or a short note, or by phone. The policyholder can't ask the assistant questions yet.
 - A note that tries to give orders is marked on the checklist and, like an uploaded letter that does, holds that claim's payments until a person has looked. There's no button to clear it.
 - The adjuster minutes on the Results page are assumed for both paths. The demo's own timing is someone deciding made-up claims, not a real review.
-- No stranger has deployed this from the README. Its builder did, as an administrator, on one kind of subscription ([what was tested](#deploy-your-own-copy)). The guest invitation in `scripts\invite-user.ps1` has been run once for real: it created and assigned the guest, but Microsoft's email reached neither their inbox nor their junk folder.
+- No stranger has deployed this from the README. Its builder did, as an administrator, on one kind of subscription ([what was tested](#deploy-your-own-copy)). The guest invitation in `scripts\invite-user.ps1` has been run once for real: it created and assigned the guest, but Microsoft's email reached neither their inbox nor their junk folder, and the tenant's sign-in rules then stopped them, as they used a personal email account.
 
 <!-- Add each new gap here as it is found. -->
 
