@@ -97,7 +97,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 22 | The adjuster's queue | Second | Jan 3 | done |
 | 23 | Fraud flag and the SIU hold | Second | Jan 3 | done |
 | 23b | An estimate can't charge more roof than the home has | Second | Jan 3 | done |
-| 24 | Guided tour | Second | Jan 3 | waiting for approval |
+| 24 | Guided tour | Second | Jan 3 | done |
 | 25 | Hidden instructions in an upload | Second | Jan 3 | done |
 | 26 | Surge replay | Second | Jan 3 | not started |
 | 27 | Clock, supervisor screen, separate copy per viewer | Second | Jan 3 | not started |
