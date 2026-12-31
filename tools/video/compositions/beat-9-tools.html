@@ -1,0 +1,55 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #ffffff; }
+    #b9-tag { position: absolute; left: 192px; top: 190px; display: flex; align-items: center; gap: 14px; padding: 16px 30px; border-radius: 999px; background: #fff4e0; font-size: 34px; font-weight: 500; }
+    #b9-tag i { width: 16px; height: 16px; border-radius: 50%; background: #f5a524; }
+    .b9-card { position: absolute; top: 320px; width: 360px; height: 480px; border-radius: 20px; background: #f6f6f7; padding: 48px 36px; }
+    #b9-c1 { left: 192px; }
+    #b9-c2 { left: 584px; }
+    #b9-c3 { left: 976px; }
+    #b9-c4 { left: 1368px; }
+    .b9-mark { width: 56px; height: 8px; border-radius: 4px; background: #f5a524; }
+    .b9-tool { margin-top: 32px; min-height: 132px; font-size: 44px; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
+    .b9-stops { margin-top: 36px; font-size: 24px; color: #6b6f76; }
+    .b9-risk { margin-top: 10px; font-size: 34px; line-height: 1.35; }
+  </style>
+  <div id="root" data-composition-id="beat-9-tools" data-width="1920" data-height="1080">
+    <div id="b9-tag"><i></i>Designed, not built</div>
+    <div class="b9-card" id="b9-c1">
+      <div class="b9-mark"></div>
+      <div class="b9-tool">Entra ID Governance</div>
+      <div class="b9-stops">Stops</div>
+      <div class="b9-risk">Access left behind after the storm</div>
+    </div>
+    <div class="b9-card" id="b9-c2">
+      <div class="b9-mark"></div>
+      <div class="b9-tool">Defender for Cloud Apps</div>
+      <div class="b9-stops">Stops</div>
+      <div class="b9-risk">Downloading claim files to a personal laptop</div>
+    </div>
+    <div class="b9-card" id="b9-c3">
+      <div class="b9-mark"></div>
+      <div class="b9-tool">Intune</div>
+      <div class="b9-stops">Stops</div>
+      <div class="b9-risk">Copying claim data on a personal phone</div>
+    </div>
+    <div class="b9-card" id="b9-c4">
+      <div class="b9-mark"></div>
+      <div class="b9-tool">Purview</div>
+      <div class="b9-stops">Stops</div>
+      <div class="b9-risk">Sharing claim data in chat, mail or files</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#root", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
+      tl.fromTo("#b9-tag", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3);
+      // Each card arrives as the narration reaches its risk.
+      [3.8, 5.8, 7.2, 8.4].forEach((at, i) => {
+        tl.fromTo(`#b9-c${i + 1}`, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, at);
+      });
+      window.__timelines["beat-9-tools"] = tl;
+    })();
+  </script>
+</template>

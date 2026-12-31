@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; color: #ffffff; }
+    /* The storm stays faint behind: navy into ink */
+    #b11-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 22, 54, 0.88) 0%, rgba(13, 19, 40, 0.86) 55%, rgba(17, 17, 20, 0.94) 100%); }
+    #b11-credit { position: absolute; right: 96px; top: 56px; font-size: 22px; color: rgba(255, 255, 255, 0.7); }
+    #b11-line { position: absolute; left: 0; right: 0; top: 210px; margin: 0 auto; width: 1200px; text-align: center; font-size: 68px; font-weight: 500; line-height: 1.22; letter-spacing: -0.025em; color: #e4e6ee; }
+    #b11-brand { position: absolute; left: 0; right: 0; top: 508px; display: flex; justify-content: center; align-items: center; gap: 26px; font-size: 60px; font-weight: 600; letter-spacing: -0.02em; }
+    #b11-idea { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font-size: 88px; font-weight: 500; letter-spacing: -0.035em; }
+  </style>
+  <div id="root" data-composition-id="beat-11" data-width="1920" data-height="1080">
+    <div id="b11-shade" data-layout-ignore></div>
+    <div id="b11-credit">Satellite footage: NOAA GOES-East, Hurricane Ian, September 2022</div>
+    <div id="b11-line">Don’t wait for the next storm to rethink how claims work.</div>
+    <div id="b11-brand">
+      <svg width="88" height="88" viewBox="0 0 22 22" aria-hidden="true">
+        <circle cx="11" cy="11" r="10" fill="#ffffff" />
+        <path d="M6 13c2.2-.6 3-4.5 5-4.5s2.8 3.9 5 4.5" fill="none" stroke="#0b1636" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <span>ClaimSurge</span>
+    </div>
+    <div id="b11-idea">Only the decision needs the adjuster.</div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b11-line", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.3);
+      tl.fromTo("#b11-brand", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 3.9);
+      tl.fromTo("#b11-idea", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 4.9);
+      window.__timelines["beat-11"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,80 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #ffffff; }
+    #b5-title { position: absolute; left: 192px; top: 188px; font-size: 76px; font-weight: 500; letter-spacing: -0.025em; }
+    /* The "Today" bar of docs/diagrams/adjuster-minutes.svg, drawn to the same scale */
+    #b5-svg { position: absolute; left: 192px; top: 372px; width: 1536px; height: 192px; overflow: visible; }
+    #b5-svg text { font-family: inherit; }
+    #b5-decision { position: absolute; right: 192px; top: 616px; font-size: 56px; font-weight: 500; letter-spacing: -0.02em; }
+    #b5-question { position: absolute; left: 0; right: 0; top: 736px; text-align: center; font-size: 68px; font-weight: 500; letter-spacing: -0.025em; color: #3b5bfd; }
+    #b5-headline { position: absolute; left: 0; right: 0; top: 250px; text-align: center; font-size: 76px; font-weight: 500; letter-spacing: -0.025em; }
+    /* The "With ClaimSurge" line of docs/diagrams/before-after.svg */
+    #b5-process { position: absolute; left: 192px; top: 470px; width: 1536px; height: 260px; overflow: visible; }
+    #b5-process text { font-family: inherit; }
+  </style>
+  <div id="root" data-composition-id="beat-5" data-width="1920" data-height="1080">
+    <div id="b5-title">132 minutes on each claim (assumed).</div>
+    <svg id="b5-svg" viewBox="40 66 800 100">
+      <rect id="b5-s1" class="b5-other" x="41.0" y="72" width="58.6" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b5-s2" class="b5-other" x="101.6" y="72" width="119.2" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b5-s3" class="b5-other" x="222.8" y="72" width="179.8" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b5-s4" class="b5-other" x="404.6" y="72" width="131.3" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b5-s5" class="b5-other" x="538.0" y="72" width="119.2" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b5-s6" class="b5-other" x="659.2" y="72" width="119.2" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b5-s7" x="780.4" y="72" width="58.6" height="28" rx="5" fill="#D4D4D8" />
+      <g font-size="12">
+        <g id="b5-l1"><text x="42" y="122" fill="#111114">Open</text><text x="42" y="138" fill="#111114">the file</text><text x="42" y="156" fill="#6B6F76">10 min</text></g>
+        <g id="b5-l2"><text x="102.6" y="122" fill="#111114">Reach the</text><text x="102.6" y="138" fill="#111114">policyholder</text><text x="102.6" y="156" fill="#6B6F76">20 min</text></g>
+        <g id="b5-l3"><text x="223.8" y="122" fill="#111114">Chase photos</text><text x="223.8" y="138" fill="#111114">and documents</text><text x="223.8" y="156" fill="#6B6F76">30 min</text></g>
+        <g id="b5-l4"><text x="405.6" y="122" fill="#111114">Review photos</text><text x="405.6" y="138" fill="#111114">and the report</text><text x="405.6" y="156" fill="#6B6F76">22 min</text></g>
+        <g id="b5-l5"><text x="539" y="122" fill="#111114">Check the</text><text x="539" y="138" fill="#111114">estimate</text><text x="539" y="156" fill="#6B6F76">20 min</text></g>
+        <g id="b5-l6"><text x="660.2" y="122" fill="#111114">Write the</text><text x="660.2" y="138" fill="#111114">notes</text><text x="660.2" y="156" fill="#6B6F76">20 min</text></g>
+        <g id="b5-l7"><text x="781.4" y="122" fill="#111114">Decide</text><text x="781.4" y="138" fill="#111114">and pay</text><text x="781.4" y="156" fill="#6B6F76">10 min</text></g>
+      </g>
+    </svg>
+    <div id="b5-decision">10 are the decision.</div>
+    <div id="b5-question">Does the rest need a licensed adjuster?</div>
+    <div id="b5-headline">The case opens before the phone rings.</div>
+    <svg id="b5-process" viewBox="0 326 880 110">
+      <line id="b5-line" x1="100" y1="352" x2="780" y2="352" stroke="#3B5BFD" stroke-width="3" />
+      <g fill="#EEF1FF">
+        <circle cx="100" cy="352" r="16" /><circle cx="327" cy="352" r="16" /><circle cx="553" cy="352" r="16" /><circle cx="780" cy="352" r="16" />
+      </g>
+      <circle id="b5-dot" cx="100" cy="352" r="8" fill="#3B5BFD" />
+      <g text-anchor="middle" fill="#111114" font-size="16" font-weight="500">
+        <text x="100" y="398">A storm hits</text><text x="327" y="398">Policyholder confirms</text><text x="553" y="398">Agents work the claim</text><text x="780" y="398">Adjuster decides</text>
+      </g>
+      <g text-anchor="middle" fill="#6B6F76" font-size="12.5">
+        <text x="100" y="420">A case opens</text><text x="327" y="420">on a phone</text><text x="553" y="420">gather, check, ask for what is missing</text><text x="780" y="420">only a person can</text>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b5-title", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.8);
+
+      // Each step draws left to right, for a time in proportion to its minutes.
+      let at = 1.4;
+      [58.6, 119.2, 179.8, 131.3, 119.2, 119.2, 58.6].forEach((width, i) => {
+        const duration = (width / 785.9) * 5.6;
+        tl.fromTo(`#b5-s${i + 1}`, { scaleX: 0 }, { scaleX: 1, duration, ease: "none", transformOrigin: "left center" }, at);
+        tl.fromTo(`#b5-l${i + 1}`, { opacity: 0 }, { opacity: 1, duration: 0.4 }, at);
+        at += duration;
+      });
+      tl.fromTo("#b5-s7", { attr: { fill: "#D4D4D8" } }, { attr: { fill: "#111114" }, duration: 0.3, immediateRender: false }, 8.1);
+      tl.fromTo("#b5-decision", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 8.3);
+      // The other six turn the process blue as the question arrives.
+      tl.fromTo(".b5-other", { attr: { fill: "#D4D4D8" } }, { attr: { fill: "#3B5BFD" }, duration: 0.6, immediateRender: false }, 10.2);
+      tl.fromTo("#b5-question", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 10.2);
+
+      tl.fromTo("#b5-title, #b5-svg, #b5-decision, #b5-question", { opacity: 1 }, { opacity: 0, duration: 0.4, immediateRender: false }, 12.6);
+      tl.fromTo("#b5-headline", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 13.0);
+      tl.fromTo("#b5-process", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 13.0);
+      [[100, 327, 13.7], [327, 553, 14.6], [553, 780, 15.5]].forEach(([from, to, start]) => {
+        tl.fromTo("#b5-dot", { attr: { cx: from } }, { attr: { cx: to }, duration: 0.7, ease: "power2.inOut", immediateRender: false }, start);
+      });
+      window.__timelines["beat-5"] = tl;
+    })();
+  </script>
+</template>

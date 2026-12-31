@@ -1,103 +1,291 @@
 {
-  "note": "Narration word for word from the approved video script. Times are seconds from the start of each beat.",
+  "note": "Narration word for word from the video script (second version received). Times are seconds from the start of each beat.",
   "beats": [
     {
       "id": "beat-1",
       "start": 0,
-      "duration": 18,
+      "duration": 15,
       "dark": true,
       "captions": [
-        { "at": 0.8, "text": "A major hurricane reaches the Florida coast." },
-        { "at": 4.2, "text": "In one week, this insurer receives one hundred and eighty thousand claims." },
-        { "at": 9.4, "text": "A normal month brings twenty thousand." },
-        { "at": 12.4, "text": "Every one of those claims waits for the same scarce person: a licensed adjuster." }
+        {
+          "at": 0.8,
+          "text": "A major hurricane reaches the Florida coast."
+        },
+        {
+          "at": 4.2,
+          "text": "In one week, this insurer receives one hundred and eighty thousand claims."
+        },
+        {
+          "at": 9.2,
+          "text": "That is thirty-nine times a normal week."
+        }
       ]
     },
     {
       "id": "beat-2",
-      "start": 18,
-      "duration": 22,
+      "start": 15,
+      "duration": 20,
       "captions": [
-        { "at": 0.6, "text": "What everyone sees are symptoms." },
-        { "at": 3.2, "text": "Policyholders wait. Deadlines are at risk. Fraud slips through." },
-        { "at": 9.4, "text": "Underneath are two causes." },
-        { "at": 11.8, "text": "An adjuster's time goes to work that needs no judgment." },
-        { "at": 15.8, "text": "And surge staff are brought in so fast that security is traded for speed." }
-      ]
-    },
-    {
-      "id": "beat-2b",
-      "start": 40,
-      "duration": 18,
-      "captions": [
-        { "at": 0.8, "text": "On one claim, a desk adjuster spends about one hundred and thirty-two minutes." },
-        { "at": 6.4, "text": "Finding. Chasing. Reading. Writing." },
-        { "at": 10.4, "text": "Only the last ten are the decision." }
+        {
+          "at": 0.2,
+          "text": "This is not only a volume problem."
+        },
+        {
+          "at": 2.4,
+          "text": "One major storm puts seventy-five million dollars at stake:"
+        },
+        {
+          "at": 6,
+          "text": "forty-five million from a slow claim cycle, thirty million from fraud that slips through."
+        },
+        {
+          "at": 11.3,
+          "text": "The law gives sixty days to pay or deny."
+        },
+        {
+          "at": 14.2,
+          "text": "And behind every late claim, a family is waiting for the money that pays for a hotel."
+        }
       ]
     },
     {
       "id": "beat-3",
-      "start": 58,
-      "duration": 17,
+      "start": 35,
+      "duration": 18,
       "captions": [
-        { "at": 0.4, "text": "So ClaimSurge asks one question of every step." },
-        { "at": 3.6, "text": "Does this need a licensed adjuster, or has the adjuster simply always done it?" },
-        { "at": 8.8, "text": "The answer changes the process." },
-        { "at": 11.4, "text": "The insurer opens each case itself, before anyone calls." }
+        {
+          "at": 0.2,
+          "text": "What everyone sees are symptoms."
+        },
+        {
+          "at": 2.2,
+          "text": "Underneath are two causes."
+        },
+        {
+          "at": 4.1,
+          "text": "Every claim waits for the same scarce person, a licensed adjuster,"
+        },
+        {
+          "at": 8.2,
+          "text": "whose time goes to work that needs no judgment."
+        },
+        {
+          "at": 11.3,
+          "text": "And surge staff are brought in so fast that security is traded for speed."
+        },
+        {
+          "at": 16,
+          "text": "Last season, data leaked twice."
+        }
       ]
     },
     {
-      "id": "beat-4a",
-      "start": 75,
-      "duration": 20,
+      "id": "beat-4",
+      "start": 53,
+      "duration": 15,
       "captions": [
-        { "at": 1.0, "text": "Marisol Vega gets a message about her own home." },
-        { "at": 7.0, "text": "She confirms the damage on her phone, adds two photos, and files in two minutes." }
-      ]
-    },
-    {
-      "id": "beat-4b",
-      "start": 95,
-      "duration": 20,
-      "captions": [
-        { "at": 0.8, "text": "Dana Whitfield, her adjuster, opens a claim that is ready." },
-        { "at": 5.4, "text": "One decision." },
-        { "at": 7.4, "text": "The amount, the rule it comes from, and every fact linked to its source." },
-        { "at": 14.0, "text": "She approves. Only a person can." }
-      ]
-    },
-    {
-      "id": "beat-4c",
-      "start": 115,
-      "duration": 27,
-      "captions": [
-        { "at": 0.6, "text": "On Lucia Ibarra's claim, the estimate charges for two windows that no picture shows." },
-        { "at": 7.0, "text": "The agents notice. They ask her for photos, and stop." },
-        { "at": 12.6, "text": "She sends them." },
-        { "at": 16.0, "text": "The agents start again by themselves, and a repair payment is ready for Dana." },
-        { "at": 23.0, "text": "Nobody asked them to." }
+        {
+          "at": 0.2,
+          "text": "So two executives pull in opposite directions."
+        },
+        {
+          "at": 3.1,
+          "text": "The Chief Claims Officer needs speed."
+        },
+        {
+          "at": 5.4,
+          "text": "The Chief Information Security Officer needs control."
+        },
+        {
+          "at": 9,
+          "text": "More speed has meant more people, with more access."
+        },
+        {
+          "at": 12.6,
+          "text": "What if they did not have to choose?"
+        }
       ]
     },
     {
       "id": "beat-5",
-      "start": 142,
-      "duration": 20,
+      "start": 68,
+      "duration": 17,
       "captions": [
-        { "at": 0.5, "text": "And control gets tighter, not looser." },
-        { "at": 3.6, "text": "A letter that tries to give the AI orders is marked and held." },
-        { "at": 8.8, "text": "Four estimates from one contractor, matching line by line, go to an investigator." },
-        { "at": 15.6, "text": "A claim that isn't yours is refused." }
+        {
+          "at": 0.3,
+          "text": "ClaimSurge starts with one question."
+        },
+        {
+          "at": 2.8,
+          "text": "On each claim, we assume an adjuster spends about one hundred and thirty-two minutes."
+        },
+        {
+          "at": 8.1,
+          "text": "Only ten are the decision."
+        },
+        {
+          "at": 10.2,
+          "text": "Does the rest need a licensed adjuster?"
+        },
+        {
+          "at": 13,
+          "text": "So the insurer opens each case itself, before anyone calls."
+        }
       ]
     },
     {
       "id": "beat-6",
-      "start": 162,
+      "start": 85,
+      "duration": 17,
+      "captions": [
+        {
+          "at": 1,
+          "text": "Marisol Vega gets a message about her own home."
+        },
+        {
+          "at": 7,
+          "text": "She confirms the damage on her phone, adds two photos, and files her claim."
+        }
+      ]
+    },
+    {
+      "id": "beat-7",
+      "start": 102,
       "duration": 18,
       "captions": [
-        { "at": 0.5, "text": "The projection: one hundred and thirty-two minutes become thirty-three." },
-        { "at": 5.4, "text": "Two hundred and seventy-five desk adjusters decide what today takes eleven hundred." },
-        { "at": 11.0, "text": "The agents do the work. The adjuster decides." },
-        { "at": 14.4, "text": "Only the decision needs the adjuster.", "dark": true }
+        {
+          "at": 0.6,
+          "text": "Dana Whitfield, her adjuster, opens a claim that is ready."
+        },
+        {
+          "at": 5,
+          "text": "One decision."
+        },
+        {
+          "at": 7,
+          "text": "The amount, the rule it comes from, and every fact linked to its source."
+        },
+        {
+          "at": 13,
+          "text": "She approves. Only a person can."
+        }
+      ]
+    },
+    {
+      "id": "beat-8",
+      "start": 120,
+      "duration": 25,
+      "captions": [
+        {
+          "at": 0.5,
+          "text": "On Lucia Ibarra's claim, the estimate charges for two windows that no picture shows."
+        },
+        {
+          "at": 6.6,
+          "text": "The agents notice. They ask her for photos, and stop."
+        },
+        {
+          "at": 11.8,
+          "text": "She sends them."
+        },
+        {
+          "at": 15,
+          "text": "The agents start again by themselves, and a repair payment is ready for Dana."
+        },
+        {
+          "at": 21.8,
+          "text": "Nobody asked them to."
+        }
+      ]
+    },
+    {
+      "id": "beat-9",
+      "start": 145,
+      "duration": 32,
+      "captions": [
+        {
+          "at": 0.1,
+          "text": "That is the speed. Here is the control."
+        },
+        {
+          "at": 2.6,
+          "text": "A letter that tries to give the AI orders is marked and held."
+        },
+        {
+          "at": 6.4,
+          "text": "Four estimates from one contractor, matching line by line, go to an investigator."
+        },
+        {
+          "at": 11.8,
+          "text": "And because each adjuster decides more claims, far fewer temporary adjusters are needed."
+        },
+        {
+          "at": 17.4,
+          "text": "Each one opens only their own claims, for a set time."
+        },
+        {
+          "at": 20.8,
+          "text": "Around that, the design uses tools the insurer already owns:"
+        },
+        {
+          "at": 24.8,
+          "text": "access that expires by itself, downloads blocked on personal laptops, and data loss prevention."
+        }
+      ]
+    },
+    {
+      "id": "beat-10",
+      "start": 177,
+      "duration": 25,
+      "captions": [
+        {
+          "at": 0.1,
+          "text": "So the symptoms change."
+        },
+        {
+          "at": 1.7,
+          "text": "Policyholders hear from the insurer first."
+        },
+        {
+          "at": 4.4,
+          "text": "Every claim shows its days left."
+        },
+        {
+          "at": 6.5,
+          "text": "Fraud is caught across claims."
+        },
+        {
+          "at": 8.4,
+          "text": "And each adjuster opens only their own claims."
+        },
+        {
+          "at": 11.5,
+          "text": "The projection: one hundred and thirty-two minutes become thirty-three."
+        },
+        {
+          "at": 15.7,
+          "text": "Two hundred and seventy-five desk adjusters decide what today takes eleven hundred."
+        },
+        {
+          "at": 21.3,
+          "text": "Speed for the Chief Claims Officer. Control for the CISO."
+        }
+      ]
+    },
+    {
+      "id": "beat-11",
+      "start": 202,
+      "duration": 10,
+      "dark": true,
+      "captions": [
+        {
+          "at": 0.3,
+          "text": "Don't wait for the next storm to rethink how claims work."
+        },
+        {
+          "at": 3.9,
+          "text": "ClaimSurge. Only the decision needs the adjuster."
+        }
       ]
     }
   ]
