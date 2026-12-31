@@ -8,6 +8,7 @@
   "devDependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
     "gsap": "3.15.1",
-    "hyperframes": "0.10.68"
+    "hyperframes": "0.10.68",
+    "playwright": "1.66.1"
   }
 }
