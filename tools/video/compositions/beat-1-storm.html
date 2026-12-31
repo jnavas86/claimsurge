@@ -1,0 +1,107 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #111114; color: #ffffff; }
+    #b1-map { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #b1-count { position: absolute; left: 192px; top: 340px; }
+    #b1-number { font-size: 220px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
+    #b1-label { margin-top: 8px; font-size: 40px; color: #a5a8af; }
+    #b1-bars { position: absolute; left: 192px; top: 570px; width: 1536px; }
+    .b1-name { display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 32px; color: #a5a8af; }
+    .b1-bar { height: 22px; border-radius: 11px; transform-origin: left center; }
+    #b1-month-bar { width: 170.7px; margin-bottom: 52px; background: #6b6f76; }
+    #b1-week-bar { width: 1536px; background: #ffffff; }
+    #b1-white { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="beat-1" data-width="1920" data-height="1080">
+    <svg id="b1-map" viewBox="0 0 1920 1080">
+      <g id="b1-land"></g>
+      <path id="b1-track" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="3" stroke-linecap="round" />
+      <circle id="b1-pulse" r="14" fill="none" stroke="#3B5BFD" stroke-width="3" opacity="0" />
+      <g id="b1-storm">
+        <circle r="22" fill="none" stroke="#3B5BFD" stroke-width="4" />
+        <circle r="7" fill="#ffffff" />
+      </g>
+    </svg>
+    <div id="b1-count">
+      <div id="b1-number">0</div>
+      <div id="b1-label">claims in one week</div>
+    </div>
+    <div id="b1-bars">
+      <div id="b1-month">
+        <div class="b1-name"><span>A normal month: 20,000</span></div>
+        <div id="b1-month-bar" class="b1-bar"></div>
+      </div>
+      <div id="b1-week">
+        <div class="b1-name"><span>One hurricane week</span><span id="b1-nine">nine times a normal month</span></div>
+        <div id="b1-week-bar" class="b1-bar"></div>
+      </div>
+    </div>
+    <div id="b1-white" data-layout-ignore></div>
+  </div>
+  <script>
+    (() => {
+      const map = window.__map;
+      const svg = "http://www.w3.org/2000/svg";
+      const land = document.getElementById("b1-land");
+      for (const [points, fill] of [[map.other, "#2a2b31"], [map.florida, "#5c5e67"]]) {
+        for (const [x, y] of points) {
+          const dot = document.createElementNS(svg, "circle");
+          dot.setAttribute("cx", x);
+          dot.setAttribute("cy", y);
+          dot.setAttribute("r", 2.6);
+          dot.setAttribute("fill", fill);
+          land.appendChild(dot);
+        }
+      }
+
+      // The storm track, sampled at build time, with its length along the way.
+      const samples = map.track;
+      const along = [0];
+      for (let i = 1; i < samples.length; i++)
+        along.push(along[i - 1] + Math.hypot(samples[i][0] - samples[i - 1][0], samples[i][1] - samples[i - 1][1]));
+      const total = along[along.length - 1];
+      const landfall = along[map.landfallIndex];
+      const at = (d) => {
+        let i = along.findIndex((a) => a >= d);
+        if (i <= 0) return samples[i === 0 ? 0 : samples.length - 1];
+        const t = (d - along[i - 1]) / (along[i] - along[i - 1]);
+        return [0, 1].map((k) => samples[i - 1][k] + (samples[i][k] - samples[i - 1][k]) * t);
+      };
+      const track = document.getElementById("b1-track");
+      const storm = document.getElementById("b1-storm");
+      track.setAttribute("d", "M" + samples.map((p) => p.join(" ")).join(" L"));
+      track.style.strokeDasharray = `${total}`;
+      const run = { d: 0 };
+      const draw = () => {
+        track.style.strokeDashoffset = `${total - run.d}`;
+        const [x, y] = at(run.d);
+        storm.setAttribute("transform", `translate(${x} ${y})`);
+      };
+      draw();
+      const pulse = document.getElementById("b1-pulse");
+      pulse.setAttribute("cx", map.track[map.landfallIndex][0]);
+      pulse.setAttribute("cy", map.track[map.landfallIndex][1]);
+
+      const number = document.getElementById("b1-number");
+      const count = { n: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b1-land", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 0);
+      tl.fromTo("#b1-storm", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.4);
+      tl.fromTo(run, { d: 0 }, { d: landfall, duration: 3.4, ease: "power1.inOut", onUpdate: draw }, 0.5);
+      tl.fromTo(pulse, { attr: { r: 14 }, opacity: 0.9 }, { attr: { r: 120 }, opacity: 0, duration: 1.4, ease: "power1.out", immediateRender: false }, 3.9);
+      tl.fromTo(run, { d: landfall }, { d: total, duration: 4.6, ease: "none", onUpdate: draw, immediateRender: false }, 3.9);
+      tl.fromTo("#b1-count", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 4.2);
+      tl.fromTo(count, { n: 0 }, { n: 180000, duration: 3.6, ease: "power1.inOut", onUpdate: () => { number.textContent = Math.round(count.n).toLocaleString("en-US"); } }, 4.4);
+      tl.fromTo("#b1-map", { opacity: 1 }, { opacity: 0.2, duration: 0.9, immediateRender: false }, 9.0);
+      tl.fromTo("#b1-track, #b1-storm", { opacity: 1 }, { opacity: 0, duration: 0.6, immediateRender: false }, 9.0);
+      tl.fromTo("#b1-count", { y: 0 }, { y: -170, duration: 0.9, ease: "power2.inOut" }, 9.0);
+      tl.fromTo("#b1-month", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 9.4);
+      tl.fromTo("#b1-month-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power2.out" }, 9.5);
+      tl.fromTo("#b1-week", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 10.2);
+      tl.fromTo("#b1-week-bar", { scaleX: 0.1111 }, { scaleX: 1, duration: 1.6, ease: "power2.inOut" }, 10.3);
+      tl.fromTo("#b1-nine", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 11.8);
+      tl.fromTo("#b1-white", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 17.5);
+      window.__timelines["beat-1"] = tl;
+    })();
+  </script>
+</template>

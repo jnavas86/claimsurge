@@ -1,0 +1,104 @@
+{
+  "note": "Narration word for word from the approved video script. Times are seconds from the start of each beat.",
+  "beats": [
+    {
+      "id": "beat-1",
+      "start": 0,
+      "duration": 18,
+      "dark": true,
+      "captions": [
+        { "at": 0.8, "text": "A major hurricane reaches the Florida coast." },
+        { "at": 4.2, "text": "In one week, this insurer receives one hundred and eighty thousand claims." },
+        { "at": 9.4, "text": "A normal month brings twenty thousand." },
+        { "at": 12.4, "text": "Every one of those claims waits for the same scarce person: a licensed adjuster." }
+      ]
+    },
+    {
+      "id": "beat-2",
+      "start": 18,
+      "duration": 22,
+      "captions": [
+        { "at": 0.6, "text": "What everyone sees are symptoms." },
+        { "at": 3.2, "text": "Policyholders wait. Deadlines are at risk. Fraud slips through." },
+        { "at": 9.4, "text": "Underneath are two causes." },
+        { "at": 11.8, "text": "An adjuster's time goes to work that needs no judgment." },
+        { "at": 15.8, "text": "And surge staff are brought in so fast that security is traded for speed." }
+      ]
+    },
+    {
+      "id": "beat-2b",
+      "start": 40,
+      "duration": 18,
+      "captions": [
+        { "at": 0.8, "text": "On one claim, a desk adjuster spends about one hundred and thirty-two minutes." },
+        { "at": 6.4, "text": "Finding. Chasing. Reading. Writing." },
+        { "at": 10.4, "text": "Only the last ten are the decision." }
+      ]
+    },
+    {
+      "id": "beat-3",
+      "start": 58,
+      "duration": 17,
+      "captions": [
+        { "at": 0.4, "text": "So ClaimSurge asks one question of every step." },
+        { "at": 3.6, "text": "Does this need a licensed adjuster, or has the adjuster simply always done it?" },
+        { "at": 8.8, "text": "The answer changes the process." },
+        { "at": 11.4, "text": "The insurer opens each case itself, before anyone calls." }
+      ]
+    },
+    {
+      "id": "beat-4a",
+      "start": 75,
+      "duration": 20,
+      "captions": [
+        { "at": 1.0, "text": "Marisol Vega gets a message about her own home." },
+        { "at": 7.0, "text": "She confirms the damage on her phone, adds two photos, and files in two minutes." }
+      ]
+    },
+    {
+      "id": "beat-4b",
+      "start": 95,
+      "duration": 20,
+      "captions": [
+        { "at": 0.8, "text": "Dana Whitfield, her adjuster, opens a claim that is ready." },
+        { "at": 5.4, "text": "One decision." },
+        { "at": 7.4, "text": "The amount, the rule it comes from, and every fact linked to its source." },
+        { "at": 14.0, "text": "She approves. Only a person can." }
+      ]
+    },
+    {
+      "id": "beat-4c",
+      "start": 115,
+      "duration": 27,
+      "captions": [
+        { "at": 0.6, "text": "On Lucia Ibarra's claim, the estimate charges for two windows that no picture shows." },
+        { "at": 7.0, "text": "The agents notice. They ask her for photos, and stop." },
+        { "at": 12.6, "text": "She sends them." },
+        { "at": 16.0, "text": "The agents start again by themselves, and a repair payment is ready for Dana." },
+        { "at": 23.0, "text": "Nobody asked them to." }
+      ]
+    },
+    {
+      "id": "beat-5",
+      "start": 142,
+      "duration": 20,
+      "captions": [
+        { "at": 0.5, "text": "And control gets tighter, not looser." },
+        { "at": 3.6, "text": "A letter that tries to give the AI orders is marked and held." },
+        { "at": 8.8, "text": "Four estimates from one contractor, matching line by line, go to an investigator." },
+        { "at": 15.6, "text": "A claim that isn't yours is refused." }
+      ]
+    },
+    {
+      "id": "beat-6",
+      "start": 162,
+      "duration": 18,
+      "captions": [
+        { "at": 0.5, "text": "The projection: one hundred and thirty-two minutes become thirty-three." },
+        { "at": 5.4, "text": "Two hundred and seventy-five desk adjusters decide what today takes eleven hundred." },
+        { "at": 11.0, "text": "The agents do the work. The adjuster decides." },
+        { "at": 14.4, "text": "Only the decision needs the adjuster.", "dark": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #ffffff; }
+    /* docs/diagrams/root-causes.svg, scaled by 1.65 and kept above the caption band */
+    #b2-svg { position: absolute; left: 234px; top: 58px; width: 1452px; height: 858px; }
+    #b2-svg text { font-family: inherit; }
+  </style>
+  <div id="root" data-composition-id="beat-2" data-width="1920" data-height="1080">
+    <svg id="b2-svg" viewBox="0 0 880 520">
+      <rect id="b2-sea" x="20" y="200" width="840" height="300" rx="16" fill="#F6F6F7" />
+      <line id="b2-water" x1="20" y1="200" x2="860" y2="200" stroke="#D4D4D8" stroke-width="1.5" stroke-dasharray="6 6" />
+      <g transform="translate(40 200) scale(0.9) translate(-40 -200)">
+        <polygon id="b2-tip" points="96,200 132,118 152,146 176,84 206,150 226,128 254,200" fill="#FFFFFF" stroke="#111114" stroke-width="2.2" stroke-linejoin="round" />
+        <g id="b2-under">
+          <polygon points="80,200 170,200 170,470 126,464 72,418 52,300" fill="#111114" />
+          <polygon points="170,200 262,200 290,292 276,410 216,466 170,470" fill="#6B6F76" />
+          <g fill="#FFFFFF" font-size="14" font-weight="600" text-anchor="middle">
+            <text x="114" y="326">Slow claim</text><text x="114" y="345">process</text>
+            <text x="226" y="326">Rushed</text><text x="226" y="345">onboarding</text>
+          </g>
+        </g>
+      </g>
+      <text id="b2-sees" x="306" y="50" fill="#6B6F76" font-size="13">What everyone sees</text>
+      <g id="b2-legend" font-size="12" fill="#6B6F76">
+        <circle cx="604" cy="46" r="4" fill="#111114" /><text x="614" y="50">The claim process</text>
+        <circle cx="734" cy="46" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5" /><text x="744" y="50">Surge onboarding</text>
+      </g>
+      <g class="b2-chip" id="b2-chip-1">
+        <rect x="306" y="66" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE" /><circle cx="321" cy="85" r="4" fill="#111114" />
+        <text x="333" y="89" fill="#111114" font-size="13.5" font-weight="500">Policyholders wait</text>
+        <text x="333" y="106" fill="#6B6F76" font-size="11.5">weeks for a callback</text>
+      </g>
+      <g class="b2-chip" id="b2-chip-2">
+        <rect x="489" y="66" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE" /><circle cx="504" cy="85" r="4" fill="#111114" />
+        <text x="516" y="89" fill="#111114" font-size="13.5" font-weight="500">Deadlines at risk</text>
+        <text x="516" y="106" fill="#6B6F76" font-size="11.5">60 days to pay or deny</text>
+      </g>
+      <g class="b2-chip" id="b2-chip-3">
+        <rect x="672" y="66" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE" /><circle cx="687" cy="85" r="4" fill="#111114" />
+        <text x="699" y="89" fill="#111114" font-size="13.5" font-weight="500">Fraud slips through</text>
+        <text x="699" y="106" fill="#6B6F76" font-size="11.5">no time to spot it</text>
+      </g>
+      <g class="b2-chip" id="b2-chip-4">
+        <rect x="306" y="126" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE" /><circle cx="321" cy="145" r="4" fill="#111114" />
+        <text x="333" y="149" fill="#111114" font-size="13.5" font-weight="500">Backlog grows</text>
+        <text x="333" y="166" fill="#6B6F76" font-size="11.5">180,000 in one week</text>
+      </g>
+      <g class="b2-chip" id="b2-chip-5">
+        <rect x="489" y="126" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE" /><circle cx="504" cy="145" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5" />
+        <text x="516" y="149" fill="#111114" font-size="13.5" font-weight="500">Data leaks</text>
+        <text x="516" y="166" fill="#6B6F76" font-size="11.5">two last season</text>
+      </g>
+      <g class="b2-chip" id="b2-chip-6">
+        <rect x="672" y="126" width="168" height="50" rx="12" fill="#FFFFFF" stroke="#ECECEE" /><circle cx="687" cy="145" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5" />
+        <text x="699" y="149" fill="#111114" font-size="13.5" font-weight="500">Slow starts</text>
+        <text x="699" y="166" fill="#6B6F76" font-size="11.5">onboarding takes days</text>
+      </g>
+      <text id="b2-underneath" x="306" y="234" fill="#6B6F76" font-size="13">What sits underneath</text>
+      <g id="b2-cause-1">
+        <rect x="306" y="246" width="259" height="166" rx="14" fill="#FFFFFF" stroke="#ECECEE" /><circle cx="328" cy="270" r="4" fill="#111114" />
+        <text x="340" y="274" fill="#6B6F76" font-size="12">Root cause 1</text>
+        <text x="324" y="300" fill="#111114" font-size="14.5" font-weight="500">The adjuster's time goes to</text>
+        <text x="324" y="319" fill="#111114" font-size="14.5" font-weight="500">work that needs no judgment</text>
+        <g fill="#6B6F76" font-size="12.5"><text x="324" y="348">Every manual step, on every claim</text><text x="324" y="368">Photos and documents chased</text><text x="324" y="388">Everything waits its turn</text></g>
+      </g>
+      <g id="b2-cause-2">
+        <rect x="581" y="246" width="259" height="166" rx="14" fill="#FFFFFF" stroke="#ECECEE" /><circle cx="603" cy="270" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5" />
+        <text x="615" y="274" fill="#6B6F76" font-size="12">Root cause 2</text>
+        <text x="599" y="300" fill="#111114" font-size="14.5" font-weight="500">Surge onboarding trades</text>
+        <text x="599" y="319" fill="#111114" font-size="14.5" font-weight="500">security for speed</text>
+        <g fill="#6B6F76" font-size="12.5"><text x="599" y="348">Independent adjusters in days</text><text x="599" y="368">Shared mailboxes and file shares</text><text x="599" y="388">Broad access exposes data</text></g>
+      </g>
+      <text id="b2-foot-1" x="306" y="446" fill="#111114" font-size="15" font-weight="500">A slow process demands more people. Rushing them in invites leaks.</text>
+      <text id="b2-foot-2" x="306" y="470" fill="#6B6F76" font-size="14">ClaimSurge goes after both causes, not the symptoms.</text>
+    </svg>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const fade = (target, at, from = {}, duration = 0.5) =>
+        tl.fromTo(target, { opacity: 0, ...from }, { opacity: 1, y: 0, duration, ease: "power2.out" }, at);
+      fade("#b2-tip", 0.4);
+      fade("#b2-sees", 0.6);
+      fade("#b2-legend", 3.0);
+      [3.2, 4.6, 5.9, 7.3, 7.8, 8.3].forEach((at, i) => fade(`#b2-chip-${i + 1}`, at, { y: 10 }));
+      tl.fromTo("#b2-water", { attr: { x2: 20 } }, { attr: { x2: 860 }, duration: 1.0, ease: "power2.inOut" }, 9.2);
+      fade("#b2-sea", 9.6, {}, 0.8);
+      fade("#b2-under", 9.9, { y: -16 }, 1.0);
+      fade("#b2-underneath", 10.4);
+      fade("#b2-cause-1", 11.8, { y: 48 }, 0.8);
+      fade("#b2-cause-2", 15.8, { y: 48 }, 0.8);
+      fade("#b2-foot-1", 17.9);
+      fade("#b2-foot-2", 18.5);
+      window.__timelines["beat-2"] = tl;
+    })();
+  </script>
+</template>

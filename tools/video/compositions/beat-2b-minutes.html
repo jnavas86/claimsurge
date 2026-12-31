@@ -1,0 +1,59 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #ffffff; }
+    #b2b-title { position: absolute; left: 192px; top: 228px; font-size: 76px; font-weight: 500; letter-spacing: -0.025em; }
+    /* The "Today" bar of docs/diagrams/adjuster-minutes.svg, drawn to the same scale */
+    #b2b-svg { position: absolute; left: 192px; top: 430px; width: 1536px; height: 192px; overflow: visible; }
+    #b2b-svg text { font-family: inherit; }
+    #b2b-decision { position: absolute; right: 192px; top: 690px; font-size: 64px; font-weight: 500; letter-spacing: -0.02em; }
+  </style>
+  <div id="root" data-composition-id="beat-2b" data-width="1920" data-height="1080">
+    <div id="b2b-title">132 minutes on each claim (assumed).</div>
+    <svg id="b2b-svg" viewBox="40 66 800 100">
+      <rect id="b2b-s1" x="41.0" y="72" width="58.6" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b2b-s2" x="101.6" y="72" width="119.2" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b2b-s3" x="222.8" y="72" width="179.8" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b2b-s4" x="404.6" y="72" width="131.3" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b2b-s5" x="538.0" y="72" width="119.2" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b2b-s6" x="659.2" y="72" width="119.2" height="28" rx="5" fill="#D4D4D8" />
+      <rect id="b2b-s7" x="780.4" y="72" width="58.6" height="28" rx="5" fill="#D4D4D8" />
+      <g font-size="12">
+        <g id="b2b-l1"><text x="42" y="122" fill="#111114">Open</text><text x="42" y="138" fill="#111114">the file</text><text x="42" y="156" fill="#6B6F76">10 min</text></g>
+        <g id="b2b-l2"><text x="102.6" y="122" fill="#111114">Reach the</text><text x="102.6" y="138" fill="#111114">policyholder</text><text x="102.6" y="156" fill="#6B6F76">20 min</text></g>
+        <g id="b2b-l3"><text x="223.8" y="122" fill="#111114">Chase photos</text><text x="223.8" y="138" fill="#111114">and documents</text><text x="223.8" y="156" fill="#6B6F76">30 min</text></g>
+        <g id="b2b-l4"><text x="405.6" y="122" fill="#111114">Review photos</text><text x="405.6" y="138" fill="#111114">and the report</text><text x="405.6" y="156" fill="#6B6F76">22 min</text></g>
+        <g id="b2b-l5"><text x="539" y="122" fill="#111114">Check the</text><text x="539" y="138" fill="#111114">estimate</text><text x="539" y="156" fill="#6B6F76">20 min</text></g>
+        <g id="b2b-l6"><text x="660.2" y="122" fill="#111114">Write the</text><text x="660.2" y="138" fill="#111114">notes</text><text x="660.2" y="156" fill="#6B6F76">20 min</text></g>
+        <g id="b2b-l7"><text x="781.4" y="122" fill="#111114">Decide</text><text x="781.4" y="138" fill="#111114">and pay</text><text x="781.4" y="156" fill="#6B6F76">10 min</text></g>
+      </g>
+    </svg>
+    <div id="b2b-decision">10 are the decision.</div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b2b-title", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.6);
+
+      // Each step draws left to right, for a time in proportion to its minutes.
+      let at = 1.2;
+      [58.6, 119.2, 179.8, 131.3, 119.2, 119.2, 58.6].forEach((width, i) => {
+        const duration = (width / 785.9) * 4.4;
+        tl.fromTo(`#b2b-s${i + 1}`, { scaleX: 0 }, { scaleX: 1, duration, ease: "none", transformOrigin: "left center" }, at);
+        tl.fromTo(`#b2b-l${i + 1}`, { opacity: 0 }, { opacity: 1, duration: 0.4 }, at);
+        at += duration;
+      });
+
+      // Finding, chasing, reading, writing: the steps each word stands for light up.
+      [["#b2b-s1, #b2b-s2", 6.45], ["#b2b-s3", 7.05], ["#b2b-s4, #b2b-s5", 7.65], ["#b2b-s6", 8.25]].forEach(([steps, start]) => {
+        tl.fromTo(steps, { attr: { fill: "#D4D4D8" } }, { attr: { fill: "#6B6F76" }, duration: 0.2, immediateRender: false }, start);
+        tl.fromTo(steps, { attr: { fill: "#6B6F76" } }, { attr: { fill: "#D4D4D8" }, duration: 0.3, immediateRender: false }, start + 0.55);
+      });
+
+      tl.fromTo("#b2b-s7", { attr: { fill: "#D4D4D8" } }, { attr: { fill: "#111114" }, duration: 0.3, immediateRender: false }, 10.4);
+      tl.fromTo("#b2b-s7", { scaleY: 1 }, { scaleY: 1.6, duration: 0.35, ease: "power2.out", transformOrigin: "center center", immediateRender: false }, 10.7);
+      tl.fromTo("#b2b-s7", { scaleY: 1.6 }, { scaleY: 1, duration: 0.45, ease: "power2.inOut", immediateRender: false }, 11.05);
+      tl.fromTo("#b2b-decision", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 10.9);
+      window.__timelines["beat-2b"] = tl;
+    })();
+  </script>
+</template>
