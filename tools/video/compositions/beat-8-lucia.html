@@ -1,0 +1,63 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f6f6f7; }
+    #b8-nobody { left: 498px; }
+    #b8-short { position: absolute; right: 64px; top: 44px; padding: 12px 26px; border: 1px solid #d4d4d8; border-radius: 999px; background: #ffffff; color: #6b6f76; font-size: 30px; }
+    #b8-phone { left: 64px; top: 54px; padding: 12px; border-radius: 58px; }
+    #b8-screen { width: 370.5px; height: 801.8px; border-radius: 46px; }
+    #b8-hand { transform: scale(0.95); }
+    #b8-card { left: 498px; width: 1358px; }
+  </style>
+  <div id="root" data-composition-id="beat-8" data-width="1920" data-height="1080">
+    <div class="app-tag blue" id="b8-nobody"><i></i>Nobody asked the agents to look again.</div>
+    <div id="b8-short">Waiting shortened</div>
+    <div class="app-phone" id="b8-phone">
+      <div class="app-screen" id="b8-screen">
+        <div class="app-handset" id="b8-hand">
+          <video id="b8-phone-video" class="clip" src="assets/media/beat-8-phone.mp4" data-start="0" data-duration="25" data-track-index="0" muted playsinline></video>
+          <div class="app-ring" id="b8-request" style="left: 22px; top: 138px; width: 346px; height: 704px"></div>
+          <div class="app-click" id="b8-click"><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="app-card" id="b8-card">
+      <div class="app-stage" id="b8-stage">
+        <video id="b8-desk-video" class="clip" src="assets/media/beat-8-desk.mp4" data-start="0" data-duration="25" data-track-index="1" muted playsinline></video>
+        <div class="app-ring" id="b8-asked" style="left: 1236px; top: 470px; width: 372px; height: 246px"></div>
+        <div class="app-ring" id="b8-finding" style="left: 336px; top: 298px; width: 502px; height: 34px"></div>
+        <div class="app-ring" id="b8-stopped" style="left: 1236px; top: 718px; width: 372px; height: 166px"></div>
+        <div class="app-ring" id="b8-again" style="left: 1236px; top: 532px; width: 372px; height: 176px"></div>
+        <div class="app-ring" id="b8-amount" style="left: 1004px; top: 368px; width: 158px; height: 62px"></div>
+        <div class="app-ring" id="b8-windows" style="left: 336px; top: 805px; width: 632px; height: 30px"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#root", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
+      tl.fromTo("#root", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 24.7);
+      tl.fromTo("#b8-nobody", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 21.8);
+      AppScene.show(tl, "#b8-short", [[2.2, 5.0], [14.6, 17.2]]);
+      // Her phone on the left, Dana's screen on the right: the history, the checklist and then the amount.
+      AppScene.views(tl, "#b8-stage", 1358, [
+        [0, [0, 0, 1920]],
+        [2.2, [290, 200, 1340], 1.2],
+        [14.6, [290, 260, 1340], 0.8],
+        [17.2, [178, 0, 1480], 1.0],
+        [19.4, [236, 250, 960], 1.2],
+        [21.4, [236, 290, 1000], 1.0],
+      ]);
+      AppScene.dips(tl, "#b8-hand", [8.6]);
+      AppScene.clicks(tl, document.getElementById("b8-click"), window.__edit["beat-8-phone"].clicks);
+      AppScene.ring(tl, "#b8-asked", 6.2, 7.6);
+      AppScene.ring(tl, "#b8-finding", 8.4, 11.0);
+      AppScene.ring(tl, "#b8-stopped", 8.5, 9.9);
+      AppScene.ring(tl, "#b8-request", 9.2, 11.1);
+      AppScene.ring(tl, "#b8-again", 15.4, 16.7);
+      AppScene.ring(tl, "#b8-amount", 19.4, 21.3);
+      AppScene.ring(tl, "#b8-windows", 22.6, 24.7);
+      window.__timelines["beat-8"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,48 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #fff4e0; }
+    #b9-orders, #b9-fraud, #b9-own { left: 96px; }
+    #b9-desk { left: 96px; width: 1728px; }
+    #b9-words { position: absolute; left: 338px; top: 554px; width: 724px; height: 56px; border: 3px solid #e5484d; border-radius: 10px; background: rgba(229, 72, 77, 0.14); }
+  </style>
+  <div id="root" data-composition-id="beat-9" data-width="1920" data-height="1080">
+    <div class="app-tag amber" id="b9-orders"><i></i>An upload cannot give orders.</div>
+    <div class="app-tag amber" id="b9-fraud"><i></i>Fraud is found across claims.</div>
+    <div class="app-tag amber" id="b9-own"><i></i>Your own claims only.</div>
+    <div class="app-card" id="b9-desk">
+      <div class="app-stage" id="b9-stage">
+        <video id="b9-video" class="clip" src="assets/media/beat-9-desk.mp4" data-start="0" data-duration="21.5" data-track-index="0" muted playsinline></video>
+        <div id="b9-words"></div>
+        <div class="app-ring amber" id="b9-headline" style="left: 340px; top: 302px; width: 462px; height: 72px"></div>
+        <div class="app-ring amber" id="b9-refused" style="left: 308px; top: 150px; width: 516px; height: 46px"></div>
+        <div class="app-pointer" id="b9-pointer"><svg viewBox="0 0 20 24"><path d="M1.5 1.5 V18.5 L5.6 14.6 L8.6 21.6 L11.9 20.2 L9 13.4 H15 Z" fill="#ffffff" stroke="#111114" stroke-width="1.4" stroke-linejoin="round" /></svg></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#root", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
+      AppScene.show(tl, "#b9-orders", [[2.6, 6.4]]);
+      AppScene.show(tl, "#b9-fraud", [[6.6, 14.6]]);
+      AppScene.show(tl, "#b9-own", [[15.5, 21.5]]);
+      // The marked upload, the investigator's four claims, then a claim that isn't Dana's.
+      AppScene.views(tl, "#b9-stage", 1728, [
+        [0, [0, 0, 1920]],
+        [1.5, [280, 420, 960], 1.4],
+        [6.4, [0, 0, 1920], 0],
+        [7.0, [220, 110, 1000], 1.2],
+        [8.6, [150, 80, 1075], 1.4],
+        [10.8, [150, 380, 1075], 3.2],
+        [14.6, [0, 0, 1920], 0],
+        [15.8, [0, 0, 1100], 1.2],
+      ]);
+      AppScene.dips(tl, "#b9-stage", [6.4, 14.6]);
+      AppScene.pointer(tl, "#b9-pointer", window.__edit["beat-9-desk"].pointer, [[2.9, 6.3]]);
+      AppScene.show(tl, "#b9-words", [[3.0, 6.3]]);
+      AppScene.ring(tl, "#b9-headline", 7.5, 8.6);
+      AppScene.ring(tl, "#b9-refused", 16.4, 21.4);
+      window.__timelines["beat-9"] = tl;
+    })();
+  </script>
+</template>

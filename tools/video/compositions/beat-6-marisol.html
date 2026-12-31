@@ -1,0 +1,40 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eef1ff; }
+    #b6-words { position: absolute; left: 192px; top: 372px; }
+    #b6-who { font-size: 64px; font-weight: 500; letter-spacing: -0.025em; }
+    #b6-what { margin-top: 22px; font-size: 46px; color: #6b6f76; }
+    #b6-phone { left: 1270px; top: 40px; }
+    #b6-screen { width: 448.5px; height: 970.6px; }
+    #b6-stage { transform: scale(1.15); }
+  </style>
+  <div id="root" data-composition-id="beat-6" data-width="1920" data-height="1080">
+    <div id="b6-words">
+      <div id="b6-who">Policyholder: Marisol Vega.</div>
+      <div id="b6-what">Two questions, two photos.</div>
+    </div>
+    <div class="app-phone" id="b6-phone">
+      <div class="app-screen" id="b6-screen">
+        <div class="app-handset" id="b6-stage">
+          <video id="b6-video" class="clip" src="assets/media/beat-6-phone.mp4" data-start="0" data-duration="17" data-track-index="0" muted playsinline></video>
+          <div class="app-ring" id="b6-filed" style="left: 46px; top: 140px; width: 298px; height: 48px"></div>
+          <div class="app-click" id="b6-click"><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#root", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
+      tl.fromTo("#root", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 16.7);
+      tl.fromTo("#b6-who", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.5);
+      tl.fromTo("#b6-what", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 5.2);
+      tl.fromTo("#b6-phone", { scale: 1 }, { scale: 1.035, duration: 17, ease: "none" }, 0);
+      AppScene.dips(tl, "#b6-stage", [12.2]);
+      AppScene.clicks(tl, document.getElementById("b6-click"), window.__edit["beat-6-phone"].clicks);
+      AppScene.ring(tl, "#b6-filed", 13.8, 16.6);
+      window.__timelines["beat-6"] = tl;
+    })();
+  </script>
+</template>

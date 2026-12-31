@@ -45,9 +45,10 @@
       const tl = gsap.timeline({ paused: true });
       tl.fromTo("#root", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
       tl.fromTo("#b9-tag", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3);
-      // Each card arrives as the narration reaches its risk.
+      // The four tools arrive as "tools the insurer already owns" is said; each risk follows with the narration.
       [3.8, 5.8, 7.2, 8.4].forEach((at, i) => {
-        tl.fromTo(`#b9-c${i + 1}`, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, at);
+        tl.fromTo(`#b9-c${i + 1}`, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.9 + i * 0.2);
+        tl.fromTo(`#b9-c${i + 1} .b9-stops, #b9-c${i + 1} .b9-risk`, { opacity: 0 }, { opacity: 1, duration: 0.5 }, at);
       });
       window.__timelines["beat-9-tools"] = tl;
     })();

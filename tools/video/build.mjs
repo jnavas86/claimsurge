@@ -9,17 +9,20 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cutAppFootage } from './cut.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const home = process.env.CLAIMSURGE_VIDEO_DIR ?? join(homedir(), 'Videos', 'ClaimSurge');
 const work = join(home, 'work');
 const modules = join(here, 'node_modules');
 const script = JSON.parse(readFileSync(join(here, 'script.json'), 'utf8'));
+const edit = JSON.parse(readFileSync(join(here, 'edit.json'), 'utf8'));
 
 rmSync(join(work, 'compositions'), { recursive: true, force: true });
 mkdirSync(join(work, 'assets', 'fonts'), { recursive: true });
 mkdirSync(join(work, 'assets', 'media'), { recursive: true });
 for (const name of ['index.html', 'hyperframes.json', 'meta.json', 'compositions'])
   cpSync(join(here, name), join(work, name), { recursive: true });
+cpSync(join(here, 'app-scene.js'), join(work, 'assets', 'app-scene.js'));
 cpSync(join(modules, 'gsap', 'dist', 'gsap.min.js'), join(work, 'assets', 'gsap.min.js'));
 cpSync(join(modules, '@fontsource-variable', 'dm-sans', 'files', 'dm-sans-latin-opsz-normal.woff2'), join(work, 'assets', 'fonts', 'dm-sans.woff2'));
 for (const clip of ['ian-beat1.mp4', 'ian-beat11.mp4']) {
@@ -27,6 +30,7 @@ for (const clip of ['ian-beat1.mp4', 'ian-beat11.mp4']) {
   if (!existsSync(from)) throw new Error(`Missing ${from}: run node footage.mjs first`);
   cpSync(from, join(work, 'assets', 'media', clip));
 }
+cutAppFootage(edit, join(home, 'footage'), join(work, 'assets', 'media'));
 writeFileSync(join(work, 'compositions', 'captions.html'), captions());
 console.log(`Built in ${work}`);
 
@@ -49,7 +53,9 @@ function captions() {
       const speech = lengths[`${beat.id}-${i + 1}`];
       const duration = speech ? Math.min(room, speech + 1) : room;
       const dark = caption.dark ?? beat.dark ? ' dark' : '';
-      return `    <div id="${id}" class="clip cap${dark}" data-start="${(beat.start + caption.at).toFixed(2)}" data-duration="${duration.toFixed(2)}" data-track-index="0"><span class="pill">${escape(caption.text)}</span></div>`;
+      // Beat 6 keeps its captions beside the phone.
+      const aside = beat.captionCenter ? ` style="left: ${2 * beat.captionCenter - 1920}px"` : '';
+      return `    <div id="${id}" class="clip cap${dark}" data-start="${(beat.start + caption.at).toFixed(2)}" data-duration="${duration.toFixed(2)}" data-track-index="0"${aside}><span class="pill">${escape(caption.text)}</span></div>`;
     }),
   );
   return `<template>

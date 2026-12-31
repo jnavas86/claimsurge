@@ -1,11 +1,12 @@
-// Gets the satellite footage for beats 1 and 11, into %USERPROFILE%\Videos\ClaimSurge\footage.
-// Source: NOAA NESDIS, "2022 Hurricane Imagery", Hurricane Ian, GOES-East natural color:
+// Gets the video's footage ready, in %USERPROFILE%\Videos\ClaimSurge\footage.
+// Beats 1 and 11: the satellite view, from NOAA NESDIS, "2022 Hurricane Imagery", Hurricane Ian, GOES-East:
 //   https://www.nesdis.noaa.gov/2022-hurricane-imagery
 // Terms: "All video, images and satellite depictions are open source and available for download.
 // Please credit NOAA" (https://www.nesdis.noaa.gov/about/contact-us/media-inquiries).
 // The video credits it on screen, and the crop leaves out the NOAA logo.
+// Beats 6 to 9: the app recordings from record.mjs, turned into MP4s that can be jumped to at any moment.
 import { spawnSync } from 'node:child_process';
-import { createWriteStream, existsSync, mkdirSync, renameSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -23,14 +24,25 @@ if (!existsSync(source)) {
   renameSync(`${source}.part`, source);
 }
 
+// Writes an MP4 with a keyframe every second.
+function mp4(input, output, { start, length, filter, quality = 18 } = {}) {
+  const cut = start === undefined ? [] : ['-ss', String(start), '-t', String(length)];
+  const run = spawnSync('ffmpeg', ['-v', 'error', '-y', ...cut, '-i', input, ...(filter ? ['-vf', filter] : []),
+    '-an', '-c:v', 'libx264', '-crf', String(quality), '-pix_fmt', 'yuv420p', '-g', '30', output], { stdio: 'inherit' });
+  if (run.status !== 0) throw new Error(`ffmpeg failed on ${output}`);
+  console.log(`Made ${output}`);
+}
+
 // The Gulf and Florida, cut from the 4K frame: Ian nears southwest Florida (beat 1), then crosses it (beat 11).
 const crop = 'crop=1920:1080:550:420';
-for (const [name, start, length, filter] of [
-  ['ian-beat1.mp4', 14, 13, `${crop},setpts=PTS*15/13,fps=30`],
-  ['ian-beat11.mp4', 19, 10, `${crop},fps=30`],
-]) {
-  const run = spawnSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(start), '-t', String(length), '-i', source,
-    '-vf', filter, '-an', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-g', '30', join(folder, name)], { stdio: 'inherit' });
-  if (run.status !== 0) throw new Error(`ffmpeg failed on ${name}`);
-  console.log(`Made ${join(folder, name)}`);
+mp4(source, join(folder, 'ian-beat1.mp4'), { start: 14, length: 13, filter: `${crop},setpts=PTS*15/13,fps=30` });
+mp4(source, join(folder, 'ian-beat11.mp4'), { start: 19, length: 10, filter: `${crop},fps=30` });
+
+const app = join(folder, 'app');
+if (existsSync(join(app, 'clips.json'))) {
+  mkdirSync(join(folder, 'app-mp4'), { recursive: true });
+  for (const { name, file } of JSON.parse(readFileSync(join(app, 'clips.json'), 'utf8'))) {
+    const to = join(folder, 'app-mp4', `${name}.mp4`);
+    if (!existsSync(to) || statSync(to).mtimeMs < statSync(join(app, file)).mtimeMs) mp4(join(app, file), to, { quality: 16 });
+  }
 }
