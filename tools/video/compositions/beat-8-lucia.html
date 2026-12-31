@@ -44,11 +44,13 @@
         [0, [0, 0, 1920]],
         [2.2, [290, 200, 1340], 1.2],
         [14.6, [290, 260, 1340], 0.8],
-        [17.2, [178, 0, 1480], 1.0],
+        [17.2, [0, 0, 1920], 1.0],
         [19.4, [236, 250, 960], 1.2],
         [21.4, [236, 290, 1000], 1.0],
       ]);
       AppScene.dips(tl, "#b8-hand", [8.6]);
+      // Once her photos are sent, the phone steps back and the eye goes to Dana's screen.
+      tl.fromTo("#b8-phone", { opacity: 1 }, { opacity: 0.35, duration: 0.8, immediateRender: false }, 17.2);
       AppScene.clicks(tl, document.getElementById("b8-click"), window.__edit["beat-8-phone"].clicks);
       AppScene.ring(tl, "#b8-asked", 6.2, 7.6);
       AppScene.ring(tl, "#b8-finding", 8.4, 11.0);
