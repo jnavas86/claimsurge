@@ -21,7 +21,7 @@ The delays, the missed deadlines, the fraud and the data leaks look like separat
 
 ## Why it matters
 
-- **Families wait for the money that pays for a hotel and a tarp.** Nearly six months after Hurricanes Helene and Milton, [only about half of Florida's residential claims had been paid](https://floridapolitics.com/archives/721667-nearly-half-of-residential-insurance-claims-from-hurricanes-helene-and-milton-havent-been-paid/).
+- **Families wait for the money that pays for a hotel and a tarp.** [One Florida insurer missed the 14-day deadline to acknowledge claim communications on 30.2% of sampled Hurricane Ian claims](https://floir.gov/docs-sf/property-casualty-libraries/market-regulation/2024/heritage-insurance-company-3-11-2024.pdf?sfvrsn=fe0cad5e_4). Months after Hurricanes Helene and Milton, [only about half of Florida's residential claims had been paid](https://floridapolitics.com/archives/721667-nearly-half-of-residential-insurance-claims-from-hurricanes-helene-and-milton-havent-been-paid/). Many of the rest were closed without payment, often because of flood damage or a large deductible.
 - **The law sets a clock.** Florida gives an insurer [60 days to pay or deny a claim](https://m.flsenate.gov/statutes/627.70131), and [fined ten insurers $2.575 million](https://floir.gov/newsroom/archives/item-details/2025/11/03/commissioner-yaworsky-penalizes-two-more-companies-for-misconduct-during-hurricanes-ian---idalia) for how they handled claims after Hurricanes Ian and Idalia.
 - **Every day a claim stays open costs the insurer money.** It adds handling cost, and living expenses for families who are out of their homes. For the insurer in this case, the case brief puts a claim cycle 30% faster at about $45 million in one major storm, and a 20% cut in fraud losses at about $30 million more.
 
@@ -227,7 +227,7 @@ Each of these, with its date and reason, is in [decisions.md](decisions.md).
 | **What is recorded** | Every agent step with its reason, seconds and model cost. The claim's history shows the steps and reasons, with the total time and cost; the Results page totals the model cost. Every claim opened or refused, with who and when | |
 | **Speed** | Timed on every run | Agents finish a claim within 60 seconds. Measured: 11 to 34 seconds |
 | **Quality** | Seven tests that can be run again with one command each | At least 18 of 20 claims with both labels right. Measured: 18 or 19 |
-| **Cost for each claim** | Counted from the agents' log | Measured: about $0.0009 of model use on a demo claim. Production estimate: about 3 cents of model use, and about 5 cents of Azure cost in a surge |
+| **Cost for each claim** | Counted from the agents' log | Measured: about $0.0009 of model use for a claim worked straight through, and about $0.0018 when the agents ask for a photo and read it. Production estimate: about 3 cents of model use, and about 5 cents of Azure cost in a surge |
 | **When something fails** | Claims prepared earlier stay available if a live run is slow or the daily limit is reached. At the daily limit, ClaimSurge's screens say why the agents have stopped | |
 | **Not in the demo** | Alerts that someone answers, a load test at 180,000 claims, and copies across zones. They are in [the production design](docs/architecture/production.md) | |
 
@@ -245,7 +245,7 @@ The results show the design works as intended. They don't show accuracy on real 
 | --- | --- | --- |
 | A desk adjuster's minutes on each claim | 132 today, 33 with ClaimSurge | Assumed, projected |
 | Desk adjusters to decide 180,000 claims in 60 days | 1,100 today, 275 with ClaimSurge | Projected |
-| Agents working one claim | 11 to 34 seconds across recorded runs. About $0.0009 of model use on a demo claim | Measured |
+| Agents working one claim | 11 to 34 seconds across recorded runs. About $0.0009 of model use for a claim worked straight through, and about $0.0018 when the agents ask for a photo and read it | Measured |
 | From a requested photo arriving to an updated checklist | 12 to 13 seconds, with nobody asking | Measured |
 | Checklist conditions set correctly | Four conditions 20 of 20. "The amount is right" 19 of 20 in each of the checklist test's latest three runs; earlier runs had 18, and the first three 17 | Measured, three runs |
 | Urgency and evidence labels both right | 18 or 19 of 20 | Measured, three runs |
