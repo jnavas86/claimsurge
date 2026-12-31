@@ -31,6 +31,10 @@ for (const clip of ['ian-beat1.mp4', 'ian-beat11.mp4']) {
   cpSync(from, join(work, 'assets', 'media', clip));
 }
 cutAppFootage(edit, join(home, 'footage'), join(work, 'assets', 'media'));
+const voice = join(home, 'audio', script.voice);
+for (const file of ['narration.wav', 'timing.json'])
+  if (!existsSync(join(voice, file))) throw new Error(`Missing ${join(voice, file)}: run node voice.mjs first`);
+cpSync(join(voice, 'narration.wav'), join(work, 'assets', 'media', 'narration.wav'));
 writeFileSync(join(work, 'compositions', 'captions.html'), captions());
 console.log(`Built in ${work}`);
 
@@ -41,23 +45,23 @@ if (args.length) {
   process.exit(spawnSync(process.execPath, [cli, ...args], { cwd: work, env, stdio: 'inherit' }).status ?? 1);
 }
 
-// One pill per caption, at the bottom, matching the narration word for word.
+// One pill per caption, at the bottom, matching the narration word for word and timed to the voice.
 function captions() {
-  const lengthsFile = join(home, 'audio', process.env.CLAIMSURGE_VOICE ?? 'af_heart', 'lengths.json');
-  const lengths = existsSync(lengthsFile) ? JSON.parse(readFileSync(lengthsFile, 'utf8')) : {};
+  const timing = JSON.parse(readFileSync(join(voice, 'timing.json'), 'utf8'));
   const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '’');
-  const pills = script.beats.flatMap((beat) =>
-    beat.captions.map((caption, i) => {
-      const id = `cap-${beat.id}-${i + 1}`;
-      const room = (beat.captions[i + 1]?.at ?? beat.duration) - caption.at - 0.15;
-      const speech = lengths[`${beat.id}-${i + 1}`];
-      const duration = speech ? Math.min(room, speech + 1) : room;
-      const dark = caption.dark ?? beat.dark ? ' dark' : '';
-      // Beat 6 keeps its captions beside the phone.
-      const aside = beat.captionCenter ? ` style="left: ${2 * beat.captionCenter - 1920}px"` : '';
-      return `    <div id="${id}" class="clip cap${dark}" data-start="${(beat.start + caption.at).toFixed(2)}" data-duration="${duration.toFixed(2)}" data-track-index="0"${aside}><span class="pill">${escape(caption.text)}</span></div>`;
-    }),
-  );
+  const all = script.beats.flatMap((beat) =>
+    beat.captions.map((caption, i) => ({ beat, caption, name: `${beat.id}-${i + 1}` })));
+  const starts = all.map(({ beat, name }) => beat.start + timing[name].at);
+  const pills = all.map(({ beat, caption, name }, i) => {
+    // Until a moment after the voice stops, never into the next caption, and not past its scene unless still spoken.
+    const next = starts[i + 1] ?? beat.start + beat.duration;
+    const length = timing[name].length;
+    const duration = Math.min(next - starts[i] - 0.05, length + 0.8, Math.max(beat.start + beat.duration - starts[i], length + 0.1));
+    const dark = caption.dark ?? beat.dark ? ' dark' : '';
+    // Beat 6 keeps its captions beside the phone.
+    const aside = beat.captionCenter ? ` style="left: ${2 * beat.captionCenter - 1920}px"` : '';
+    return `    <div id="cap-${name}" class="clip cap${dark}" data-start="${starts[i].toFixed(2)}" data-duration="${duration.toFixed(2)}" data-track-index="0"${aside}><span class="pill">${escape(caption.text)}</span></div>`;
+  });
   return `<template>
   <style>
     #root { position: absolute; inset: 0; pointer-events: none; }

@@ -7,7 +7,7 @@
       ["beat6-marisol", 7.3, 13.0, 3.0],
       ["beat6-marisol", 13.0, 18.2, 2.4],
       ["beat6-marisol", 18.6, 22.1, 1.6],
-      ["beat6-marisol", 23.6, 27.6, 4.8]
+      ["beat6-marisol", 23.6, 27.6, 3.7]
     ],
     "beat-7-desk": [
       ["beat7-dana", 1.6, 3.9, 2.6],
@@ -40,12 +40,12 @@
     "beat-9-desk": [
       ["beat9-letter", 0.2, 1.2, 1.6],
       ["beat9-letter", 1.2, 2.7, 1.2],
-      ["beat9-letter", 2.7, 6.0, 3.6],
+      ["beat9-letter", 2.7, 6.0, 4.0],
       ["beat9-siu", 0.8, 2.75, 2.2],
       ["beat9-siu", 2.75, 4.3, 1.4],
-      ["beat9-siu", 4.3, 8.3, 4.6],
+      ["beat9-siu", 4.3, 8.3, 6.0],
       ["beat9-refused", 0.3, 1.1, 0.9],
-      ["beat9-refused", 1.2, 6.5, 6.0]
+      ["beat9-refused", 1.2, 6.5, 5.4]
     ]
   }
 }

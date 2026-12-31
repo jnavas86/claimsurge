@@ -1,5 +1,7 @@
 {
-  "note": "Narration word for word from the video script (second version received). Times are seconds from the start of each beat.",
+  "note": "Narration word for word from the video script (second version received). Times are seconds from the start of each beat. To keep the voice at a natural pace (3:36 in all, as Jose chose), beats 2, 3, 9 and 10 run 0.5, 1.3, 2 and 1.6 seconds longer than in the script, and beat 6 runs 1.1 seconds shorter.",
+  "voice": "am_michael",
+  "speed": 1.05,
   "beats": [
     {
       "id": "beat-1",
@@ -24,64 +26,64 @@
     {
       "id": "beat-2",
       "start": 15,
-      "duration": 20,
+      "duration": 20.5,
       "captions": [
         {
           "at": 0.2,
           "text": "This is not only a volume problem."
         },
         {
-          "at": 2.4,
+          "at": 2.5,
           "text": "One major storm puts seventy-five million dollars at stake:"
         },
         {
-          "at": 6,
+          "at": 6.3,
           "text": "forty-five million from a slow claim cycle, thirty million from fraud that slips through."
         },
         {
-          "at": 11.3,
+          "at": 12.3,
           "text": "The law gives sixty days to pay or deny."
         },
         {
-          "at": 14.2,
+          "at": 15.2,
           "text": "And behind every late claim, a family is waiting for the money that pays for a hotel."
         }
       ]
     },
     {
       "id": "beat-3",
-      "start": 35,
-      "duration": 18,
+      "start": 35.5,
+      "duration": 19.3,
       "captions": [
         {
           "at": 0.2,
           "text": "What everyone sees are symptoms."
         },
         {
-          "at": 2.2,
+          "at": 2.5,
           "text": "Underneath are two causes."
         },
         {
-          "at": 4.1,
+          "at": 4.6,
           "text": "Every claim waits for the same scarce person, a licensed adjuster,"
         },
         {
-          "at": 8.2,
+          "at": 8.9,
           "text": "whose time goes to work that needs no judgment."
         },
         {
-          "at": 11.3,
+          "at": 12,
           "text": "And surge staff are brought in so fast that security is traded for speed."
         },
         {
-          "at": 16,
+          "at": 16.7,
           "text": "Last season, data leaked twice."
         }
       ]
     },
     {
       "id": "beat-4",
-      "start": 53,
+      "start": 54.8,
       "duration": 15,
       "captions": [
         {
@@ -89,26 +91,26 @@
           "text": "So two executives pull in opposite directions."
         },
         {
-          "at": 3.1,
+          "at": 3.4,
           "text": "The Chief Claims Officer needs speed."
         },
         {
-          "at": 5.4,
+          "at": 6.1,
           "text": "The Chief Information Security Officer needs control."
         },
         {
-          "at": 9,
+          "at": 9.7,
           "text": "More speed has meant more people, with more access."
         },
         {
-          "at": 12.6,
+          "at": 13,
           "text": "What if they did not have to choose?"
         }
       ]
     },
     {
       "id": "beat-5",
-      "start": 68,
+      "start": 69.8,
       "duration": 17,
       "captions": [
         {
@@ -135,8 +137,8 @@
     },
     {
       "id": "beat-6",
-      "start": 85,
-      "duration": 17,
+      "start": 86.8,
+      "duration": 15.9,
       "captionCenter": 660,
       "captions": [
         {
@@ -151,7 +153,7 @@
     },
     {
       "id": "beat-7",
-      "start": 102,
+      "start": 102.7,
       "duration": 18,
       "captions": [
         {
@@ -174,7 +176,7 @@
     },
     {
       "id": "beat-8",
-      "start": 120,
+      "start": 120.7,
       "duration": 25,
       "captions": [
         {
@@ -201,81 +203,81 @@
     },
     {
       "id": "beat-9",
-      "start": 145,
-      "duration": 32,
+      "start": 145.7,
+      "duration": 34,
       "captions": [
         {
           "at": 0.1,
           "text": "That is the speed. Here is the control."
         },
         {
-          "at": 2.6,
+          "at": 2.95,
           "text": "A letter that tries to give the AI orders is marked and held."
         },
         {
-          "at": 6.4,
+          "at": 6.9,
           "text": "Four estimates from one contractor, matching line by line, go to an investigator."
         },
         {
-          "at": 11.8,
+          "at": 12.9,
           "text": "And because each adjuster decides more claims, far fewer temporary adjusters are needed."
         },
         {
-          "at": 17.4,
+          "at": 19.1,
           "text": "Each one opens only their own claims, for a set time."
         },
         {
-          "at": 20.8,
+          "at": 22.7,
           "text": "Around that, the design uses tools the insurer already owns:"
         },
         {
-          "at": 24.8,
+          "at": 27,
           "text": "access that expires by itself, downloads blocked on personal laptops, and data loss prevention."
         }
       ]
     },
     {
       "id": "beat-10",
-      "start": 177,
-      "duration": 25,
+      "start": 179.7,
+      "duration": 26.6,
       "captions": [
         {
-          "at": 0.1,
+          "at": 0.25,
           "text": "So the symptoms change."
         },
         {
-          "at": 1.7,
+          "at": 2.05,
           "text": "Policyholders hear from the insurer first."
         },
         {
-          "at": 4.4,
+          "at": 4.95,
           "text": "Every claim shows its days left."
         },
         {
-          "at": 6.5,
+          "at": 7.4,
           "text": "Fraud is caught across claims."
         },
         {
-          "at": 8.4,
+          "at": 9.65,
           "text": "And each adjuster opens only their own claims."
         },
         {
-          "at": 11.5,
+          "at": 13.2,
           "text": "The projection: one hundred and thirty-two minutes become thirty-three."
         },
         {
-          "at": 15.7,
+          "at": 17.6,
           "text": "Two hundred and seventy-five desk adjusters decide what today takes eleven hundred."
         },
         {
-          "at": 21.3,
+          "at": 23.05,
           "text": "Speed for the Chief Claims Officer. Control for the CISO."
         }
       ]
     },
     {
       "id": "beat-11",
-      "start": 202,
+      "start": 206.3,
       "duration": 10,
       "dark": true,
       "captions": [
