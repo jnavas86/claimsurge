@@ -23,13 +23,13 @@ Written December 26, 2026.
 | Network | Public addresses protected by Microsoft sign-in. The database is reached through a network security perimeter, a preview feature, so only the hosted web app can read it | A private network. The database, storage and agents have no public address. Visitors enter through a front door with a web firewall |
 | Staff sign-in | One demo tenant. Guests are invited by a script and must be assigned to the app | The insurer's own Microsoft Entra tenant, with its sign-in rules. A surge adjuster receives an access package that ends on a set date |
 | Policyholder identity | The viewer picks a made-up policyholder from a menu | Policyholders sign in with Microsoft Entra External ID, after the insurer proves who they are |
-| Access to a claim | Limited per claim and in time inside the app (planned, task 15) | The same rule in the app, plus Microsoft 365 controls: access packages, a contained Teams space per surge adjuster, and DLP rules that stop claim data leaving |
+| Access to a claim | Limited per claim and in time inside the app (built, task 15) | The same rule in the app, plus Microsoft 365 controls: access packages, a contained Teams space per surge adjuster, and DLP rules that stop claim data leaving |
 | Claims system and payments | Stand-ins in a separate database, reached only through the connector | The insurer's own systems, reached only through the same connector, behind an API gateway and over a private connection |
-| Pictures | 62 made-up, AI-generated pictures for 20 of the 129 homes, kept with the web app | An imagery provider under contract, pictures kept in Azure Blob Storage, and accuracy measured on the insurer's own claims |
+| Pictures | 65 made-up, AI-generated pictures for 20 of the 129 homes, kept with the web app | An imagery provider under contract, pictures kept in Azure Blob Storage, and accuracy measured on the insurer's own claims |
 | Model | `gpt-6-luna`, processed in any Microsoft region worldwide | The same model processed inside US data zones, with capacity planned for a surge and `gpt-6.1-terra` as the fallback |
 | Agents | Defined in Foundry, on a public network | Foundry Agent Service on the private network. This needs a new Foundry account: a private network cannot be added to an existing one |
 | Data protection | A serverless database with default backups | A database that grows by the hour, continuous backup, copies across zones, and records kept as long as regulators require |
-| Monitoring | Application Insights and a $50 budget alert (monitoring planned) | The same, plus alerts someone answers, security monitoring, and accuracy checks that keep running after launch |
+| Monitoring | The agents' log and a $50 budget alert. Application Insights runs only the optional keep-awake test | Application Insights, alerts someone answers, security monitoring, and accuracy checks that keep running after launch |
 | Scale | 200 policies and 20 benchmark claims | Load-tested at 180,000 claims in a week before launch |
 | States | Florida only | Each state's rules reviewed and added one by one |
 

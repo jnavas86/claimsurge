@@ -102,7 +102,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 26 | Surge replay | Second | Jan 3 | not started |
 | 27 | Clock, supervisor screen, separate copy per viewer | Second | Jan 3 | not started |
 | 28 | Deploy from the README into a fresh subscription | Second | Jan 3 | done |
-| 29 | Time the benchmark and finish the README | Finish | Jan 5 | not started |
+| 29 | Time the benchmark and finish the README | Finish | Jan 5 | in progress: README restructure waiting for approval; timing and final results not started |
 | 30 | Video and rehearsal | Finish | Jan 5 | not started |
 
 A missed date removes second-tier tasks, last one first. It never moves a date.
@@ -356,6 +356,7 @@ Jose's change from his review of task 23 on December 28: on CS-2026-00445, "The 
 ### Task 29: Time the benchmark and finish the README
 
 - **Do:** a person decides the 20 prepared claims while the app times them. Write the results, final pictures and every gap into the README. Someone new to the project reads it through.
+- **README part (December 30, its own pull request):** the README leads with the problem, the hypothesis and the approach, with new diagrams and a retaken first-message picture; the build log moved to `docs/build-log.md`. Lines that claimed more than the code does were corrected, and its figures made to match the records. Still to do here: timing the benchmark, its results, the final pictures, and a read-through by someone new.
 - **The keep-awake test (task 18b) is switched off and deleted after January 6:** `azd env set USE_KEEP_AWAKE_CHECK false`, delete the availability test, since setup never deletes (`az resource delete`, with Jose's approval), and remove its line from the local Azure notes file, so no later session creates it again. Left on, it costs $4.46 a month.
 
 ### Task 30: Video and rehearsal

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 660" width="880" height="660" role="img" aria-labelledby="title desc" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title id="title">Bringing in an independent adjuster quickly and safely, with the Microsoft tools used at each step</title>
+  <desc id="desc">Last season, surge staff were given shared mailboxes and broad access, and data leaked twice. The design has four steps. Step one, onboard in hours: Microsoft Entra ID Governance gives the adjuster one access package that grants the adjuster role in the app and a Teams space together, after a sponsor approves, and sets the date it ends. Step two, sign in safely: the adjuster uses their own work account, and Microsoft Entra Conditional Access requires a second sign-in step and acceptance of the terms of use. Step three, work without taking data out: inside ClaimSurge the adjuster can open only the claims assigned to them, and every open and refusal is logged; on a personal laptop, Microsoft Defender for Cloud Apps keeps the session in the browser and blocks downloads; on a personal phone, Microsoft Intune app protection stops copying or saving outside managed apps; and Microsoft Purview data loss prevention stops claim data being shared in chats and files. Step four, leave cleanly: the access package expires on its date, and the guest account is removed when its last assignment ends. The per-claim, time-limited access inside ClaimSurge is built in this demo. The Microsoft 365 controls are designed for production and not built.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#111114" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#6B6F76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <rect width="880" height="660" rx="20" fill="#FFFFFF"/>
+  <text x="40" y="50" fill="#6B6F76" font-size="13">Last season</text>
+  <rect x="40" y="62" width="800" height="40" rx="12" fill="#F6F6F7"/>
+  <text x="58" y="87" fill="#111114" font-size="13.5" font-weight="500">Shared mailboxes, file shares and broad access for surge staff</text>
+  <text x="822" y="87" fill="#E5484D" font-size="13" font-weight="500" text-anchor="end">two data leaks</text>
+  <text x="40" y="138" fill="#6B6F76" font-size="13">The design</text>
+  <circle cx="612" cy="134" r="4" fill="#12A150"/>
+  <text x="622" y="138" fill="#6B6F76" font-size="12">Built in this demo</text>
+  <circle cx="740" cy="134" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5"/>
+  <text x="750" y="138" fill="#6B6F76" font-size="12">Designed, not built</text>
+  <rect x="40" y="152" width="392" height="136" rx="16" fill="#F6F6F7"/>
+  <circle cx="66" cy="180" r="12" fill="#111114"/>
+  <text x="66" y="184.5" fill="#FFFFFF" font-size="12" font-weight="600" text-anchor="middle">1</text>
+  <text x="88" y="178" fill="#111114" font-size="15.5" font-weight="500">Onboard in hours</text>
+  <text x="88" y="196" fill="#6B6F76" font-size="12">One request, one approval</text>
+  <rect x="56" y="208" width="360" height="64" rx="10" fill="#FFFFFF" stroke="#ECECEE"/>
+  <circle cx="70" cy="225" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5"/>
+  <text x="82" y="229.5" fill="#111114" font-size="12.5" font-weight="500">Microsoft Entra ID Governance: access package</text>
+  <text x="70" y="248" fill="#6B6F76" font-size="11.5">Grants the adjuster role in the app and a Teams space</text>
+  <text x="70" y="265" fill="#6B6F76" font-size="11.5">together, after a sponsor approves. It carries its end date.</text>
+  <rect x="448" y="152" width="392" height="136" rx="16" fill="#F6F6F7"/>
+  <circle cx="474" cy="180" r="12" fill="#111114"/>
+  <text x="474" y="184.5" fill="#FFFFFF" font-size="12" font-weight="600" text-anchor="middle">2</text>
+  <text x="496" y="178" fill="#111114" font-size="15.5" font-weight="500">Sign in safely</text>
+  <text x="496" y="196" fill="#6B6F76" font-size="12">Their own work account, never a shared one</text>
+  <rect x="464" y="208" width="360" height="64" rx="10" fill="#FFFFFF" stroke="#ECECEE"/>
+  <circle cx="478" cy="225" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5"/>
+  <text x="490" y="229.5" fill="#111114" font-size="12.5" font-weight="500">Microsoft Entra Conditional Access</text>
+  <text x="478" y="248" fill="#6B6F76" font-size="11.5">Requires a second sign-in step and the terms of use</text>
+  <text x="478" y="265" fill="#6B6F76" font-size="11.5">before anything opens.</text>
+  <rect x="40" y="304" width="800" height="178" rx="16" fill="#F6F6F7"/>
+  <circle cx="66" cy="332" r="12" fill="#111114"/>
+  <text x="66" y="336.5" fill="#FFFFFF" font-size="12" font-weight="600" text-anchor="middle">3</text>
+  <text x="88" y="330" fill="#111114" font-size="15.5" font-weight="500">Work without taking data out</text>
+  <text x="88" y="348" fill="#6B6F76" font-size="12">What the adjuster can see, and what can leave</text>
+  <rect x="56" y="360" width="184" height="98" rx="10" fill="#FFFFFF" stroke="#ECECEE"/>
+  <circle cx="70" cy="377" r="4" fill="#12A150"/>
+  <text x="82" y="381.5" fill="#111114" font-size="12.5" font-weight="500">ClaimSurge</text>
+  <text x="70" y="400" fill="#6B6F76" font-size="11.5">Opens only the claims</text>
+  <text x="70" y="417" fill="#6B6F76" font-size="11.5">assigned, for a set time.</text>
+  <text x="70" y="434" fill="#6B6F76" font-size="11.5">Every open and refusal</text>
+  <text x="70" y="451" fill="#6B6F76" font-size="11.5">is logged.</text>
+  <rect x="250" y="360" width="184" height="98" rx="10" fill="#FFFFFF" stroke="#ECECEE"/>
+  <circle cx="264" cy="377" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5"/>
+  <text x="276" y="381.5" fill="#111114" font-size="12.5" font-weight="500">Defender for Cloud Apps</text>
+  <text x="264" y="400" fill="#6B6F76" font-size="11.5">On a personal laptop:</text>
+  <text x="264" y="417" fill="#6B6F76" font-size="11.5">the session stays in the</text>
+  <text x="264" y="434" fill="#6B6F76" font-size="11.5">browser and downloads</text>
+  <text x="264" y="451" fill="#6B6F76" font-size="11.5">are blocked.</text>
+  <rect x="444" y="360" width="184" height="98" rx="10" fill="#FFFFFF" stroke="#ECECEE"/>
+  <circle cx="458" cy="377" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5"/>
+  <text x="470" y="381.5" fill="#111114" font-size="12.5" font-weight="500">Intune app protection</text>
+  <text x="458" y="400" fill="#6B6F76" font-size="11.5">On a personal phone:</text>
+  <text x="458" y="417" fill="#6B6F76" font-size="11.5">no copying or saving</text>
+  <text x="458" y="434" fill="#6B6F76" font-size="11.5">claim data outside the</text>
+  <text x="458" y="451" fill="#6B6F76" font-size="11.5">managed apps.</text>
+  <rect x="638" y="360" width="184" height="98" rx="10" fill="#FFFFFF" stroke="#ECECEE"/>
+  <circle cx="652" cy="377" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5"/>
+  <text x="664" y="381.5" fill="#111114" font-size="12.5" font-weight="500">Purview DLP</text>
+  <text x="652" y="400" fill="#6B6F76" font-size="11.5">Claim data can't be</text>
+  <text x="652" y="417" fill="#6B6F76" font-size="11.5">shared in Teams chats,</text>
+  <text x="652" y="434" fill="#6B6F76" font-size="11.5">mail or files that leave</text>
+  <text x="652" y="451" fill="#6B6F76" font-size="11.5">the organization.</text>
+  <rect x="40" y="498" width="800" height="120" rx="16" fill="#F6F6F7"/>
+  <circle cx="66" cy="526" r="12" fill="#111114"/>
+  <text x="66" y="530.5" fill="#FFFFFF" font-size="12" font-weight="600" text-anchor="middle">4</text>
+  <text x="88" y="524" fill="#111114" font-size="15.5" font-weight="500">Leave cleanly</text>
+  <text x="88" y="542" fill="#6B6F76" font-size="12">Nothing to remember to switch off</text>
+  <rect x="56" y="554" width="768" height="47" rx="10" fill="#FFFFFF" stroke="#ECECEE"/>
+  <circle cx="70" cy="571" r="4" fill="#FFFFFF" stroke="#6B6F76" stroke-width="1.5"/>
+  <text x="82" y="575.5" fill="#111114" font-size="12.5" font-weight="500">Microsoft Entra ID Governance</text>
+  <text x="70" y="594" fill="#6B6F76" font-size="11.5">The access package expires on its date. The guest account is removed when its last assignment ends.</text>
+  <text x="40" y="640" fill="#6B6F76" font-size="11.5">Access to one claim out of 180,000 is enforced in the app, because an access package grants roles and Teams spaces, not single claims.</text>
+</svg>
