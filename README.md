@@ -11,6 +11,8 @@
 
 > A working demo on made-up data, built for the Azure Master Architect capstone, Case 05. It is not a production system.
 
+
+
 ## The problem
 
 <img src="docs/diagrams/problem.svg" width="880" alt="A major hurricane brings 180,000 claims in one week, nine times the 20,000 claims of a normal month.">
