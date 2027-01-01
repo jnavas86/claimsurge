@@ -13,6 +13,10 @@
 
 
 
+https://github.com/user-attachments/assets/659a81f2-726a-4b5b-84ae-9e3a7f0f3d09
+
+
+
 ## The problem
 
 <img src="docs/diagrams/problem.svg" width="880" alt="A major hurricane brings 180,000 claims in one week, nine times the 20,000 claims of a normal month.">
