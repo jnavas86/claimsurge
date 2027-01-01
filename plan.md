@@ -103,7 +103,7 @@ Update this table at the end of every session. Status is one of: not started, in
 | 27 | Clock, supervisor screen, separate copy per viewer | Second | Jan 3 | not started |
 | 28 | Deploy from the README into a fresh subscription | Second | Jan 3 | done |
 | 29 | Time the benchmark and finish the README | Finish | Jan 5 | in progress: README restructure waiting for approval; timing and final results not started |
-| 30 | Video and rehearsal | Finish | Jan 5 | not started |
+| 30 | Video and rehearsal | Finish | Jan 5 | in progress: video waiting for approval; the two rehearsals not started |
 
 A missed date removes second-tier tasks, last one first. It never moves a date.
 
@@ -362,6 +362,7 @@ Jose's change from his review of task 23 on December 28: on CS-2026-00445, "The 
 ### Task 30: Video and rehearsal
 
 - **Do:** one video session with HyperFrames. Rehearse the presentation twice, including the fallback to a claim prepared earlier.
+- **Video (December 31, its own pull request):** 3 minutes 25 seconds, made from `tools/video`. Still to do here: put it where judges can watch it, link it from the README, and the two rehearsals.
 
 ## Work done in Claude alongside the build
 
