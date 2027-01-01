@@ -55,6 +55,8 @@ const values = {
   total: timing.total,
   'tools.start': (beat9.start + toolsAt).toFixed(3),
   'tools.duration': (beat9.duration - toolsAt).toFixed(3),
+  // From Marisol's phone to the tool cards: the stretch that shows the app.
+  'app.duration': (beat9.start + toolsAt - timing.beats['beat-6'].start).toFixed(3),
 };
 for (const [id, beat] of Object.entries(timing.beats)) Object.assign(values, { [`${id}.start`]: beat.start, [`${id}.duration`]: beat.duration });
 const fill = (html, file) => html.replace(/\{\{([\w.-]+)\}\}/g, (_, key) => {

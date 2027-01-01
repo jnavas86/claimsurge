@@ -45,6 +45,10 @@
       .app-tag.blue i { background: #3b5bfd; }
       .app-tag.green i { background: #12a150; }
       .app-tag.amber i { background: #f5a524; }
+
+      /* The app's own label, kept on screen while push-ins and scrolling take it out of the recording */
+      #made-up { position: absolute; left: 96px; bottom: 54px; }
+      #made-up span { display: block; padding: 4px 18px; border: 1px solid #d4d4d8; border-radius: 999px; background: #ffffff; color: #6b6f76; font-size: 28px; }
     </style>
   </head>
   <body>
@@ -68,11 +72,16 @@
       <div id="beat-10" data-composition-id="beat-10" data-composition-src="compositions/beat-10-recap.html" data-start="{{beat-10.start}}" data-duration="{{beat-10.duration}}" data-track-index="1" data-width="1920" data-height="1080" style="z-index: 2"></div>
       <div id="beat-11" data-composition-id="beat-11" data-composition-src="compositions/beat-11-call.html" data-start="{{beat-11.start}}" data-duration="{{beat-11.duration}}" data-track-index="1" data-width="1920" data-height="1080" style="z-index: 2"></div>
 
+      <div id="made-up" class="clip" data-start="{{beat-6.start}}" data-duration="{{app.duration}}" data-track-index="4" style="z-index: 10"><span>Demo with made-up data</span></div>
+
       <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="{{total}}" data-track-index="2" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index: 20"></div>
     </div>
     <script>
       window.__timelines = window.__timelines || {};
-      window.__timelines["main"] = gsap.timeline({ paused: true });
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#made-up span", { opacity: 0 }, { opacity: 1, duration: 0.5 }, {{beat-6.start}});
+      tl.fromTo("#made-up span", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, {{tools.start}} - 0.3);
+      window.__timelines["main"] = tl;
     </script>
   </body>
 </html>
