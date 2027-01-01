@@ -26,18 +26,29 @@ window.AppScene = {
   clicks(tl, element, clicks) {
     const ripple = element.firstElementChild;
     tl.set(ripple, { opacity: 0 }, 0);
-    for (const [time, x, y] of clicks) {
+    clicks.forEach(([time, x, y], i) => {
       tl.set(element, { x, y }, Math.max(0, time - 0.3));
       tl.fromTo(ripple, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.25, immediateRender: false }, Math.max(0, time - 0.3));
-      tl.fromTo(ripple, { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.7, duration: 0.45, ease: "power2.out", immediateRender: false }, time + 0.05);
-    }
+      // Gone before the next tap starts.
+      const next = clicks[i + 1]?.[0] ?? Infinity;
+      const fade = Math.max(0.05, Math.min(0.45, next - 0.32 - (time + 0.05)));
+      tl.fromTo(ripple, { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.7, duration: fade, ease: "power2.out", immediateRender: false }, time + 0.05);
+    });
   },
   show(tl, element, spans) {
     tl.set(element, { opacity: 0 }, 0);
-    for (const [from, to] of spans) {
+    for (const [from, until] of spans) {
+      const to = Math.max(until, from + 0.5); // so the fade out always follows the fade in
       tl.fromTo(element, { opacity: 0 }, { opacity: 1, duration: 0.25, immediateRender: false }, from);
       tl.fromTo(element, { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, to - 0.25);
     }
+  },
+  // When a recording's moment `t` is on screen: piece number `i` of the track (from 0), as edit.json lists them.
+  clock(track) {
+    return (i, t) => {
+      const p = window.__edit[track].pieces[i];
+      return p.to > p.from ? p.start + ((t - p.from) * p.seconds) / (p.to - p.from) : p.start;
+    };
   },
   // A short fade out and back where the footage jumps from one page to another.
   dips(tl, element, times) {

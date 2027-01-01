@@ -1,19 +1,45 @@
 <template>
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; background: #ffffff; }
-    #b5-title { position: absolute; left: 192px; top: 188px; font-size: 76px; font-weight: 500; letter-spacing: -0.025em; }
+    #b5-ask { position: absolute; left: 0; right: 0; top: 340px; margin: 0 auto; width: 1500px; text-align: center; font-size: 84px; font-weight: 500; line-height: 1.22; letter-spacing: -0.03em; }
+    .b5-q { position: absolute; top: 260px; width: 744px; height: 440px; border-radius: 28px; background: #f6f6f7; padding: 64px 56px; }
+    #b5-q1 { left: 192px; }
+    #b5-q2 { left: 984px; }
+    .b5-mark { width: 56px; height: 8px; border-radius: 4px; background: #3b5bfd; }
+    .b5-text { margin-top: 40px; font-size: 60px; font-weight: 500; line-height: 1.22; letter-spacing: -0.025em; }
+    #b5-note { margin-top: 40px; font-size: 36px; color: #6b6f76; }
+    #b5-title { position: absolute; left: 192px; top: 188px; font-size: 68px; font-weight: 500; letter-spacing: -0.025em; }
     /* The "Today" bar of docs/diagrams/adjuster-minutes.svg, drawn to the same scale */
     #b5-svg { position: absolute; left: 192px; top: 372px; width: 1536px; height: 192px; overflow: visible; }
     #b5-svg text { font-family: inherit; }
     #b5-decision { position: absolute; right: 192px; top: 616px; font-size: 56px; font-weight: 500; letter-spacing: -0.02em; }
-    #b5-question { position: absolute; left: 0; right: 0; top: 736px; text-align: center; font-size: 68px; font-weight: 500; letter-spacing: -0.025em; color: #3b5bfd; }
-    #b5-headline { position: absolute; left: 0; right: 0; top: 250px; text-align: center; font-size: 76px; font-weight: 500; letter-spacing: -0.025em; }
+    #b5-headline { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 72px; font-weight: 500; letter-spacing: -0.025em; }
     /* The "With ClaimSurge" line of docs/diagrams/before-after.svg */
-    #b5-process { position: absolute; left: 192px; top: 470px; width: 1536px; height: 260px; overflow: visible; }
+    #b5-process { position: absolute; left: 192px; top: 290px; width: 1536px; height: 192px; overflow: visible; }
     #b5-process text { font-family: inherit; }
+    .b5-worker { position: absolute; top: 560px; width: 488px; height: 250px; border-radius: 24px; padding: 40px 40px; }
+    #b5-w1 { left: 192px; background: #f6f6f7; }
+    #b5-w2 { left: 716px; background: #eef1ff; }
+    #b5-w3 { left: 1240px; background: #e7f6ee; }
+    .b5-who { display: flex; align-items: center; gap: 16px; font-size: 48px; font-weight: 600; letter-spacing: -0.02em; }
+    .b5-who i { width: 20px; height: 20px; border-radius: 50%; }
+    #b5-w1 .b5-who i { background: #111114; }
+    #b5-w2 .b5-who i { background: #3b5bfd; }
+    #b5-w3 .b5-who i { background: #12a150; }
+    .b5-does { margin-top: 20px; font-size: 34px; line-height: 1.35; }
   </style>
   <div id="root" data-composition-id="beat-5" data-width="1920" data-height="1080">
-    <div id="b5-title">132 minutes on each claim (assumed).</div>
+    <div id="b5-ask">How can AI agents transform a claims process that hasn’t changed in years?</div>
+    <div class="b5-q" id="b5-q1">
+      <div class="b5-mark"></div>
+      <div class="b5-text">Why wait for the policyholder to file?</div>
+    </div>
+    <div class="b5-q" id="b5-q2">
+      <div class="b5-mark"></div>
+      <div id="b5-note">Onboarding new adjusters takes days.</div>
+      <div class="b5-text" id="b5-q2-text">Does a claim need an adjuster just to get started?</div>
+    </div>
+    <div id="b5-title">132 minutes of desk work on each claim (assumed).</div>
     <svg id="b5-svg" viewBox="40 66 800 100">
       <rect id="b5-s1" class="b5-other" x="41.0" y="72" width="58.6" height="28" rx="5" fill="#D4D4D8" />
       <rect id="b5-s2" class="b5-other" x="101.6" y="72" width="119.2" height="28" rx="5" fill="#D4D4D8" />
@@ -33,10 +59,9 @@
       </g>
     </svg>
     <div id="b5-decision">10 are the decision.</div>
-    <div id="b5-question">Does the rest need a licensed adjuster?</div>
-    <div id="b5-headline">The case opens before the phone rings.</div>
+    <div id="b5-headline">Rebuilt around the decision.</div>
     <svg id="b5-process" viewBox="0 326 880 110">
-      <line id="b5-line" x1="100" y1="352" x2="780" y2="352" stroke="#3B5BFD" stroke-width="3" />
+      <line x1="100" y1="352" x2="780" y2="352" stroke="#3B5BFD" stroke-width="3" />
       <g fill="#EEF1FF">
         <circle cx="100" cy="352" r="16" /><circle cx="327" cy="352" r="16" /><circle cx="553" cy="352" r="16" /><circle cx="780" cy="352" r="16" />
       </g>
@@ -48,32 +73,57 @@
         <text x="100" y="420">A case opens</text><text x="327" y="420">on a phone</text><text x="553" y="420">gather, check, ask for what is missing</text><text x="780" y="420">only a person can</text>
       </g>
     </svg>
+    <div class="b5-worker" id="b5-w1">
+      <div class="b5-who"><i></i>Rules</div>
+      <div class="b5-does">Coverage, the storm’s path, the price list.</div>
+    </div>
+    <div class="b5-worker" id="b5-w2">
+      <div class="b5-who"><i></i>Agents</div>
+      <div class="b5-does">Read photos and estimates, ask for what is missing.</div>
+    </div>
+    <div class="b5-worker" id="b5-w3">
+      <div class="b5-who"><i></i>People</div>
+      <div class="b5-does">Decide every advance and every payment.</div>
+    </div>
   </div>
   <script>
     (() => {
+      const at = Beat("beat-5");
       const tl = gsap.timeline({ paused: true });
-      tl.fromTo("#b5-title", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.8);
+      const show = (target, when, from = {}, duration = 0.5) =>
+        tl.fromTo(target, { opacity: 0, ...from }, { opacity: 1, y: 0, duration, ease: "power2.out" }, when);
+      const hide = (target, when) => tl.fromTo(target, { opacity: 1 }, { opacity: 0, duration: 0.35, immediateRender: false }, when);
+
+      // The big question, then the two it leads to.
+      show("#b5-ask", at(0, -0.2), { y: 20 }, 0.7);
+      hide("#b5-ask", at(1, -0.35));
+      show("#b5-q1", at(1), { y: 28 });
+      show("#b5-q2", at(2), { y: 28 });
+      show("#b5-q2-text", at(3), {}, 0.6);
+      hide("#b5-q1, #b5-q2", at(4, -0.35));
 
       // Each step draws left to right, for a time in proportion to its minutes.
-      let at = 1.4;
+      show("#b5-title", at(4), {}, 0.6);
+      let when = at(4, 0.5);
+      const span = Math.max(3, window.__timing.beats["beat-5"].captions[4].length - 1.2);
       [58.6, 119.2, 179.8, 131.3, 119.2, 119.2, 58.6].forEach((width, i) => {
-        const duration = (width / 785.9) * 5.6;
-        tl.fromTo(`#b5-s${i + 1}`, { scaleX: 0 }, { scaleX: 1, duration, ease: "none", transformOrigin: "left center" }, at);
-        tl.fromTo(`#b5-l${i + 1}`, { opacity: 0 }, { opacity: 1, duration: 0.4 }, at);
-        at += duration;
+        const duration = (width / 785.9) * span;
+        tl.fromTo(`#b5-s${i + 1}`, { scaleX: 0 }, { scaleX: 1, duration, ease: "none", transformOrigin: "left center" }, when);
+        tl.fromTo(`#b5-l${i + 1}`, { opacity: 0 }, { opacity: 1, duration: 0.4 }, when);
+        when += duration;
       });
-      tl.fromTo("#b5-s7", { attr: { fill: "#D4D4D8" } }, { attr: { fill: "#111114" }, duration: 0.3, immediateRender: false }, 8.1);
-      tl.fromTo("#b5-decision", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 8.3);
-      // The other six turn the process blue as the question arrives.
-      tl.fromTo(".b5-other", { attr: { fill: "#D4D4D8" } }, { attr: { fill: "#3B5BFD" }, duration: 0.6, immediateRender: false }, 10.2);
-      tl.fromTo("#b5-question", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 10.2);
+      tl.fromTo("#b5-s7", { attr: { fill: "#D4D4D8" } }, { attr: { fill: "#111114" }, duration: 0.3, immediateRender: false }, at(5));
+      show("#b5-decision", at(5, 0.2));
+      tl.fromTo(".b5-other", { attr: { fill: "#D4D4D8" } }, { attr: { fill: "#3B5BFD" }, duration: 0.5, immediateRender: false }, at(5, 1.1));
 
-      tl.fromTo("#b5-title, #b5-svg, #b5-decision, #b5-question", { opacity: 1 }, { opacity: 0, duration: 0.4, immediateRender: false }, 12.6);
-      tl.fromTo("#b5-headline", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 13.0);
-      tl.fromTo("#b5-process", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 13.0);
-      [[100, 327, 13.7], [327, 553, 14.6], [553, 780, 15.5]].forEach(([from, to, start]) => {
-        tl.fromTo("#b5-dot", { attr: { cx: from } }, { attr: { cx: to }, duration: 0.7, ease: "power2.inOut", immediateRender: false }, start);
+      // The process, rebuilt, and who does what in it.
+      hide("#b5-title, #b5-svg, #b5-decision", at(6, -0.4));
+      show("#b5-headline", at(6), {}, 0.6);
+      show("#b5-process", at(6), {}, 0.6);
+      [[100, 327, 0.5], [327, 553, 1.4], [553, 780, 2.3]].forEach(([from, to, shift]) => {
+        tl.fromTo("#b5-dot", { attr: { cx: from } }, { attr: { cx: to }, duration: 0.7, ease: "power2.inOut", immediateRender: false }, at(6, shift));
       });
+      ["#b5-w1", "#b5-w2", "#b5-w3"].forEach((card, i) => show(card, at(6, 0.9 + i * 0.4), { y: 28 }));
       window.__timelines["beat-5"] = tl;
     })();
   </script>

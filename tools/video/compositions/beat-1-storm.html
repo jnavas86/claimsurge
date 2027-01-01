@@ -41,21 +41,22 @@
   </div>
   <script>
     (() => {
+      const at = Beat("beat-1");
       const number = document.getElementById("b1-number");
       const count = { n: 0 };
       const tl = gsap.timeline({ paused: true });
       tl.fromTo("#b1-credit", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.4);
-      tl.fromTo("#b1-count", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 4.0);
-      tl.fromTo(count, { n: 0 }, { n: 180000, duration: 3.6, ease: "power1.inOut", onUpdate: () => { number.textContent = Math.round(count.n).toLocaleString("en-US"); } }, 4.2);
-      tl.fromTo("#b1-times", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 9.2);
+      tl.fromTo("#b1-count", { opacity: 0 }, { opacity: 1, duration: 0.5 }, at(1, -0.2));
+      tl.fromTo(count, { n: 0 }, { n: 180000, duration: 3, ease: "power1.inOut", onUpdate: () => { number.textContent = Math.round(count.n).toLocaleString("en-US"); } }, at(1));
+      tl.fromTo("#b1-times", { opacity: 0 }, { opacity: 1, duration: 0.5 }, at(2));
       // The counter makes room, then the two weeks are drawn to the same scale: 4,615 against 180,000.
-      tl.fromTo("#b1-count", { y: 0 }, { y: -170, duration: 0.8, ease: "power2.inOut" }, 10.8);
-      tl.fromTo("#b1-week", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 11.2);
-      tl.fromTo("#b1-week-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.4 }, 11.3);
-      tl.fromTo("#b1-surge", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 11.7);
-      tl.fromTo("#b1-surge-bar", { scaleX: 0.02564 }, { scaleX: 1, duration: 1.4, ease: "power2.inOut" }, 11.8);
-      tl.fromTo("#b1-month", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 12.8);
-      tl.fromTo("#b1-white", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 14.6);
+      tl.fromTo("#b1-count", { y: 0 }, { y: -170, duration: 0.8, ease: "power2.inOut" }, at(2, 0.7));
+      tl.fromTo("#b1-week", { opacity: 0 }, { opacity: 1, duration: 0.4 }, at(2, 1.1));
+      tl.fromTo("#b1-week-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.4 }, at(2, 1.2));
+      tl.fromTo("#b1-surge", { opacity: 0 }, { opacity: 1, duration: 0.3 }, at(2, 1.6));
+      tl.fromTo("#b1-surge-bar", { scaleX: 0.02564 }, { scaleX: 1, duration: 1.2, ease: "power2.inOut" }, at(2, 1.7));
+      tl.fromTo("#b1-month", { opacity: 0 }, { opacity: 1, duration: 0.4 }, at(2, 2.5));
+      tl.fromTo("#b1-white", { opacity: 0 }, { opacity: 1, duration: 0.4 }, at.end - 0.4);
       window.__timelines["beat-1"] = tl;
     })();
   </script>

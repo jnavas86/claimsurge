@@ -42,13 +42,15 @@
   </div>
   <script>
     (() => {
+      const beat = window.__timing.beats["beat-9"];
+      const spoken = beat.captions[beat.captions.length - 1].length; // the sentence these cards sit under
       const tl = gsap.timeline({ paused: true });
       tl.fromTo("#root", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
-      tl.fromTo("#b9-tag", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3);
-      // The four tools arrive as "tools the insurer already owns" is said; each risk follows with the narration.
-      [4.6, 6.6, 7.8, 8.8].forEach((at, i) => {
-        tl.fromTo(`#b9-c${i + 1}`, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.9 + i * 0.2);
-        tl.fromTo(`#b9-c${i + 1} .b9-stops, #b9-c${i + 1} .b9-risk`, { opacity: 0 }, { opacity: 1, duration: 0.5 }, at);
+      tl.fromTo("#b9-tag", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.2);
+      // The four tools arrive as the sentence starts; each risk follows as it goes on.
+      [0.2, 0.34, 0.48, 0.62].forEach((share, i) => {
+        tl.fromTo(`#b9-c${i + 1}`, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.4 + i * 0.15);
+        tl.fromTo(`#b9-c${i + 1} .b9-stops, #b9-c${i + 1} .b9-risk`, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.4 + spoken * share);
       });
       window.__timelines["beat-9-tools"] = tl;
     })();

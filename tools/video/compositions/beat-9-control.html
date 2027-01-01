@@ -1,17 +1,18 @@
 <template>
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; background: #fff4e0; }
-    #b9-orders, #b9-fraud, #b9-own { left: 96px; }
+    #b9-orders, #b9-fraud, #b9-fewer, #b9-own { left: 96px; }
     #b9-desk { left: 96px; width: 1728px; }
     #b9-words { position: absolute; left: 338px; top: 554px; width: 724px; height: 56px; border: 3px solid #e5484d; border-radius: 10px; background: rgba(229, 72, 77, 0.14); }
   </style>
   <div id="root" data-composition-id="beat-9" data-width="1920" data-height="1080">
     <div class="app-tag amber" id="b9-orders"><i></i>An upload cannot give orders.</div>
     <div class="app-tag amber" id="b9-fraud"><i></i>Fraud is found across claims.</div>
+    <div class="app-tag amber" id="b9-fewer"><i></i>Fewer temporary adjusters.</div>
     <div class="app-tag amber" id="b9-own"><i></i>Your own claims only.</div>
     <div class="app-card" id="b9-desk">
       <div class="app-stage" id="b9-stage">
-        <video id="b9-video" class="clip" src="assets/media/beat-9-desk.mp4" data-start="0" data-duration="22.7" data-track-index="0" muted playsinline></video>
+        <video id="b9-video" class="clip" src="assets/media/beat-9-desk.mp4" data-start="0" data-duration="{{beat-9.duration}}" data-track-index="0" muted playsinline></video>
         <div id="b9-words"></div>
         <div class="app-ring amber" id="b9-headline" style="left: 340px; top: 302px; width: 462px; height: 72px"></div>
         <div class="app-ring amber" id="b9-refused" style="left: 308px; top: 150px; width: 516px; height: 46px"></div>
@@ -21,27 +22,31 @@
   </div>
   <script>
     (() => {
+      const at = Beat("beat-9");
+      const w = AppScene.clock("beat-9-desk");
+      const p = window.__edit["beat-9-desk"].pieces;
       const tl = gsap.timeline({ paused: true });
       tl.fromTo("#root", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
-      AppScene.show(tl, "#b9-orders", [[2.9, 6.8]]);
-      AppScene.show(tl, "#b9-fraud", [[7.0, 16.4]]);
-      AppScene.show(tl, "#b9-own", [[19.0, 22.7]]);
+      AppScene.show(tl, "#b9-orders", [[at(1), p[3].start]]);
+      AppScene.show(tl, "#b9-fraud", [[p[3].start, p[6].start]]);
+      AppScene.show(tl, "#b9-fewer", [[p[6].start, p[7].start]]);
+      AppScene.show(tl, "#b9-own", [[p[7].start, at.end]]);
       // The marked upload, the investigator's four claims, then a claim that isn't Dana's.
       AppScene.views(tl, "#b9-stage", 1728, [
         [0, [0, 0, 1920]],
-        [1.5, [280, 420, 960], 1.4],
-        [6.8, [0, 0, 1920], 0],
-        [7.4, [220, 110, 1000], 1.2],
-        [9.0, [150, 80, 1075], 1.4],
-        [11.6, [150, 380, 1075], 3.6],
-        [16.4, [0, 0, 1920], 0],
-        [17.6, [0, 0, 1100], 1.2],
+        [p[1].start, [280, 420, 960], 1.4],
+        [p[3].start, [0, 0, 1920], 0],
+        [p[3].start + 0.6, [220, 110, 1000], 1.2],
+        [p[4].start, [150, 80, 1075], 1.4],
+        [p[5].start, [150, 380, 1075], Math.max(1, p[5].seconds - 0.6)],
+        [p[6].start, [0, 0, 1920], 0],
+        [p[7].start + 1.0, [0, 0, 1100], 1.2],
       ]);
-      AppScene.dips(tl, "#b9-stage", [6.8, 16.4]);
-      AppScene.pointer(tl, "#b9-pointer", window.__edit["beat-9-desk"].pointer, [[3.0, 6.7]]);
-      AppScene.show(tl, "#b9-words", [[3.3, 6.7]]);
-      AppScene.ring(tl, "#b9-headline", 7.9, 9.0);
-      AppScene.ring(tl, "#b9-refused", 19.2, 22.6);
+      AppScene.dips(tl, "#b9-stage", [p[3].start, p[6].start]);
+      AppScene.pointer(tl, "#b9-pointer", window.__edit["beat-9-desk"].pointer, [[p[2].start, p[3].start - 0.1]]);
+      AppScene.show(tl, "#b9-words", [[w(2, 3.0), p[3].start - 0.1]]);
+      AppScene.ring(tl, "#b9-headline", p[3].start + 1.2, p[4].start);
+      AppScene.ring(tl, "#b9-refused", p[7].start + 0.8, at.end - 0.1);
       window.__timelines["beat-9"] = tl;
     })();
   </script>

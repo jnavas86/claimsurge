@@ -16,7 +16,7 @@
     <div class="app-phone" id="b6-phone">
       <div class="app-screen" id="b6-screen">
         <div class="app-handset" id="b6-stage">
-          <video id="b6-video" class="clip" src="assets/media/beat-6-phone.mp4" data-start="0" data-duration="15.9" data-track-index="0" muted playsinline></video>
+          <video id="b6-video" class="clip" src="assets/media/beat-6-phone.mp4" data-start="0" data-duration="{{beat-6.duration}}" data-track-index="0" muted playsinline></video>
           <div class="app-ring" id="b6-filed" style="left: 46px; top: 140px; width: 298px; height: 48px"></div>
           <div class="app-click" id="b6-click"><i></i></div>
         </div>
@@ -25,15 +25,17 @@
   </div>
   <script>
     (() => {
+      const at = Beat("beat-6");
+      const filed = window.__edit["beat-6-phone"].pieces[5].start; // the jump to "Your claim is filed"
       const tl = gsap.timeline({ paused: true });
       tl.fromTo("#root", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
-      tl.fromTo("#root", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 15.6);
-      tl.fromTo("#b6-who", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.5);
-      tl.fromTo("#b6-what", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 5.2);
-      tl.fromTo("#b6-phone", { scale: 1 }, { scale: 1.035, duration: 15.9, ease: "none" }, 0);
-      AppScene.dips(tl, "#b6-stage", [12.2]);
+      tl.fromTo("#root", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, at.end - 0.3);
+      tl.fromTo("#b6-who", { opacity: 0 }, { opacity: 1, duration: 0.5 }, at(0, 0.2));
+      tl.fromTo("#b6-what", { opacity: 0 }, { opacity: 1, duration: 0.5 }, at(2));
+      tl.fromTo("#b6-phone", { scale: 1 }, { scale: 1.035, duration: at.end, ease: "none" }, 0);
+      AppScene.dips(tl, "#b6-stage", [filed]);
       AppScene.clicks(tl, document.getElementById("b6-click"), window.__edit["beat-6-phone"].clicks);
-      AppScene.ring(tl, "#b6-filed", 13.3, 15.5);
+      AppScene.ring(tl, "#b6-filed", filed + 0.3, at.end - 0.2);
       window.__timelines["beat-6"] = tl;
     })();
   </script>

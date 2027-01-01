@@ -33,10 +33,11 @@ function mp4(input, output, { start, length, filter, quality = 18 } = {}) {
   console.log(`Made ${output}`);
 }
 
-// The Gulf and Florida, cut from the 4K frame: Ian nears southwest Florida (beat 1), then crosses it (beat 11).
+// The Gulf and Florida, cut from the 4K frame: Ian nears southwest Florida (beat 1), then crosses it (beat 11). Slowed
+// a little, so each lasts longer than its beat.
 const crop = 'crop=1920:1080:550:420';
-mp4(source, join(folder, 'ian-beat1.mp4'), { start: 14, length: 13, filter: `${crop},setpts=PTS*15/13,fps=30` });
-mp4(source, join(folder, 'ian-beat11.mp4'), { start: 19, length: 10, filter: `${crop},fps=30` });
+mp4(source, join(folder, 'ian-beat1.mp4'), { start: 14, length: 13, filter: `${crop},setpts=PTS*16/13,fps=30` });
+mp4(source, join(folder, 'ian-beat11.mp4'), { start: 12.5, length: 20, filter: `${crop},setpts=PTS*24/20,fps=30` });
 
 const app = join(folder, 'app');
 if (existsSync(join(app, 'clips.json'))) {

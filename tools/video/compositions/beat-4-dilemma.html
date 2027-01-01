@@ -6,7 +6,6 @@
     #b4-control { left: 980px; background: #f5a524; color: #111114; }
     .b4-word { font-size: 128px; font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
     .b4-line { margin-top: 40px; font-size: 52px; line-height: 1.3; }
-    #b4-question { position: absolute; left: 0; right: 0; top: 440px; text-align: center; font-size: 88px; font-weight: 500; letter-spacing: -0.03em; }
   </style>
   <div id="root" data-composition-id="beat-4" data-width="1920" data-height="1080">
     <div class="b4-panel" id="b4-speed">
@@ -17,29 +16,27 @@
       <div class="b4-word">Control</div>
       <div class="b4-line">limited access, checks, approvals.</div>
     </div>
-    <div id="b4-question">What if you did not have to choose?</div>
   </div>
   <script>
     (() => {
+      const at = Beat("beat-4");
       const tl = gsap.timeline({ paused: true });
       tl.fromTo("#b4-speed", { x: -420, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, ease: "power2.out" }, 0.3);
       tl.fromTo("#b4-control", { x: 420, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, ease: "power2.out" }, 0.3);
       // Each side steps forward as it is named.
-      tl.fromTo("#b4-speed", { scale: 1 }, { scale: 1.05, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 3.4);
-      tl.fromTo("#b4-speed", { scale: 1.05 }, { scale: 1, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 6.0);
-      tl.fromTo("#b4-control", { scale: 1 }, { scale: 1.05, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 6.1);
-      tl.fromTo("#b4-control", { scale: 1.05 }, { scale: 1, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 9.3);
+      tl.fromTo("#b4-speed", { scale: 1 }, { scale: 1.05, duration: 0.5, ease: "power2.inOut", immediateRender: false }, at(1));
+      tl.fromTo("#b4-speed", { scale: 1.05 }, { scale: 1, duration: 0.5, ease: "power2.inOut", immediateRender: false }, at(2));
+      tl.fromTo("#b4-control", { scale: 1 }, { scale: 1.05, duration: 0.5, ease: "power2.inOut", immediateRender: false }, at(2, 0.1));
+      tl.fromTo("#b4-control", { scale: 1.05 }, { scale: 1, duration: 0.5, ease: "power2.inOut", immediateRender: false }, at(3));
       // Then they push against each other: one gains only what the other gives up.
-      const push = (to, from, at) => {
-        tl.fromTo("#b4-speed", { x: from }, { x: to, duration: 0.7, ease: "sine.inOut", immediateRender: false }, at);
-        tl.fromTo("#b4-control", { x: from }, { x: to, duration: 0.7, ease: "sine.inOut", immediateRender: false }, at);
+      const push = (to, from, when) => {
+        tl.fromTo("#b4-speed", { x: from }, { x: to, duration: 0.7, ease: "sine.inOut", immediateRender: false }, when);
+        tl.fromTo("#b4-control", { x: from }, { x: to, duration: 0.7, ease: "sine.inOut", immediateRender: false }, when);
       };
-      push(20, 0, 9.7);
-      push(-20, 20, 10.3);
-      push(20, -20, 10.9);
-      push(0, 20, 11.5);
-      tl.fromTo("#b4-speed, #b4-control", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 12.1);
-      tl.fromTo("#b4-question", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 12.35);
+      push(20, 0, at(3, 0.3));
+      push(-20, 20, at(3, 1.0));
+      push(20, -20, at(3, 1.7));
+      push(0, 20, at(3, 2.4));
       window.__timelines["beat-4"] = tl;
     })();
   </script>

@@ -1,294 +1,139 @@
 {
-  "note": "Narration word for word from the video script (second version received). Times are seconds from the start of each beat. To keep the voice at a natural pace (3:36 in all, as Jose chose), beats 2, 3, 9 and 10 run 0.5, 1.3, 2 and 1.6 seconds longer than in the script, and beat 6 runs 1.1 seconds shorter.",
-  "voice": "am_michael",
-  "speed": 1.05,
+  "note": "Narration approved by Jose on Dec 31, after the second video script. The voice sets the timing: each beat lasts its narration plus the lead and tail (seconds) around it, and every reveal follows a caption.",
+  "voice": "en-US-Andrew:DragonHDLatestNeural",
+  "temperature": 0.8,
+  "pause": 250,
+  "say": { "CISO": "see-so" },
   "beats": [
     {
       "id": "beat-1",
-      "start": 0,
-      "duration": 15,
+      "lead": 0.8,
+      "tail": 2.8,
       "dark": true,
       "captions": [
-        {
-          "at": 0.8,
-          "text": "A major hurricane reaches the Florida coast."
-        },
-        {
-          "at": 4.2,
-          "text": "In one week, this insurer receives one hundred and eighty thousand claims."
-        },
-        {
-          "at": 9.2,
-          "text": "That is thirty-nine times a normal week."
-        }
+        "When a major hurricane hits Florida,",
+        "this insurer gets one hundred and eighty thousand claims in a single week.",
+        "That’s thirty-nine times a normal week."
       ]
     },
     {
       "id": "beat-2",
-      "start": 15,
-      "duration": 20.5,
+      "lead": 0.5,
+      "tail": 1.2,
       "captions": [
-        {
-          "at": 0.2,
-          "text": "This is not only a volume problem."
-        },
-        {
-          "at": 2.5,
-          "text": "One major storm puts seventy-five million dollars at stake:"
-        },
-        {
-          "at": 6.3,
-          "text": "forty-five million from a slow claim cycle, thirty million from fraud that slips through."
-        },
-        {
-          "at": 12.3,
-          "text": "The law gives sixty days to pay or deny."
-        },
-        {
-          "at": 15.2,
-          "text": "And behind every late claim, a family is waiting for the money that pays for a hotel."
-        }
+        "And volume is only the start.",
+        "One storm puts seventy-five million dollars at stake",
+        "and starts a sixty-day clock to pay or deny,",
+        "while families wait for the money that pays for a hotel."
       ]
     },
     {
       "id": "beat-3",
-      "start": 35.5,
-      "duration": 19.3,
+      "lead": 0.5,
+      "tail": 1,
       "captions": [
-        {
-          "at": 0.2,
-          "text": "What everyone sees are symptoms."
-        },
-        {
-          "at": 2.5,
-          "text": "Underneath are two causes."
-        },
-        {
-          "at": 4.6,
-          "text": "Every claim waits for the same scarce person, a licensed adjuster,"
-        },
-        {
-          "at": 8.9,
-          "text": "whose time goes to work that needs no judgment."
-        },
-        {
-          "at": 12,
-          "text": "And surge staff are brought in so fast that security is traded for speed."
-        },
-        {
-          "at": 16.7,
-          "text": "Last season, data leaked twice."
-        }
+        "So why is it so hard to keep up?",
+        "Every claim waits for a licensed adjuster who’s buried in work that needs no judgment.",
+        "And rushing in extra help trades security for speed.",
+        "Last season, data leaked twice."
       ]
     },
     {
       "id": "beat-4",
-      "start": 54.8,
-      "duration": 15,
+      "lead": 0.5,
+      "tail": 0.8,
       "captions": [
-        {
-          "at": 0.2,
-          "text": "So two executives pull in opposite directions."
-        },
-        {
-          "at": 3.4,
-          "text": "The Chief Claims Officer needs speed."
-        },
-        {
-          "at": 6.1,
-          "text": "The Chief Information Security Officer needs control."
-        },
-        {
-          "at": 9.7,
-          "text": "More speed has meant more people, with more access."
-        },
-        {
-          "at": 13,
-          "text": "What if they did not have to choose?"
-        }
+        "That puts two leaders in a bind.",
+        "The Chief Claims Officer needs speed.",
+        "The Chief Information Security Officer needs control.",
+        "And so far, more speed has meant more people with more access."
       ]
     },
     {
       "id": "beat-5",
-      "start": 69.8,
-      "duration": 17,
+      "lead": 0.6,
+      "tail": 2,
       "captions": [
-        {
-          "at": 0.3,
-          "text": "ClaimSurge starts with one question."
-        },
-        {
-          "at": 2.8,
-          "text": "On each claim, we assume an adjuster spends about one hundred and thirty-two minutes."
-        },
-        {
-          "at": 8.1,
-          "text": "Only ten are the decision."
-        },
-        {
-          "at": 10.2,
-          "text": "Does the rest need a licensed adjuster?"
-        },
-        {
-          "at": 13,
-          "text": "So the insurer opens each case itself, before anyone calls."
-        }
+        "So we asked: how can AI agents transform a claims process that hasn’t changed in years?",
+        "After a catastrophe, why wait for the policyholder to file?",
+        "And when onboarding new adjusters takes days,",
+        "does a claim really need one just to get started?",
+        "On each claim, an adjuster spends an assumed one hundred and thirty-two minutes just on desk work.",
+        "Only ten of them are the decision.",
+        "So we rebuilt the process around that one moment."
       ]
     },
     {
       "id": "beat-6",
-      "start": 86.8,
-      "duration": 15.9,
+      "lead": 0.8,
+      "tail": 2,
       "captionCenter": 660,
       "captions": [
-        {
-          "at": 1,
-          "text": "Marisol Vega gets a message about her own home."
-        },
-        {
-          "at": 7,
-          "text": "She confirms the damage on her phone, adds two photos, and files her claim."
-        }
+        "Let’s see how ClaimSurge works.",
+        "Marisol Vega’s home was in the storm’s path, so her insurer writes to her first.",
+        "She confirms the damage on her phone, adds two photos, and her claim is filed."
       ]
     },
     {
       "id": "beat-7",
-      "start": 102.7,
-      "duration": 18,
+      "lead": 0.5,
+      "tail": 2.4,
       "captions": [
-        {
-          "at": 0.6,
-          "text": "Dana Whitfield, her adjuster, opens a claim that is ready."
-        },
-        {
-          "at": 5,
-          "text": "One decision."
-        },
-        {
-          "at": 7,
-          "text": "The amount, the rule it comes from, and every fact linked to its source."
-        },
-        {
-          "at": 13,
-          "text": "She approves. Only a person can."
-        }
+        "Her adjuster is Dana Whitfield.",
+        "Before, Dana had to dig through the policy, the photos, the estimate and the rules.",
+        "Today, she opens Marisol’s claim and it’s all there:",
+        "one decision, with the amount, the rule behind it, and every fact linked to its source.",
+        "She approves. Only a person can."
       ]
     },
     {
       "id": "beat-8",
-      "start": 120.7,
-      "duration": 25,
+      "lead": 0.6,
+      "tail": 3,
       "captions": [
-        {
-          "at": 0.5,
-          "text": "On Lucia Ibarra's claim, the estimate charges for two windows that no picture shows."
-        },
-        {
-          "at": 6.6,
-          "text": "The agents notice. They ask her for photos, and stop."
-        },
-        {
-          "at": 11.8,
-          "text": "She sends them."
-        },
-        {
-          "at": 15,
-          "text": "The agents start again by themselves, and a repair payment is ready for Dana."
-        },
-        {
-          "at": 21.8,
-          "text": "Nobody asked them to."
-        }
+        "But what if something’s missing?",
+        "Lucia Ibarra’s estimate charges for two windows that her photos don’t show.",
+        "A busy adjuster could miss that, or lose time chasing photos instead of deciding.",
+        "Here, the agents study the pictures, catch the gap,",
+        "and ask Lucia for them, without waiting for Dana.",
+        "Lucia sends them, the agents pick up where they left off,",
+        "and a repair payment is ready for Dana to decide."
       ]
     },
     {
       "id": "beat-9",
-      "start": 145.7,
-      "duration": 34,
+      "lead": 0.4,
+      "tail": 3,
       "captions": [
-        {
-          "at": 0.1,
-          "text": "That is the speed. Here is the control."
-        },
-        {
-          "at": 2.95,
-          "text": "A letter that tries to give the AI orders is marked and held."
-        },
-        {
-          "at": 6.9,
-          "text": "Four estimates from one contractor, matching line by line, go to an investigator."
-        },
-        {
-          "at": 12.9,
-          "text": "And because each adjuster decides more claims, far fewer temporary adjusters are needed."
-        },
-        {
-          "at": 19.1,
-          "text": "Each one opens only their own claims, for a set time."
-        },
-        {
-          "at": 22.7,
-          "text": "Around that, the design uses tools the insurer already owns:"
-        },
-        {
-          "at": 27,
-          "text": "access that expires by itself, downloads blocked on personal laptops, and data loss prevention."
-        }
+        "And speed is only half the story.",
+        "A letter that tries to give the AI orders gets marked and held.",
+        "Four matching estimates from one contractor go to an investigator.",
+        "Because each adjuster decides more claims, far fewer temporary ones are needed,",
+        "and each sees only their own claims, for a set time.",
+        "And the design uses tools the insurer already owns to keep claim data where it belongs."
       ]
     },
     {
       "id": "beat-10",
-      "start": 179.7,
-      "duration": 26.6,
+      "lead": 0.5,
+      "tail": 1.4,
       "captions": [
-        {
-          "at": 0.25,
-          "text": "So the symptoms change."
-        },
-        {
-          "at": 2.05,
-          "text": "Policyholders hear from the insurer first."
-        },
-        {
-          "at": 4.95,
-          "text": "Every claim shows its days left."
-        },
-        {
-          "at": 7.4,
-          "text": "Fraud is caught across claims."
-        },
-        {
-          "at": 9.65,
-          "text": "And each adjuster opens only their own claims."
-        },
-        {
-          "at": 13.2,
-          "text": "The projection: one hundred and thirty-two minutes become thirty-three."
-        },
-        {
-          "at": 17.6,
-          "text": "Two hundred and seventy-five desk adjusters decide what today takes eleven hundred."
-        },
-        {
-          "at": 23.05,
-          "text": "Speed for the Chief Claims Officer. Control for the CISO."
-        }
+        "So what changes?",
+        "We project that a desk adjuster’s one hundred and thirty-two minutes become thirty-three,",
+        "and two hundred and seventy-five desk adjusters can decide what takes eleven hundred today.",
+        "That’s speed for the Chief Claims Officer, and control for the CISO."
       ]
     },
     {
       "id": "beat-11",
-      "start": 206.3,
-      "duration": 10,
+      "lead": 0.8,
+      "tail": 3.2,
       "dark": true,
       "captions": [
-        {
-          "at": 0.3,
-          "text": "Don't wait for the next storm to rethink how claims work."
-        },
-        {
-          "at": 3.9,
-          "text": "ClaimSurge. Only the decision needs the adjuster."
-        }
+        "The next storm is coming.",
+        "When it does, be the insurer that reaches out first, with adjusters free to decide.",
+        "Pilot ClaimSurge with one team before hurricane season opens on June first.",
+        "ClaimSurge. Only the decision needs the adjuster."
       ]
     }
   ]

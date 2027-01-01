@@ -1,20 +1,27 @@
 <template>
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; background: #f6f6f7; }
-    #b8-nobody { left: 498px; }
+    .b8-agent { left: 498px; }
     #b8-short { position: absolute; right: 64px; top: 44px; padding: 12px 26px; border: 1px solid #d4d4d8; border-radius: 999px; background: #ffffff; color: #6b6f76; font-size: 30px; }
     #b8-phone { left: 64px; top: 54px; padding: 12px; border-radius: 58px; }
     #b8-screen { width: 370.5px; height: 801.8px; border-radius: 46px; }
     #b8-hand { transform: scale(0.95); }
     #b8-card { left: 498px; width: 1358px; }
+    #b8-gap { position: absolute; left: 1060px; top: 660px; width: 740px; padding: 32px 44px; border: 3px solid #3b5bfd; border-radius: 24px; background: #ffffff; }
+    #b8-gap b { display: block; font-size: 42px; font-weight: 600; letter-spacing: -0.02em; }
+    #b8-gap span { display: block; margin-top: 10px; font-size: 34px; color: #6b6f76; }
   </style>
   <div id="root" data-composition-id="beat-8" data-width="1920" data-height="1080">
-    <div class="app-tag blue" id="b8-nobody"><i></i>Nobody asked the agents to look again.</div>
+    <div class="app-tag blue b8-agent" id="b8-t1"><i></i>Evidence agent: reads the photos.</div>
+    <div class="app-tag blue b8-agent" id="b8-t2"><i></i>Coordinator: spots the gap.</div>
+    <div class="app-tag blue b8-agent" id="b8-t3"><i></i>Policyholder assistant: asks Lucia.</div>
+    <div class="app-tag blue b8-agent" id="b8-t4"><i></i>The agents start again by themselves.</div>
+    <div class="app-tag blue b8-agent" id="b8-t5"><i></i>Nobody asked the agents to look again.</div>
     <div id="b8-short">Waiting shortened</div>
     <div class="app-phone" id="b8-phone">
       <div class="app-screen" id="b8-screen">
         <div class="app-handset" id="b8-hand">
-          <video id="b8-phone-video" class="clip" src="assets/media/beat-8-phone.mp4" data-start="0" data-duration="25" data-track-index="0" muted playsinline></video>
+          <video id="b8-phone-video" class="clip" src="assets/media/beat-8-phone.mp4" data-start="0" data-duration="{{beat-8.duration}}" data-track-index="0" muted playsinline></video>
           <div class="app-ring" id="b8-request" style="left: 22px; top: 138px; width: 346px; height: 704px"></div>
           <div class="app-click" id="b8-click"><i></i></div>
         </div>
@@ -22,43 +29,54 @@
     </div>
     <div class="app-card" id="b8-card">
       <div class="app-stage" id="b8-stage">
-        <video id="b8-desk-video" class="clip" src="assets/media/beat-8-desk.mp4" data-start="0" data-duration="25" data-track-index="1" muted playsinline></video>
-        <div class="app-ring" id="b8-asked" style="left: 1236px; top: 470px; width: 372px; height: 246px"></div>
+        <video id="b8-desk-video" class="clip" src="assets/media/beat-8-desk.mp4" data-start="0" data-duration="{{beat-8.duration}}" data-track-index="1" muted playsinline></video>
         <div class="app-ring" id="b8-finding" style="left: 336px; top: 298px; width: 502px; height: 34px"></div>
-        <div class="app-ring" id="b8-stopped" style="left: 1236px; top: 718px; width: 372px; height: 166px"></div>
+        <div class="app-ring" id="b8-asked" style="left: 1236px; top: 314px; width: 372px; height: 232px"></div>
         <div class="app-ring" id="b8-again" style="left: 1236px; top: 532px; width: 372px; height: 176px"></div>
         <div class="app-ring" id="b8-amount" style="left: 1004px; top: 368px; width: 158px; height: 62px"></div>
         <div class="app-ring" id="b8-windows" style="left: 336px; top: 805px; width: 632px; height: 30px"></div>
       </div>
     </div>
+    <div id="b8-gap"><b>The estimate charges for 2 windows.</b><span>No picture shows them yet.</span></div>
   </div>
   <script>
     (() => {
+      const at = Beat("beat-8");
+      const w = AppScene.clock("beat-8-desk");
+      const d = window.__edit["beat-8-desk"].pieces;
+      const h = window.__edit["beat-8-phone"].pieces;
       const tl = gsap.timeline({ paused: true });
       tl.fromTo("#root", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
-      tl.fromTo("#root", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 24.7);
-      tl.fromTo("#b8-nobody", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 21.8);
-      AppScene.show(tl, "#b8-short", [[2.2, 5.0], [14.6, 17.2]]);
+      tl.fromTo("#root", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, at.end - 0.3);
+
+      // The gap, then each agent as it works.
+      AppScene.show(tl, "#b8-gap", [[at(1, 0.6), d[1].start + 0.4]]);
+      AppScene.show(tl, "#b8-t1", [[d[1].start, d[2].start]]);
+      AppScene.show(tl, "#b8-t2", [[d[2].start, d[3].start]]);
+      AppScene.show(tl, "#b8-t3", [[d[3].start, d[5].start]]);
+      AppScene.show(tl, "#b8-t4", [[d[5].start, at(6, 1.4)]]);
+      tl.fromTo("#b8-t5", { opacity: 0 }, { opacity: 1, duration: 0.6 }, at(6, 1.6));
+      AppScene.show(tl, "#b8-short", [[d[1].start, d[2].start], [d[5].start, d[6].start]]);
+
       // Her phone on the left, Dana's screen on the right: the history, the checklist and then the amount.
       AppScene.views(tl, "#b8-stage", 1358, [
         [0, [0, 0, 1920]],
-        [2.2, [290, 200, 1340], 1.2],
-        [14.6, [290, 260, 1340], 0.8],
-        [17.2, [0, 0, 1920], 1.0],
-        [19.4, [236, 250, 960], 1.2],
-        [21.4, [236, 290, 1000], 1.0],
+        [d[1].start, [290, 200, 1340], 1.2],
+        [d[5].start, [290, 260, 1340], 0.8],
+        [d[6].start, [0, 0, 1920], 0.8],
+        [d[7].start + 0.6, [236, 300, 960], 1.2],
+        [d[8].start, [236, 290, 1000], 0.9],
       ]);
-      AppScene.dips(tl, "#b8-hand", [8.6]);
-      // Once her photos are sent, the phone steps back and the eye goes to Dana's screen.
-      tl.fromTo("#b8-phone", { opacity: 1 }, { opacity: 0.35, duration: 0.8, immediateRender: false }, 17.2);
+      AppScene.dips(tl, "#b8-hand", [h[3].start]);
+      // Once her photos are in, the phone steps back and the eye goes to Dana's screen.
+      tl.fromTo("#b8-phone", { opacity: 1 }, { opacity: 0.35, duration: 0.8, immediateRender: false }, d[6].start);
       AppScene.clicks(tl, document.getElementById("b8-click"), window.__edit["beat-8-phone"].clicks);
-      AppScene.ring(tl, "#b8-asked", 6.2, 7.6);
-      AppScene.ring(tl, "#b8-finding", 8.4, 11.0);
-      AppScene.ring(tl, "#b8-stopped", 8.5, 9.9);
-      AppScene.ring(tl, "#b8-request", 9.2, 11.1);
-      AppScene.ring(tl, "#b8-again", 15.4, 16.7);
-      AppScene.ring(tl, "#b8-amount", 19.4, 21.3);
-      AppScene.ring(tl, "#b8-windows", 22.6, 24.7);
+      AppScene.ring(tl, "#b8-finding", w(2, 36.1), d[3].start + 1.0);
+      AppScene.ring(tl, "#b8-asked", d[3].start + 0.1, d[4].start);
+      AppScene.ring(tl, "#b8-request", h[3].start + 0.3, h[4].start);
+      AppScene.ring(tl, "#b8-again", w(5, 56), w(5, 63));
+      AppScene.ring(tl, "#b8-amount", d[7].start + 0.4, d[8].start - 0.1);
+      AppScene.ring(tl, "#b8-windows", w(8, 72.3), at.end - 0.2);
       window.__timelines["beat-8"] = tl;
     })();
   </script>

@@ -1,51 +1,52 @@
 {
-  "note": "What plays in the app beats. Each piece is [recording, from, to, seconds on screen]; from = to holds one frame. Times are seconds in the recordings of Dec 31, so a re-take needs them checked. Lucia's phone runs 1.2 s behind her desk recording.",
+  "note": "What plays in the app beats. Each piece is [recording, from, to, until]; from = to holds one frame. from and to are seconds in the recordings of Dec 31, so a re-take needs them checked. until is when the piece ends: c2 is when the beat's third caption starts (c0 is the first), c2+1 a second later, end the end of the beat. Lucia's phone runs 1.2 s behind her desk recording.",
   "tracks": {
     "beat-6-phone": [
-      ["beat6-marisol", 1.2, 4.2, 3.2],
-      ["beat6-marisol", 4.2, 7.3, 2.0],
-      ["beat6-marisol", 7.3, 13.0, 3.0],
-      ["beat6-marisol", 13.0, 18.2, 2.4],
-      ["beat6-marisol", 18.6, 22.1, 1.6],
-      ["beat6-marisol", 23.6, 27.6, 3.7]
+      ["beat6-marisol", 1.2, 4.2, "c1+2.5"],
+      ["beat6-marisol", 4.2, 7.3, "c2-0.2"],
+      ["beat6-marisol", 7.3, 13.0, "c2+2"],
+      ["beat6-marisol", 13.0, 18.2, "c2+3.3"],
+      ["beat6-marisol", 18.6, 22.1, "c2+4.4"],
+      ["beat6-marisol", 23.6, 27.6, "end"]
     ],
     "beat-7-desk": [
-      ["beat7-dana", 1.6, 3.9, 2.6],
-      ["beat7-dana", 13.7, 13.7, 6.4],
-      ["beat7-dana", 7.93, 12.4, 2.2],
-      ["beat7-dana", 12.5, 15.2, 2.8],
-      ["beat7-dana", 16.2, 17.4, 1.5],
-      ["beat7-claims-system", 0.6, 3.1, 2.5]
+      ["beat7-dana", 1.6, 1.6, "c2-0.3"],
+      ["beat7-dana", 1.6, 3.9, "c2+2.2"],
+      ["beat7-dana", 13.7, 13.7, "c3+3.2"],
+      ["beat7-dana", 7.93, 12.4, "c4-0.3"],
+      ["beat7-dana", 12.5, 15.2, "c4+1.4"],
+      ["beat7-dana", 16.2, 17.4, "c4+2.9"],
+      ["beat7-claims-system", 0.6, 3.1, "end"]
     ],
     "beat-8-desk": [
-      ["beat8-desktop", 13.6, 15.8, 2.2],
-      ["beat8-desktop", 15.8, 33.0, 2.8],
-      ["beat8-desktop", 33.0, 36.9, 3.6],
-      ["beat8-desktop", 39.0, 41.6, 2.6],
-      ["beat8-desktop", 42.0, 51.6, 3.4],
-      ["beat8-desktop", 51.6, 66.4, 2.6],
-      ["beat8-desktop", 66.4, 68.2, 1.0],
-      ["beat8-desktop", 68.2, 70.6, 3.2],
-      ["beat8-desktop", 71.0, 74.6, 3.6]
+      ["beat8-desktop", 13.6, 15.8, "c2+1.5"],
+      ["beat8-desktop", 15.8, 33.0, "c3+1.2"],
+      ["beat8-desktop", 33.0, 36.9, "c4"],
+      ["beat8-desktop", 39.0, 41.6, "c4+1.8"],
+      ["beat8-desktop", 42.0, 51.6, "c5+1.2"],
+      ["beat8-desktop", 54.0, 66.4, "c6+0.6"],
+      ["beat8-desktop", 66.4, 68.2, "c6+1.4"],
+      ["beat8-desktop", 68.2, 70.6, "c6+3.4"],
+      ["beat8-desktop", 71.0, 74.6, "end"]
     ],
     "beat-8-phone": [
-      ["beat8-phone", 12.4, 14.6, 2.2],
-      ["beat8-phone", 14.6, 31.8, 2.8],
-      ["beat8-phone", 31.8, 35.7, 3.6],
-      ["beat8-phone", 37.8, 40.4, 2.6],
-      ["beat8-phone", 40.8, 50.4, 3.4],
-      ["beat8-phone", 50.4, 54.2, 0.8],
-      ["beat8-phone", 54.2, 54.2, 9.6]
+      ["beat8-phone", 12.4, 14.6, "c2+1.5"],
+      ["beat8-phone", 14.6, 31.8, "c3+1.2"],
+      ["beat8-phone", 31.8, 35.7, "c4"],
+      ["beat8-phone", 37.8, 40.4, "c4+1.8"],
+      ["beat8-phone", 40.8, 50.4, "c5+1.2"],
+      ["beat8-phone", 50.4, 54.2, "c5+2.4"],
+      ["beat8-phone", 54.2, 54.2, "end"]
     ],
     "beat-9-desk": [
-      ["beat9-letter", 0.2, 1.2, 1.6],
-      ["beat9-letter", 1.2, 2.7, 1.2],
-      ["beat9-letter", 2.7, 6.0, 4.0],
-      ["beat9-siu", 0.8, 2.75, 2.2],
-      ["beat9-siu", 2.75, 4.3, 1.4],
-      ["beat9-siu", 4.3, 8.3, 6.0],
-      ["beat9-refused", 0.3, 1.1, 0.9],
-      ["beat9-refused", 1.2, 6.5, 5.4]
+      ["beat9-letter", 0.2, 1.2, "c1-0.2"],
+      ["beat9-letter", 1.2, 2.7, "c1+1"],
+      ["beat9-letter", 2.7, 6.0, "c2-0.2"],
+      ["beat9-siu", 0.8, 2.75, "c2+2.2"],
+      ["beat9-siu", 2.75, 4.3, "c2+3"],
+      ["beat9-siu", 4.3, 6.3, "c3"],
+      ["beat9-refused", 0.3, 1.1, "c4"],
+      ["beat9-refused", 1.2, 6.5, "end"]
     ]
   }
 }

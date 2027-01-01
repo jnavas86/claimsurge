@@ -76,32 +76,35 @@
   </div>
   <script>
     (() => {
+      const at = Beat("beat-3");
       const tl = gsap.timeline({ paused: true });
-      const show = (target, at, from = {}, duration = 0.5) =>
-        tl.fromTo(target, { opacity: 0, ...from }, { opacity: 1, y: 0, duration, ease: "power2.out" }, at);
-      const paint = (target, from, to, at) => tl.fromTo(target, { attr: from }, { attr: to, duration: 0.5, immediateRender: false }, at);
+      const show = (target, when, from = {}, duration = 0.5) =>
+        tl.fromTo(target, { opacity: 0, ...from }, { opacity: 1, y: 0, duration, ease: "power2.out" }, when);
+      const paint = (target, from, to, when) => tl.fromTo(target, { attr: from }, { attr: to, duration: 0.5, immediateRender: false }, when);
       show("#b3-tip", 0.2);
       show("#b3-sees", 0.3);
       show("#b3-legend", 0.5);
-      [0.4, 0.6, 0.8, 1.0, 1.2, 1.4].forEach((at, i) => show(`#b3-chip-${i + 1}`, at, { y: 10 }));
-      tl.fromTo("#b3-water", { attr: { x2: 20 } }, { attr: { x2: 860 }, duration: 0.9, ease: "power2.inOut" }, 2.5);
-      show("#b3-sea", 2.9, {}, 0.7);
-      show("#b3-under", 3.1, { y: -16 }, 0.9);
-      show("#b3-underneath", 3.5);
+      [0.4, 0.6, 0.8, 1.0, 1.2, 1.4].forEach((when, i) => show(`#b3-chip-${i + 1}`, when, { y: 10 }));
+      tl.fromTo("#b3-water", { attr: { x2: 20 } }, { attr: { x2: 860 }, duration: 0.9, ease: "power2.inOut" }, at(0, 1.4));
+      show("#b3-sea", at(0, 1.8), {}, 0.7);
+      show("#b3-under", at(0, 2.0), { y: -16 }, 0.9);
+      show("#b3-underneath", at(0, 2.4));
       // Cause 1 fills blue, and its symptoms take its color.
-      show("#b3-cause-1", 4.7, { y: 48 }, 0.8);
-      paint("#b3-left", { fill: "#111114" }, { fill: "#3B5BFD" }, 4.9);
-      paint(".b3-box-blue", { fill: "#FFFFFF", stroke: "#ECECEE" }, { fill: "#EEF1FF", stroke: "#3B5BFD" }, 5.1);
-      paint(".b3-dot-blue", { fill: "#6B6F76" }, { fill: "#3B5BFD" }, 5.1);
+      show("#b3-cause-1", at(1, 0.1), { y: 48 }, 0.8);
+      [1.6, 2.6, 3.6].forEach((shift, i) => show(`#b3-cause-1 > g > text:nth-of-type(${i + 1})`, at(1, shift), {}, 0.5));
+      paint("#b3-left", { fill: "#111114" }, { fill: "#3B5BFD" }, at(1, 0.3));
+      paint(".b3-box-blue", { fill: "#FFFFFF", stroke: "#ECECEE" }, { fill: "#EEF1FF", stroke: "#3B5BFD" }, at(1, 0.5));
+      paint(".b3-dot-blue", { fill: "#6B6F76" }, { fill: "#3B5BFD" }, at(1, 0.5));
       // Cause 2 fills amber, and its symptoms take its color.
-      show("#b3-cause-2", 12.1, { y: 48 }, 0.8);
-      paint("#b3-right", { fill: "#6B6F76" }, { fill: "#F5A524" }, 12.3);
-      paint("#b3-right-words", { fill: "#FFFFFF" }, { fill: "#111114" }, 12.3);
-      paint(".b3-box-amber", { fill: "#FFFFFF", stroke: "#ECECEE" }, { fill: "#FFF4E0", stroke: "#F5A524" }, 12.5);
-      paint(".b3-dot-amber", { fill: "#6B6F76" }, { fill: "#F5A524" }, 12.5);
+      show("#b3-cause-2", at(2, 0.1), { y: 48 }, 0.8);
+      [0.8, 1.4, 2.0].forEach((shift, i) => show(`#b3-cause-2 > g > text:nth-of-type(${i + 1})`, at(2, shift), {}, 0.5));
+      paint("#b3-right", { fill: "#6B6F76" }, { fill: "#F5A524" }, at(2, 0.3));
+      paint("#b3-right-words", { fill: "#FFFFFF" }, { fill: "#111114" }, at(2, 0.3));
+      paint(".b3-box-amber", { fill: "#FFFFFF", stroke: "#ECECEE" }, { fill: "#FFF4E0", stroke: "#F5A524" }, at(2, 0.5));
+      paint(".b3-dot-amber", { fill: "#6B6F76" }, { fill: "#F5A524" }, at(2, 0.5));
       // "Last season, data leaked twice."
-      tl.fromTo("#b3-chip-5", { scale: 1 }, { scale: 1.12, duration: 0.35, ease: "power2.out", transformOrigin: "center center", immediateRender: false }, 16.9);
-      tl.fromTo("#b3-chip-5", { scale: 1.12 }, { scale: 1, duration: 0.45, ease: "power2.inOut", transformOrigin: "center center", immediateRender: false }, 17.6);
+      tl.fromTo("#b3-chip-5", { scale: 1 }, { scale: 1.12, duration: 0.35, ease: "power2.out", transformOrigin: "center center", immediateRender: false }, at(3, 0.3));
+      tl.fromTo("#b3-chip-5", { scale: 1.12 }, { scale: 1, duration: 0.45, ease: "power2.inOut", transformOrigin: "center center", immediateRender: false }, at(3, 1.0));
       window.__timelines["beat-3"] = tl;
     })();
   </script>

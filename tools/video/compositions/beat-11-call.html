@@ -2,16 +2,21 @@
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; color: #ffffff; }
     /* The storm stays faint behind: navy into ink */
-    #b11-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 22, 54, 0.88) 0%, rgba(13, 19, 40, 0.86) 55%, rgba(17, 17, 20, 0.94) 100%); }
+    #b11-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 22, 54, 0.86) 0%, rgba(13, 19, 40, 0.86) 55%, rgba(17, 17, 20, 0.94) 100%); }
     #b11-credit { position: absolute; right: 96px; top: 56px; font-size: 22px; color: rgba(255, 255, 255, 0.7); }
-    #b11-line { position: absolute; left: 0; right: 0; top: 210px; margin: 0 auto; width: 1200px; text-align: center; font-size: 68px; font-weight: 500; line-height: 1.22; letter-spacing: -0.025em; color: #e4e6ee; }
-    #b11-brand { position: absolute; left: 0; right: 0; top: 508px; display: flex; justify-content: center; align-items: center; gap: 26px; font-size: 60px; font-weight: 600; letter-spacing: -0.02em; }
-    #b11-idea { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font-size: 88px; font-weight: 500; letter-spacing: -0.035em; }
+    #b11-line { position: absolute; left: 0; right: 0; top: 170px; text-align: center; font-size: 84px; font-weight: 500; letter-spacing: -0.03em; }
+    #b11-first { position: absolute; left: 0; right: 0; top: 304px; text-align: center; font-size: 52px; letter-spacing: -0.015em; color: #d7dae3; }
+    #b11-call { position: absolute; left: 0; right: 0; top: 420px; display: flex; justify-content: center; }
+    #b11-call span { padding: 24px 52px; border-radius: 999px; background: #3b5bfd; font-size: 44px; font-weight: 500; }
+    #b11-brand { position: absolute; left: 0; right: 0; top: 580px; display: flex; justify-content: center; align-items: center; gap: 26px; font-size: 60px; font-weight: 600; letter-spacing: -0.02em; }
+    #b11-idea { position: absolute; left: 0; right: 0; top: 708px; text-align: center; font-size: 80px; font-weight: 500; letter-spacing: -0.035em; }
   </style>
   <div id="root" data-composition-id="beat-11" data-width="1920" data-height="1080">
     <div id="b11-shade" data-layout-ignore></div>
     <div id="b11-credit">Satellite footage: NOAA GOES-East, Hurricane Ian, September 2022</div>
-    <div id="b11-line">Don’t wait for the next storm to rethink how claims work.</div>
+    <div id="b11-line">The next storm is coming.</div>
+    <div id="b11-first">Be the insurer that reaches out first.</div>
+    <div id="b11-call"><span>Pilot one team before June 1.</span></div>
     <div id="b11-brand">
       <svg width="88" height="88" viewBox="0 0 22 22" aria-hidden="true">
         <circle cx="11" cy="11" r="10" fill="#ffffff" />
@@ -23,10 +28,14 @@
   </div>
   <script>
     (() => {
+      const at = Beat("beat-11");
       const tl = gsap.timeline({ paused: true });
-      tl.fromTo("#b11-line", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.3);
-      tl.fromTo("#b11-brand", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 3.9);
-      tl.fromTo("#b11-idea", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 4.9);
+      const show = (target, when) => tl.fromTo(target, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, when);
+      show("#b11-line", at(0, -0.3));
+      show("#b11-first", at(1, 0.4));
+      show("#b11-call", at(2));
+      show("#b11-brand", at(3));
+      show("#b11-idea", at(3, 1.0));
       window.__timelines["beat-11"] = tl;
     })();
   </script>
