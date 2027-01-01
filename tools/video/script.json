@@ -1,5 +1,5 @@
 {
-  "note": "Narration approved by Jose on Dec 31, after the second video script. The voice sets the timing: each beat lasts its narration plus the lead and tail (seconds) around it, and every reveal follows a caption.",
+  "note": "Narration approved by Jose: the second video script on Dec 31, and his round of changes on Jan 1 (the agent scene, what changes, and the close). The voice sets the timing: each beat lasts its narration plus the lead and tail (seconds) around it, and every reveal follows a caption.",
   "voice": "en-US-Andrew:DragonHDLatestNeural",
   "temperature": 0.8,
   "pause": 250,
@@ -24,7 +24,7 @@
         "And volume is only the start.",
         "One storm puts seventy-five million dollars at stake",
         "and starts a sixty-day clock to pay or deny,",
-        "while families wait for the money that pays for a hotel."
+        "while some families who lost their homes are still waiting for money to pay for a hotel."
       ]
     },
     {
@@ -101,6 +101,23 @@
       ]
     },
     {
+      "id": "beat-8b",
+      "lead": 0.5,
+      "tail": 1.6,
+      "captions": [
+        "Dana doesn’t just watch the agents work.",
+        "She can ask about the claim, and tell them what to get.",
+        "Why this amount?",
+        "The answer comes in plain words, with a source for every fact.",
+        "Is there any water damage inside?",
+        "It doesn’t guess: the records don’t say,",
+        "so it offers to ask Lucia.",
+        "One click, and the request is on Lucia’s phone.",
+        "And if Dana asks it to approve the claim?",
+        "It says no. That decision is hers."
+      ]
+    },
+    {
       "id": "beat-9",
       "lead": 0.4,
       "tail": 3,
@@ -108,8 +125,7 @@
         "And speed is only half the story.",
         "A letter that tries to give the AI orders gets marked and held.",
         "Four matching estimates from one contractor go to an investigator.",
-        "Because each adjuster decides more claims, far fewer temporary ones are needed,",
-        "and each sees only their own claims, for a set time.",
+        "Each adjuster sees only their own claims, for a set time.",
         "And the design uses tools the insurer already owns to keep claim data where it belongs."
       ]
     },
@@ -119,8 +135,12 @@
       "tail": 1.4,
       "captions": [
         "So what changes?",
-        "We project that a desk adjuster’s one hundred and thirty-two minutes become thirty-three,",
-        "and two hundred and seventy-five desk adjusters can decide what takes eleven hundred today.",
+        "Policyholders no longer wait weeks to hear from their insurer, because it writes first.",
+        "Every claim shows its days left, so no deadline slips out of sight.",
+        "We project two hundred and seventy-five desk adjusters can meet the sixty-day deadline",
+        "on one hundred and eighty thousand claims, where it takes eleven hundred today.",
+        "The extra capacity isn’t only speed: rules and agents compare claims and flag fraud patterns.",
+        "And none of it means rushing crowds of new adjusters into your data.",
         "That’s speed for the Chief Claims Officer, and control for the CISO."
       ]
     },
@@ -132,6 +152,9 @@
       "captions": [
         "The next storm is coming.",
         "When it does, be the insurer that reaches out first, with adjusters free to decide.",
+        "There’s nothing to migrate:",
+        "keep your claims system, add one connector,",
+        "and get extra capacity right when you need it most.",
         "Pilot ClaimSurge with one team before hurricane season opens on June first.",
         "ClaimSurge. Only the decision needs the adjuster."
       ]

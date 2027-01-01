@@ -1,14 +1,13 @@
 <template>
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; background: #fff4e0; }
-    #b9-orders, #b9-fraud, #b9-fewer, #b9-own { left: 96px; }
+    #b9-orders, #b9-fraud, #b9-own { left: 96px; }
     #b9-desk { left: 96px; width: 1728px; }
     #b9-words { position: absolute; left: 338px; top: 554px; width: 724px; height: 56px; border: 3px solid #e5484d; border-radius: 10px; background: rgba(229, 72, 77, 0.14); }
   </style>
   <div id="root" data-composition-id="beat-9" data-width="1920" data-height="1080">
     <div class="app-tag amber" id="b9-orders"><i></i>An upload cannot give orders.</div>
     <div class="app-tag amber" id="b9-fraud"><i></i>Fraud is found across claims.</div>
-    <div class="app-tag amber" id="b9-fewer"><i></i>Fewer temporary adjusters.</div>
     <div class="app-tag amber" id="b9-own"><i></i>Your own claims only.</div>
     <div class="app-card" id="b9-desk">
       <div class="app-stage" id="b9-stage">
@@ -29,8 +28,7 @@
       tl.fromTo("#root", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
       AppScene.show(tl, "#b9-orders", [[at(1), p[3].start]]);
       AppScene.show(tl, "#b9-fraud", [[p[3].start, p[6].start]]);
-      AppScene.show(tl, "#b9-fewer", [[p[6].start, p[7].start]]);
-      AppScene.show(tl, "#b9-own", [[p[7].start, at.end]]);
+      AppScene.show(tl, "#b9-own", [[p[6].start, at.end]]);
       // The marked upload, the investigator's four claims, then a claim that isn't Dana's.
       AppScene.views(tl, "#b9-stage", 1728, [
         [0, [0, 0, 1920]],

@@ -8,9 +8,12 @@ import { join } from 'node:path';
 const FPS = 30;
 
 export function cutAppFootage(edit, timing, footage, media) {
-  const listed = join(footage, 'app', 'clips.json');
-  if (!existsSync(listed)) throw new Error(`Missing ${listed}: run node record.mjs, then node footage.mjs`);
-  const recordings = Object.fromEntries(JSON.parse(readFileSync(listed, 'utf8')).map((c) => [c.name, c]));
+  const recordings = {};
+  for (const take of ['app', 'assistant']) {
+    const listed = join(footage, take, 'clips.json');
+    if (!existsSync(listed)) throw new Error(`Missing ${listed}: run node record.mjs, then node footage.mjs`);
+    for (const clip of JSON.parse(readFileSync(listed, 'utf8'))) recordings[clip.name] = clip;
+  }
   const overlays = {};
   for (const [track, pieces] of Object.entries(edit.tracks)) {
     const beat = timing.beats[track.replace(/-(phone|desk)$/, '')];

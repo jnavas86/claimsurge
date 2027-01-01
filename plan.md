@@ -362,7 +362,7 @@ Jose's change from his review of task 23 on December 28: on CS-2026-00445, "The 
 ### Task 30: Video and rehearsal
 
 - **Do:** one video session with HyperFrames. Rehearse the presentation twice, including the fallback to a claim prepared earlier.
-- **Video (December 31, its own pull request):** 3 minutes 25 seconds, made from `tools/video`. Still to do here: put it where judges can watch it, link it from the README, and the two rehearsals.
+- **Video (December 31 and January 1, one pull request):** 4 minutes 18 seconds, made from `tools/video`. Still to do here: put it where judges can watch it, link it from the README, and the two rehearsals.
 
 ## Work done in Claude alongside the build
 

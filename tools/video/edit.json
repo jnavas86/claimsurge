@@ -1,5 +1,5 @@
 {
-  "note": "What plays in the app beats. Each piece is [recording, from, to, until]; from = to holds one frame. from and to are seconds in the recordings of Dec 31, so a re-take needs them checked. until is when the piece ends: c2 is when the beat's third caption starts (c0 is the first), c2+1 a second later, end the end of the beat. Lucia's phone runs 1.2 s behind her desk recording.",
+  "note": "What plays in the app beats. Each piece is [recording, from, to, until]; from = to holds one frame. from and to are seconds in the recordings (the app's on the hosted copy on Dec 31, Dana's questions on a local copy with the published agents on Jan 1), so a re-take needs them checked. until is when the piece ends: c2 is when the beat's third caption starts (c0 is the first), c2+1 a second later, end the end of the beat. Lucia's phone runs 1.2 s behind her desk recording.",
   "tracks": {
     "beat-6-phone": [
       ["beat6-marisol", 1.2, 4.2, "c1+2.5"],
@@ -38,15 +38,39 @@
       ["beat8-phone", 50.4, 54.2, "c5+2.4"],
       ["beat8-phone", 54.2, 54.2, "end"]
     ],
+    "beat-8b-desk": [
+      ["ask-desk", 0.6, 0.6, "c1+1.4"],
+      ["ask-desk", 0.6, 2.9, "c2+0.3"],
+      ["ask-desk", 2.9, 4.4, "c3-0.3"],
+      ["ask-desk", 22.5, 23.9, "c3+0.8"],
+      ["ask-desk", 24.5, 24.5, "c4-0.8"],
+      ["ask-desk", 28.4, 31.9, "c4+1.4"],
+      ["ask-desk", 31.9, 33.4, "c5-0.2"],
+      ["ask-desk", 37.6, 39.4, "c5+1.4"],
+      ["ask-desk", 39.4, 39.4, "c6-0.2"],
+      ["ask-desk", 40.0, 43.2, "c7"],
+      ["ask-desk", 43.2, 44.6, "c7+1.1"],
+      ["ask-desk", 44.6, 45.6, "c7+1.7"],
+      ["ask-desk", 54.0, 55.6, "c8-0.4"],
+      ["ask-approve", 3.3, 6.5, "c8+2"],
+      ["ask-approve", 7.0, 7.8, "c9-0.2"],
+      ["ask-approve", 12.9, 14.4, "c9+1.2"],
+      ["ask-approve", 15.0, 15.0, "end"]
+    ],
+    "beat-8b-phone": [
+      ["beat8-phone", 54.2, 54.2, "c7+0.8"],
+      ["ask-phone", 1.1, 2.6, "c7+2.3"],
+      ["ask-phone", 3.0, 3.0, "end"]
+    ],
     "beat-9-desk": [
       ["beat9-letter", 0.2, 1.2, "c1-0.2"],
       ["beat9-letter", 1.2, 2.7, "c1+1"],
       ["beat9-letter", 2.7, 6.0, "c2-0.2"],
       ["beat9-siu", 0.8, 2.75, "c2+2.2"],
       ["beat9-siu", 2.75, 4.3, "c2+3"],
-      ["beat9-siu", 4.3, 6.3, "c3"],
-      ["beat9-refused", 0.3, 1.1, "c4"],
-      ["beat9-refused", 1.2, 6.5, "end"]
+      ["beat9-siu", 4.3, 6.3, "c3-0.2"],
+      ["beat9-refused", 0.3, 1.1, "c3+0.8"],
+      ["beat9-refused", 1.45, 6.5, "end"]
     ]
   }
 }

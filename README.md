@@ -4,7 +4,7 @@
 
 | Watch | Read | Try |
 | --- | --- | --- |
-| **Three-minute video:** to come | **Presentation:** to come | **Live demo:** by invitation, with a [guided tour](#see-it) |
+| **Video (4 minutes):** to come | **Presentation:** to come | **Live demo:** by invitation, with a [guided tour](#see-it) |
 | | **White paper:** to come | **Your own copy:** [deploy it](#deploy-your-own-copy) |
 
 [The approach](#the-approach) · [Architecture](#architecture) · [Results](#results) · [For the judges](#for-the-judges-where-each-criterion-is-covered) · [See it](#see-it) · [Try it](#try-it) · [Limits](#limits-of-this-demo)
@@ -306,7 +306,7 @@ Each page says how to run the test again and what it missed. Known failures are 
 ## See it
 
 - **Live demo.** By invitation, behind Microsoft sign-in. Choose **Guided tour** in the top bar: 14 steps, each saying what to do, what to notice and how it differs from today.
-- **Three-minute video.** To come.
+- **Video (4 minutes).** To come.
 - **Your own copy.** [Deploy it](#deploy-your-own-copy) from this repository.
 
 ![The guided tour beside the adjuster's queue: the step's target ringed in blue, with what to do, what to notice and how it differs from today](docs/screenshots/task-24/desktop-09-queue.jpg)

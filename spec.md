@@ -407,7 +407,7 @@ A missed checkpoint removes second-tier items. It never moves a date. The plan c
 - README: purpose, architecture, setup, how to run the demo, known gaps
 - Architecture documentation: options rejected, the threat model, cost per claim, Microsoft 365 for real, real claims systems, other states
 - Evaluation and benchmark results, with failure cases
-- Presentation, three-minute video and white paper
+- Presentation, video (about four minutes, up from three with Jose's approval on January 1) and white paper
 
 These are drafted alongside the build, outside the build sessions, so they don’t wait for January 4.
 

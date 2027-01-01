@@ -1,0 +1,87 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f6f6f7; }
+    .b8b-tag { left: 498px; }
+    #b8b-short { position: absolute; right: 64px; top: 44px; padding: 12px 26px; border: 1px solid #d4d4d8; border-radius: 999px; background: #ffffff; color: #6b6f76; font-size: 30px; }
+    #b8b-phone { left: 64px; top: 54px; padding: 12px; border-radius: 58px; }
+    #b8b-screen { width: 370.5px; height: 801.8px; border-radius: 46px; }
+    #b8b-hand { transform: scale(0.95); }
+    #b8b-card { left: 498px; width: 1358px; }
+  </style>
+  <div id="root" data-composition-id="beat-8b" data-width="1920" data-height="1080">
+    <div class="app-tag blue b8b-tag" id="b8b-t1"><i></i>Dana asks the assistant.</div>
+    <div class="app-tag blue b8b-tag" id="b8b-t2"><i></i>Answers with their source.</div>
+    <div class="app-tag blue b8b-tag" id="b8b-t3"><i></i>Not in the records? It doesn’t guess.</div>
+    <div class="app-tag blue b8b-tag" id="b8b-t4"><i></i>One click asks Lucia.</div>
+    <div class="app-tag amber b8b-tag" id="b8b-t5"><i></i>It can’t approve. Only Dana decides.</div>
+    <div id="b8b-short">Waiting shortened</div>
+    <div class="app-phone" id="b8b-phone">
+      <div class="app-screen" id="b8b-screen">
+        <div class="app-handset" id="b8b-hand">
+          <video id="b8b-phone-video" class="clip" src="assets/media/beat-8b-phone.mp4" data-start="0" data-duration="{{beat-8b.duration}}" data-track-index="0" muted playsinline></video>
+          <div class="app-ring" id="b8b-request" style="left: 16px; top: 381px; width: 358px; height: 399px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="app-card" id="b8b-card">
+      <div class="app-stage" id="b8b-stage">
+        <video id="b8b-desk-video" class="clip" src="assets/media/beat-8b-desk.mp4" data-start="0" data-duration="{{beat-8b.duration}}" data-track-index="1" muted playsinline></video>
+        <div class="app-ring" id="b8b-source" style="left: 1272px; top: 678px; width: 262px; height: 34px"></div>
+        <div class="app-ring" id="b8b-offer" style="left: 1256px; top: 856px; width: 328px; height: 90px"></div>
+        <div class="app-ring amber" id="b8b-refused" style="left: 1255px; top: 807px; width: 306px; height: 108px"></div>
+        <div class="app-pointer" id="b8b-pointer"><svg viewBox="0 0 20 24"><path d="M1.5 1.5 V18.5 L5.6 14.6 L8.6 21.6 L11.9 20.2 L9 13.4 H15 Z" fill="#ffffff" stroke="#111114" stroke-width="1.4" stroke-linejoin="round" /></svg></div>
+        <div class="app-click" id="b8b-click"><i></i></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const at = Beat("beat-8b");
+      const w = AppScene.clock("beat-8b-desk");
+      const d = window.__edit["beat-8b-desk"].pieces;
+      const h = window.__edit["beat-8b-phone"].pieces;
+      const tl = gsap.timeline({ paused: true });
+      // Lucia's phone carries over from the scene before; only the card and the words change.
+      tl.fromTo("#b8b-card, #b8b-short", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
+      tl.fromTo("#root", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, at.end - 0.3);
+
+      AppScene.show(tl, "#b8b-t1", [[at(0), at(3, -0.3)]]);
+      AppScene.show(tl, "#b8b-t2", [[at(3, -0.3), at(5, -0.2)]]);
+      AppScene.show(tl, "#b8b-t3", [[at(5, -0.2), at(7, -0.2)]]);
+      AppScene.show(tl, "#b8b-t4", [[at(7, -0.2), at(8, -0.2)]]);
+      tl.fromTo("#b8b-t5", { opacity: 0 }, { opacity: 1, duration: 0.5 }, at(9, -0.1));
+
+      // The whole claim, then close on the conversation as it grows.
+      AppScene.views(tl, "#b8b-stage", 1358, [
+        [0, [0, 0, 1920]],
+        [at(1, 0.2), [1176, 165, 520], 1.2],
+        [d[2].start - 0.1, [1176, 270, 520], 0.5],
+        [d[3].start, [1176, 375, 520], 0.5],
+        [at(3, 1.2), [1176, 440, 520], 1.2],
+        [d[5].start, [1176, 520, 520], 0.8],
+        [d[7].start, [1176, 690, 520], 0.8],
+        [d[12].start, [1176, 780, 520], 0],
+        [d[13].start, [1176, 700, 520], 0],
+        [d[15].start, [1176, 752, 520], 0.6],
+      ]);
+      AppScene.dips(tl, "#b8b-stage", [d[3].start, d[7].start, d[12].start, d[13].start]);
+      AppScene.pointer(tl, "#b8b-pointer", window.__edit["beat-8b-desk"].pointer, [
+        [d[1].start, d[2].start],
+        [d[5].start, d[6].start],
+        [d[9].start, d[10].start + 0.5],
+        [d[13].start, d[14].start],
+      ]);
+      AppScene.clicks(tl, document.getElementById("b8b-click"), window.__edit["beat-8b-desk"].clicks);
+      AppScene.ring(tl, "#b8b-source", at(3, 1.6), d[5].start - 0.1);
+      AppScene.ring(tl, "#b8b-offer", at(6), w(10, 43.57) + 0.2);
+      AppScene.ring(tl, "#b8b-refused", d[15].start + 0.6, at.end - 0.2);
+
+      // Her phone: dimmed until the request arrives.
+      tl.set("#b8b-phone", { opacity: 0.35 }, 0);
+      tl.fromTo("#b8b-phone", { opacity: 0.35 }, { opacity: 1, duration: 0.8, immediateRender: false }, h[1].start - 0.2);
+      AppScene.dips(tl, "#b8b-hand", [h[1].start]);
+      AppScene.ring(tl, "#b8b-request", h[2].start + 0.2, at.end - 0.2);
+      window.__timelines["beat-8b"] = tl;
+    })();
+  </script>
+</template>

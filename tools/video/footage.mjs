@@ -4,7 +4,8 @@
 // Terms: "All video, images and satellite depictions are open source and available for download.
 // Please credit NOAA" (https://www.nesdis.noaa.gov/about/contact-us/media-inquiries).
 // The video credits it on screen, and the crop leaves out the NOAA logo.
-// Beats 6 to 9: the app recordings from record.mjs, turned into MP4s that can be jumped to at any moment.
+// Beats 6 to 9: the app recordings from record.mjs (the hosted copy's and Dana's questions), turned into MP4s that can
+// be jumped to at any moment.
 import { spawnSync } from 'node:child_process';
 import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -37,13 +38,14 @@ function mp4(input, output, { start, length, filter, quality = 18 } = {}) {
 // a little, so each lasts longer than its beat.
 const crop = 'crop=1920:1080:550:420';
 mp4(source, join(folder, 'ian-beat1.mp4'), { start: 14, length: 13, filter: `${crop},setpts=PTS*16/13,fps=30` });
-mp4(source, join(folder, 'ian-beat11.mp4'), { start: 12.5, length: 20, filter: `${crop},setpts=PTS*24/20,fps=30` });
+mp4(source, join(folder, 'ian-beat11.mp4'), { start: 12.5, length: 20, filter: `${crop},setpts=PTS*28/20,fps=30` });
 
-const app = join(folder, 'app');
-if (existsSync(join(app, 'clips.json'))) {
+for (const take of ['app', 'assistant']) {
+  const list = join(folder, take, 'clips.json');
+  if (!existsSync(list)) continue;
   mkdirSync(join(folder, 'app-mp4'), { recursive: true });
-  for (const { name, file } of JSON.parse(readFileSync(join(app, 'clips.json'), 'utf8'))) {
+  for (const { name, file } of JSON.parse(readFileSync(list, 'utf8'))) {
     const to = join(folder, 'app-mp4', `${name}.mp4`);
-    if (!existsSync(to) || statSync(to).mtimeMs < statSync(join(app, file)).mtimeMs) mp4(join(app, file), to, { quality: 16 });
+    if (!existsSync(to) || statSync(to).mtimeMs < statSync(join(folder, take, file)).mtimeMs) mp4(join(folder, take, file), to, { quality: 16 });
   }
 }

@@ -29,29 +29,27 @@ function pauses(file) {
   return starts.map((start, i) => [start, ends[i] ?? Infinity]);
 }
 
-/** Where each caption is spoken: it ends at a pause near where its share of the words says, the longer the better. */
+/** Where each caption is spoken. Captions end at pauses, all chosen together so that each gets about the time its words
+ * need; a caption that ends a sentence prefers a long pause, which is where the voice takes a breath. */
 function captionSpans(file, captions) {
   const total = duration(file);
   const quiet = pauses(file);
   const first = quiet[0]?.[0] <= 0.01 ? quiet[0][1] : 0;
   const last = quiet.at(-1)?.[1] >= total - 0.05 ? quiet.at(-1)[0] : total;
-  const inner = quiet.filter(([s, e]) => s > first && e < last);
-  const length = captions.reduce((sum, t) => sum + t.length, 0);
-  let before = 0;
-  let from = first;
-  const spans = captions.map((text, i) => {
-    before += text.length;
-    if (i === captions.length - 1) return [from, last];
-    const expected = first + ((last - first) * before) / length;
-    const score = ([s, e]) => Math.abs((s + e) / 2 - expected) - 2 * (e - s);
-    const pause = inner.filter(([s, e]) => s > from + 0.3 && Math.abs((s + e) / 2 - expected) < 1.5).sort((a, b) => score(a) - score(b))[0];
-    if (!pause) console.log(`  no pause after "${text}", estimating`);
-    const [end, next] = pause ?? [expected, expected];
-    const span = [from, end];
-    from = next;
-    return span;
-  });
-  return { first, last, spans };
+  const ends = [...quiet.filter(([s, e]) => s > first && e < last), [last, last]];
+  const rate = (last - first) / captions.reduce((sum, t) => sum + t.length, 0);
+  const cost = (text, from, [s, e]) => Math.abs(s - from - text.length * rate) - (/[.?!:]$/.test(text) ? 3 : 1) * (e - s);
+  // best[k]: the cheapest way for the captions so far to end at ends[k].
+  let best = ends.map((end) => ({ cost: cost(captions[0], first, end), path: [end] }));
+  for (const text of captions.slice(1)) {
+    best = ends.map((end, k) => best.slice(0, k).filter((way) => way.path).reduce((pick, way) => {
+      const c = way.cost + cost(text, way.path.at(-1)[1], end);
+      return c < pick.cost ? { cost: c, path: [...way.path, end] } : pick;
+    }, { cost: Infinity }));
+  }
+  const { path } = best.at(-1); // the last caption ends when the voice does
+  if (!path) throw new Error(`${file}: fewer pauses than captions`);
+  return { first, last, spans: path.map(([s], i) => [i ? path[i - 1][1] : first, s]) };
 }
 
 const timing = { beats: {} };

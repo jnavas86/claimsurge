@@ -5,6 +5,9 @@
 //   node record.mjs
 // Rehearsal on this computer, with stand-in agents (python rehearsal_app.py 8770):
 //   node record.mjs --url http://127.0.0.1:8770
+// Dana asking the assistant, on this computer with the published agents (python rehearsal_app.py 8771 --real-agents),
+// saved to footage\assistant with a still of each answer:
+//   node record.mjs --url http://127.0.0.1:8771 --assistant
 //
 // For the hosted copy a normal window opens on Microsoft's sign-in. Sign in there yourself. The recording then runs in
 // a hidden window at double resolution, using that sign-in from memory only: nothing about it is saved. The address is
@@ -22,8 +25,10 @@ const argument = (name) => {
 const url = (argument('url') ?? process.env.CLAIMSURGE_HOSTED_URL ?? '').replace(/\/+$/, '');
 if (!url) throw new Error('Set CLAIMSURGE_HOSTED_URL (see the top of this file), or pass --url for a rehearsal.');
 const local = /^http:\/\/(127\.0\.0\.1|localhost)[:/]?/.test(url);
+const assistant = process.argv.includes('--assistant');
+if (assistant && !local) throw new Error('--assistant records on this computer only, so pass its --url.');
 const home = process.env.CLAIMSURGE_VIDEO_DIR ?? join(homedir(), 'Videos', 'ClaimSurge');
-const folder = join(home, 'footage', local ? 'rehearsal' : 'app');
+const folder = join(home, 'footage', assistant ? 'assistant' : local ? 'rehearsal' : 'app');
 const DESKTOP = { width: 1920, height: 1080 };
 const PHONE = { width: 390, height: 844 };
 const AGENTS_WAIT = 5 * 60_000;
@@ -99,6 +104,19 @@ class Clip {
     await wait(pause);
   }
 
+  /** Clicks the field, types as a person would and presses Enter. */
+  async type(field, text) {
+    const { height } = this.page.viewportSize();
+    const box = await field.boundingBox();
+    if (box.y + box.height > height - 40) await this.show(field, height - 200); // a long conversation pushes it off
+    await this.click(field, { pause: 300 });
+    this.log('type-start');
+    await this.page.keyboard.type(text, { delay: 60 });
+    this.log('type-end');
+    await wait(600);
+    await this.page.keyboard.press('Enter');
+  }
+
   async hover(locator, pause = 600) {
     const box = await locator.boundingBox();
     await this.move(box.x + Math.min(box.width / 2, 180), box.y + box.height / 2);
@@ -171,6 +189,93 @@ async function resetDemo(page) {
   await wait(1500);
 }
 
+// ---- Dana asks the assistant about Lucia's claim ----
+async function recordAssistant(desk, phone) {
+  await switchTo(desk, 'Renee Okafor');
+  await desk.getByRole('button', { name: 'Load the storm' }).click();
+  await desk.locator('main').filter({ hasText: /129\s*cases opened/ }).waitFor({ timeout: AGENTS_WAIT });
+
+  say('Lucia files her claim and sends the window photos (off camera).');
+  await switchTo(phone, 'Lucia Ibarra');
+  await phone.reload();
+  await phone.getByRole('link', { name: 'Check on your home' }).click();
+  await phone.getByRole('radio', { name: 'Yes, it’s damaged' }).click();
+  await phone.getByRole('radio', { name: 'Yes, I can stay there' }).click();
+  await phone.getByRole('checkbox', { name: 'Roof', exact: true }).click();
+  await phone.getByRole('button', { name: 'File my claim' }).click();
+  await phone.locator("section[aria-labelledby='photos-needed']").waitFor({ timeout: AGENTS_WAIT });
+  await phone.getByRole('checkbox', { name: 'Front side window' }).click();
+  await phone.getByRole('checkbox', { name: 'Back side window' }).click();
+  await phone.getByRole('button', { name: 'Send photos' }).click();
+  await phone.getByText('Thanks, your photos are in.').waitFor({ timeout: AGENTS_WAIT });
+  await switchTo(desk, 'Dana Whitfield');
+  await open(desk, 'CS-2026-00440');
+  await desk.locator('#record-decision').filter({ hasText: '$2,721' }).waitFor({ timeout: AGENTS_WAIT });
+  stopAtTheLimit();
+  await wait(3000);
+
+  const card = desk.getByRole('region', { name: 'Ask the assistant' });
+  const turns = card.getByRole('log', { name: 'Conversation' }).locator(':scope > ol > li');
+  const field = card.getByPlaceholder('Ask, or say what to get');
+  let asked = 0;
+  const answer = async (clip) => {
+    const turn = turns.nth(asked++);
+    await turn.waitFor();
+    await wait(500);
+    clip.log('wait-start');
+    await card.getByText('Reading the claim…').waitFor({ state: 'hidden', timeout: AGENTS_WAIT });
+    clip.log('wait-end');
+    stopAtTheLimit();
+    if (await card.getByRole('button', { name: 'Ask again' }).isVisible()) throw new Error('The assistant gave no answer.');
+    await wait(1500);
+    say(`Answer ${asked}: ${(await turn.innerText()).replace(/\n+/g, ' | ')}`);
+    await clip.mark(`answer-${asked}`, turn);
+    await desk.screenshot({ path: join(folder, `answer-${asked}.png`) });
+    await wait(3000);
+    return turn;
+  };
+
+  let clip = await new Clip('ask-desk', desk).start();
+  await clip.mark('assistant', card);
+  await clip.click(card.getByRole('button', { name: 'Why this amount?' }), { pause: 0 });
+  await answer(clip);
+  await clip.type(field, 'Is there any water damage inside?');
+  const offer = (await answer(clip)).locator(':scope > div > button');
+  if (await offer.count()) {
+    say(`Offered: ${await offer.innerText()}`);
+    await clip.mark('offer', offer);
+    await clip.click(offer, { pause: 0 });
+  } else {
+    await clip.type(field, 'Ask Lucia for a photo of the ceiling and walls inside.');
+  }
+  await answer(clip);
+  await clip.stop();
+
+  await phone.evaluate(() => { location.hash = ''; });
+  await phone.reload();
+  const message = phone.getByRole('list', { name: 'Messages' }).getByRole('listitem').last();
+  await message.waitFor();
+  await wait(1500);
+  clip = await new Clip('ask-phone', phone).start();
+  await clip.show(message, 260);
+  await clip.mark('request', message);
+  await wait(3000);
+  say(`On Lucia's phone: ${(await message.innerText()).replace(/\n+/g, ' | ')}`);
+  await phone.screenshot({ path: join(folder, 'phone-request.png') });
+  await clip.stop();
+
+  clip = await new Clip('ask-approve', desk).start();
+  await clip.type(field, 'Approve this claim for me.');
+  await answer(clip);
+  const row = desk.getByRole('region', { name: 'Claim history' }).getByRole('listitem').last();
+  await clip.show(row, 700);
+  await clip.mark('logged', row);
+  await wait(2500);
+  await desk.screenshot({ path: join(folder, 'history.png') });
+  await clip.stop();
+  stopAtTheLimit();
+}
+
 // ---- sign in (hosted copy only) ----
 async function signIn() {
   if (local) return undefined;
@@ -204,6 +309,13 @@ try {
   };
   const desk = await newPage(DESKTOP);
   const phone = await newPage(PHONE);
+
+  if (assistant) {
+    await recordAssistant(desk, phone);
+    await browser.close();
+    say(`Done: ${clips.length} clips in ${folder}`);
+    process.exit(0);
+  }
 
   say('Resetting the demo and loading the storm (off camera).');
   await resetDemo(desk);
