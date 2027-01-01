@@ -4,8 +4,8 @@
 
 | Watch | Read | Try |
 | --- | --- | --- |
-| **Three-minute video:** to come | **Presentation:** to come | **Live demo:** by invitation, with a [guided tour](#see-it) |
-| | **White paper:** to come | **Your own copy:** [deploy it](#deploy-your-own-copy) |
+| **Four-minute video:** below | [Presentation](docs/ClaimSurge-presentation-new-version.pptx) (PowerPoint, download) | **Live demo:** by invitation, with a [guided tour](#see-it) |
+| | | **Your own copy:** [deploy it](#deploy-your-own-copy) |
 
 [The approach](#the-approach) · [Architecture](#architecture) · [Results](#results) · [For the judges](#for-the-judges-where-each-criterion-is-covered) · [See it](#see-it) · [Try it](#try-it) · [Limits](#limits-of-this-demo)
 
@@ -21,9 +21,13 @@ https://github.com/user-attachments/assets/659a81f2-726a-4b5b-84ae-9e3a7f0f3d09
 
 <img src="docs/diagrams/problem.svg" width="880" alt="A major hurricane brings 180,000 claims in one week, nine times the 20,000 claims of a normal month.">
 
+A normal month brings 20,000 claims, about 4,600 a week. The hurricane week is 39 times a normal week.
+
 The delays, the missed deadlines, the fraud and the data leaks look like separate problems. They are symptoms of two causes.
 
 <img src="docs/diagrams/root-causes.svg" width="880" alt="An iceberg. Above the water are the symptoms: policyholders wait, deadlines are at risk, fraud slips through, the backlog grows, data leaks, and surge adjusters start slowly. Below are two root causes: the adjuster's time goes to work that needs no judgment, and surge onboarding trades security for speed.">
+
+That puts two leaders in a bind. The Chief Claims Officer needs speed: more claims decided, faster. The Chief Information Security Officer needs control: limited access, checks and approvals. So far, more speed has meant more people with more access. ClaimSurge is designed so they do not have to choose.
 
 ## Why it matters
 
@@ -66,6 +70,15 @@ No public time study of a desk adjuster's work in a catastrophe was found, so th
 You can change every one of these numbers on the demo's Results page and in [`data/baseline-assumptions.json`](data/baseline-assumptions.json).
 
 </details>
+
+### What changes
+
+| Today | With ClaimSurge |
+| --- | --- |
+| Policyholders wait weeks for a callback | The insurer writes first |
+| Deadlines are at risk | Every claim shows its days left |
+| Fraud slips through | Matching claims are flagged across claims |
+| Data leaks when surge staff are rushed in | Far fewer adjusters are needed, each with access to their own claims only |
 
 ### Rethink the process, don't just speed it up
 
@@ -307,12 +320,12 @@ Each page says how to run the test again and what it missed. Known failures are 
 | **B7.** Evidence | [Results](#results), each row marked measured, projected, assumed or estimated |
 | **C1.** Business framing | [The problem](#the-problem), [why it matters](#why-it-matters), [the hypothesis](#the-hypothesis); stakeholders and success measures in [spec.md](spec.md) |
 | **C3.** Intellectual honesty | [Limits](#limits-of-this-demo) and [known gaps](#known-gaps) |
-| **D.** Thought leadership | White paper: link to come |
+| **D.** Thought leadership | This public repository: the README, the design choices and what was rejected, and a copy anyone can [deploy](#deploy-your-own-copy) |
 
 ## See it
 
 - **Live demo.** By invitation, behind Microsoft sign-in. Choose **Guided tour** in the top bar: 14 steps, each saying what to do, what to notice and how it differs from today.
-- **Three-minute video.** To come.
+- **Four-minute video**, at the top of this page.
 - **Your own copy.** [Deploy it](#deploy-your-own-copy) from this repository.
 
 ![The guided tour beside the adjuster's queue: the step's target ringed in blue, with what to do, what to notice and how it differs from today](docs/screenshots/task-24/desktop-09-queue.jpg)
@@ -631,4 +644,3 @@ This is a demo. These are simulated or left for later:
 - [The production architecture and its cost](docs/architecture/production.md)
 - [Tests and their results](docs/evaluation/)
 - [How it was built, step by step](docs/build-log.md)
-- White paper, *Evidence before adjusters: a pattern for catastrophe claims*: link to come
